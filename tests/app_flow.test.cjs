@@ -1368,7 +1368,9 @@ test('every paid add-on gets the centred Yes / No pop-up with today’s AI line:
   const doshas = { kuja: { present: false, from_lagna: false, from_moon: false, house_from_lagna: 2, house_from_moon: 5, reduced: false },
     saturn: { sade_sati: { active: false, phase: 0, current: null, next: null }, ashtama_shani: { active: false, current: null, next: null }, ardhashtama_shani: { active: false, current: null, next: null } } };
   const birth = { ...syntheticBirth, details: { ...(syntheticBirth.details || {}), doshas } };
-  const app = boot({ storage, birth, payments, capacitor: { Plugins: { PlayBilling: play } }, popupTeasers: { status: 'ok', teasers: { kundli_complete: lines } } });
+  const app = boot({ storage, birth, payments, capacitor: { Plugins: { PlayBilling: play } },
+    popupTeasers: { status: 'ok', teasers: { kundli_complete: lines } },
+    paidReport: { status: 'ok', report: { sections: [{ title: 'Your nature', text: 'Calm and steady.' }, { title: 'Where you stand now', text: 'Rahu period until 2028.' }, { title: 'From 2028: Jupiter', text: 'Growth in work.' }], remedies: ['Light a lamp on Thursdays.'] } } });
   await settle(); await settle();
   app.element('menu-btn').listeners.click();
   app.element('side-list').children.find(item => item.children[1].textContent === 'Jathakam').listeners.click();
@@ -1392,6 +1394,10 @@ test('every paid add-on gets the centred Yes / No pop-up with today’s AI line:
   assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'kundli_complete'));
   assert.ok(app.requests.some(r => r.url === '/api/paid-report' && r.body.kind === 'kundli_complete'), 'bought: the AI report is written');
   assert.ok(report().some(item => /cute-btn/.test(item.className || '') && item.textContent === '📄 Download PDF'), 'and a Download PDF button');
+  const sent = app.requests.find(r => r.url === '/api/paid-report').body.facts;
+  assert.ok(sent.some(fact => /^Today's date: /.test(fact)), 'the timeline starts today');
+  for (let n = 0; n < 3; n += 1) await settle();
+  assert.ok(report().some(item => item.className === 'paid-report'), 'the Phalitam shows on screen');
 });
 
 test('Panchang tab: today’s summary and four buttons first; each part opens on its own screen and Back returns', async () => {

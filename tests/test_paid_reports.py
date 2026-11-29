@@ -28,7 +28,8 @@ def test_sections_and_remedies_are_checked(monkeypatch):
     assert result["status"] == "ok" and len(result["report"]["sections"]) == 6
     assert result["report"]["remedies"] == [GOOD["remedies"][0]]          # the gemstone and the too-short one are dropped
     system, prompt = calls[0]
-    assert "Telugu" in system and "Lagna: Leo" in prompt and "career and work" in prompt
+    assert "Telugu" in system and "Lagna: Leo" in prompt and "where you stand now" in prompt
+    assert "family astrologer" in system and "Never mention AI" in system and "years and months of the dasha periods" in system
     monkeypatch.setattr(paid_reports.assistant, "complete", lambda *a, **k: json.dumps({"sections": GOOD["sections"][:2]}))
     assert paid_reports.report({"kind": "sign_match_full", "language": "en", "facts": ["Aries", "Leo"]}) == {"status": "unavailable", "report": None}
     monkeypatch.setattr(paid_reports.assistant, "available", lambda: False)
