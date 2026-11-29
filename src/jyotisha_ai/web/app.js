@@ -661,7 +661,7 @@
               scheduleEngagementPopup('portrait', {
                 productId: 'partner_portrait',
                 stillRelevant: () => currentPage === 'relationship' && state.loveMode === mode && !['ok', 'loading'].includes((state.partnerPortrait || {}).status),
-                onAction: () => { void generatePartnerPortrait(read.house7Rashi, read.venusRashi, state.partnerGender); },
+                onAction: () => { try { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_error) { /* optional */ } },
               });
             }
           }
@@ -733,7 +733,7 @@
         scheduleEngagementPopup('kundlimatch', {
           productId: 'kundli_match_full',
           stillRelevant: () => currentPage === 'relationship' && state.loveMode === 'match' && !contentUnlocked('kundli_match_full', matchContext),
-          onAction: () => { void purchaseProduct('kundli_match_full', matchContext).then(ok => { if (ok) { clearPurchaseResume('kundli_match_full'); renderRelationship(); } }); },
+          onAction: () => revealOffer('kundli_match_full'),
         });
       }
     } catch (_error) { result.appendChild(el('p', null, copy.error)); }
@@ -870,7 +870,7 @@
     scheduleEngagementPopup('kundlicomplete', {
       productId: 'kundli_complete',
       stillRelevant: () => currentPage === 'kundli' && state.kundliScreen === 'home' && !contentUnlocked('kundli_complete', context),
-      onAction: () => { void purchaseProduct('kundli_complete', context).then(ok => { if (ok) { clearPurchaseResume('kundli_complete'); renderDoshas(); openKundliView('doshas'); } }); },
+      onAction: () => { openKundliView('doshas'); setTimeout(() => revealOffer('kundli_complete'), 350); },
     });
   }
   function kundliStepBack() {
@@ -934,7 +934,7 @@
       scheduleEngagementPopup('doshas', {
         productId: 'dosha_remedies',
         stillRelevant: () => currentPage === 'kundli' && state.kundliView === 'doshas' && !contentUnlocked('dosha_remedies', context),
-        onAction: () => { void purchaseProduct('dosha_remedies', context).then(ok => { if (ok) { clearPurchaseResume('dosha_remedies'); renderDoshas(); } }); },
+        onAction: () => revealOffer('dosha_remedies'),
       });
     }
     if (contentUnlocked('kundli_complete', context) && paidAddonsActive()) {
@@ -2427,7 +2427,7 @@
       productId: 'palm_detailed',
       // Re-checked at fire time: still on the Palm result for this same photo, and still unpurchased.
       stillRelevant: () => currentPage === 'palm' && palmState.step === 'result' && !!palmState.reading && !contentUnlocked('palm_detailed', contextId),
-      onAction: () => { void purchaseProduct('palm_detailed', contextId).then(ok => { if (ok) { clearPurchaseResume('palm_detailed'); renderPalm(); } }); },
+      onAction: () => revealOffer('palm_detailed'),
     });
   }
   function renderPalm() { renderPalmBody(); decorate($('palmread'), palmCopy().title); }
@@ -3101,7 +3101,7 @@
         scheduleEngagementPopup('signmatch', {
           productId: 'sign_match_full',
           stillRelevant: () => currentPage === 'signmatch' && sm.shown && `${sm.first}-${sm.second}` === matchContext && !contentUnlocked('sign_match_full', matchContext),
-          onAction: () => { void purchaseProduct('sign_match_full', matchContext).then(ok => { if (ok) { clearPurchaseResume('sign_match_full'); renderSignMatch(); } }); },
+          onAction: () => revealOffer('sign_match_full'),
         });
       }
     }
@@ -3254,7 +3254,7 @@
       scheduleEngagementPopup('tarot', {
         productId: 'tarot_detailed',
         stillRelevant: () => currentPage === 'tarot' && tarot.reading !== undefined && !contentUnlocked('tarot_detailed', tarotContext),
-        onAction: () => { void purchaseProduct('tarot_detailed', tarotContext).then(ok => { if (ok) { clearPurchaseResume('tarot_detailed'); renderTarot(); } }); },
+        onAction: () => revealOffer('tarot_detailed'),
       });
     }
     const actions = el('div', 'tarot-actions');
@@ -4555,7 +4555,7 @@
     const overlay = el('div', 'update-popup engagement-confirm'), card = el('div', 'update-popup-card');
     const gone = () => { engagementOpen = null; try { document.body.removeChild(overlay); } catch (_error) { /* already gone */ } };
     const no = el('button', 'cute-btn soft', words.no); no.type = 'button'; no.addEventListener('click', gone);
-    const yes = el('button', 'cute-btn', `${words.yes} · ${productPrice(config.productId)}`); yes.type = 'button';
+    const yes = el('button', 'cute-btn', words.yes); yes.type = 'button';   // no price here: it is on the screen Yes opens
     yes.addEventListener('click', () => { gone(); config.onAction(); });
     const actions = el('div', 'update-popup-actions engagement-actions'); actions.append(no, yes);
     card.append(el('div', 'engagement-icon', '✨'), el('p', 'update-popup-body', text), actions); overlay.appendChild(card);
@@ -4792,9 +4792,19 @@
     }[state.lang] || ['Want to understand this result more deeply?', viaPlay ? 'Secure one-time purchase through Google Play' : 'Secure one-time purchase', 'Unlock'];
     return { title: name || localized[0], note: localized[1], button: localized[2] };
   }
+  const offerCards = {};   // the offer card on screen for each add-on, so a pop-up's Yes can take the user to it
+  // Pop-up "Yes": scroll to that add-on's offer (where its price and Pay button are) and make it glow for a moment.
+  function revealOffer(productId) {
+    const card = offerCards[productId];
+    if (!card) return false;
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_error) { /* older browsers */ }
+    if (card.classList) { card.classList.remove('offer-glow'); void card.offsetWidth; card.classList.add('offer-glow'); }
+    return true;
+  }
   function premiumOffer(productId, contextId, onUnlock) {
     if (!paidAddonsActive()) return null;
     const copy = paidCopy(productId), card = el('section', 'premium-offer');
+    offerCards[productId] = card;
     card.append(el('h4', null, `✨ ${copy.title}`), el('p', null, copy.note));
     const paidLabel = { te: 'ఇప్పటికే చెల్లించారు', hi: 'पहले ही भुगतान किया गया', en: 'already paid' }[state.lang] || 'already paid';
     const button = el('button', 'palm-scan', `${copy.button} · ${purchaseCredits(productId) ? paidLabel : productPrice(productId)}`); button.type = 'button';
@@ -4808,7 +4818,14 @@
   }
   // Inside the Android app Razorpay Checkout runs in a WebView, where it only lists UPI apps (GPay, PhonePe, Paytm…)
   // when asked to; the app then opens the UPI app's link itself (MainActivity).
-  const razorpayAppOptions = () => (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? { webview_intent: true } : {});
+  const razorpayAppOptions = () => ({
+    ...(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? { webview_intent: true } : {}),
+    // One plain list of every way to pay (UPI apps, cards, netbanking, wallets) instead of Razorpay's "Recommended"
+    // picks on top: the user chooses.
+    config: { display: {
+      blocks: { all: { name: 'Pay using', instruments: [{ method: 'upi' }, { method: 'card' }, { method: 'netbanking' }, { method: 'wallet' }] } },
+      sequence: ['block.all'], preferences: { show_default_blocks: false } } },
+  });
   let razorpayScript = null;
   function ensureRazorpayScript() {
     if (window.Razorpay) return Promise.resolve();
@@ -5010,12 +5027,15 @@
     scheduleEngagementPopup('aiquestions', {
       productId: 'ai_questions_5',
       stillRelevant: () => currentPage === 'chat',
+      // Yes puts the "5 more questions" offer (price and Pay button) right into the chat.
       onAction: () => {
-        void purchaseProduct('ai_questions_5', localIso(new Date())).then(ok => {
-          if (!ok) return;
-          clearPurchaseResume('ai_questions_5');
+        const offer = premiumOffer('ai_questions_5', localIso(new Date()), () => {
           const now = readQuota(); now.bonus += 5; writeQuota(now);
+          try { chatLog.removeChild(offer); } catch (_error) { /* already gone */ }
         });
+        if (!offer) return;
+        offer.classList.add('chat-premium'); chatLog.appendChild(offer); chatLog.scrollTop = chatLog.scrollHeight;
+        revealOffer('ai_questions_5');
       },
     });
     return true;
@@ -5043,7 +5063,7 @@
       scheduleEngagementPopup('actionplan', {
         productId: 'ai_action_plan_7d',
         stillRelevant: () => currentPage === 'chat' && !hasEntitlement('ai_action_plan_7d', context),
-        onAction: () => offer.children[offer.children.length - 1].listeners.click(),
+        onAction: () => revealOffer('ai_action_plan_7d'),
       });
     }
   }
