@@ -120,3 +120,20 @@ def test_ordinary_english_words_are_not_mistaken_for_prices():
     assert popup_teasers.validate(lines) is not None
     priced = popup_teasers.validate({**lines, "2": ["Only Rs nine to see what the stars hold for you this week!"]})
     assert "2" not in priced and len(priced) == 11   # a real price mention is still dropped
+
+
+def test_product_pop_up_lines_cover_the_paid_add_ons(monkeypatch, tmp_path):
+    from jyotisha_ai.webapp import popup_teasers_status
+    monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
+    good = {product: LINES for product in popup_teasers.PRODUCTS}
+    assert set(popup_teasers.validate_products(good)) == set(popup_teasers.PRODUCTS)
+    assert "palm_detailed" not in popup_teasers.validate_products({**good, "palm_detailed": ["Unlock for Rs nine today, the best ever!"]})
+    assert popup_teasers.validate_products({product: LINES for product in list(popup_teasers.PRODUCTS)[:6]}) is None
+    calls = []
+    monkeypatch.setattr(popup_teasers.assistant, "complete", lambda system, prompt, **kw: calls.append(prompt) or json.dumps(good))
+    monkeypatch.setattr(popup_teasers.assistant, "available", lambda: True)
+    popup_teasers._product_failed.clear()
+    today = datetime.now(timezone.utc).date().isoformat()
+    first = popup_teasers_status({"date": today, "language": "en"})
+    assert first["status"] == "ok" and first["teasers"]["tarot_detailed"] == LINES and "partner_portrait" in calls[0]
+    assert popup_teasers_status({"date": today, "language": "en"})["teasers"] == first["teasers"] and len(calls) == 1

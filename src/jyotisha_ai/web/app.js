@@ -656,6 +656,14 @@
             btn.type = 'button';
             btn.addEventListener('click', () => { void generatePartnerPortrait(read.house7Rashi, read.venusRashi, state.partnerGender); });
             traits.appendChild(btn);
+            if (paidAddonsActive() && pp.status !== 'ok' && pp.status !== 'loading') {
+              const mode = state.loveMode;
+              scheduleEngagementPopup('portrait', {
+                productId: 'partner_portrait',
+                stillRelevant: () => currentPage === 'relationship' && state.loveMode === mode && !['ok', 'loading'].includes((state.partnerPortrait || {}).status),
+                onAction: () => { void generatePartnerPortrait(read.house7Rashi, read.venusRashi, state.partnerGender); },
+              });
+            }
           }
         } catch (_error) { traits.appendChild(el('p', null, copy.error)); }
       }
@@ -725,8 +733,6 @@
         scheduleEngagementPopup('kundlimatch', {
           productId: 'kundli_match_full',
           stillRelevant: () => currentPage === 'relationship' && state.loveMode === 'match' && !contentUnlocked('kundli_match_full', matchContext),
-          text: () => loveText().matchTease || RELATIONSHIP_COPY.en.matchTease,
-          buttonText: () => loveText().matchTeaseButton || RELATIONSHIP_COPY.en.matchTeaseButton,
           onAction: () => { void purchaseProduct('kundli_match_full', matchContext).then(ok => { if (ok) { clearPurchaseResume('kundli_match_full'); renderRelationship(); } }); },
         });
       }
@@ -853,9 +859,20 @@
       ['doshas', '🧿', views.doshas, () => openKundliView('doshas')],
       ['panchang', '🌅', views.panchang, () => openKundliView('panchang')],
       ['edit', '✏️', copy.editBirth, () => kundliScreen('form')]]));
+    if (screen === 'home' && currentPage === 'kundli') scheduleKundliReportPopup();
     if (!quiet) { try { window.scrollTo(0, 0); } catch (_error) { /* optional */ } }
   }
   function openKundliView(view) { showKundliView(view); kundliScreen('view'); }
+  // The complete Kundli report, offered while someone is looking at their own chart's summary.
+  function scheduleKundliReportPopup() {
+    const context = state.userDob || (state.resolved && state.resolved.date) || 'current-kundli';
+    if (!state.chart || contentUnlocked('kundli_complete', context)) return;
+    scheduleEngagementPopup('kundlicomplete', {
+      productId: 'kundli_complete',
+      stillRelevant: () => currentPage === 'kundli' && state.kundliScreen === 'home' && !contentUnlocked('kundli_complete', context),
+      onAction: () => { void purchaseProduct('kundli_complete', context).then(ok => { if (ok) { clearPurchaseResume('kundli_complete'); renderDoshas(); openKundliView('doshas'); } }); },
+    });
+  }
   function kundliStepBack() {
     if (!state.chart || state.kundliScreen === 'home' || !state.kundliScreen) return false;
     kundliScreen('home');
@@ -917,8 +934,6 @@
       scheduleEngagementPopup('doshas', {
         productId: 'dosha_remedies',
         stillRelevant: () => currentPage === 'kundli' && state.kundliView === 'doshas' && !contentUnlocked('dosha_remedies', context),
-        text: () => toolText().doshaTease || TOOLS_COPY.en.doshaTease,
-        buttonText: () => toolText().doshaTeaseButton || TOOLS_COPY.en.doshaTeaseButton,
         onAction: () => { void purchaseProduct('dosha_remedies', context).then(ok => { if (ok) { clearPurchaseResume('dosha_remedies'); renderDoshas(); } }); },
       });
     }
@@ -2412,8 +2427,6 @@
       productId: 'palm_detailed',
       // Re-checked at fire time: still on the Palm result for this same photo, and still unpurchased.
       stillRelevant: () => currentPage === 'palm' && palmState.step === 'result' && !!palmState.reading && !contentUnlocked('palm_detailed', contextId),
-      text: () => (toolText().palm || TOOLS_COPY.en.palm).tease || TOOLS_COPY.en.palm.tease,
-      buttonText: () => (toolText().palm || TOOLS_COPY.en.palm).teaseButton || TOOLS_COPY.en.palm.teaseButton,
       onAction: () => { void purchaseProduct('palm_detailed', contextId).then(ok => { if (ok) { clearPurchaseResume('palm_detailed'); renderPalm(); } }); },
     });
   }
@@ -3088,8 +3101,6 @@
         scheduleEngagementPopup('signmatch', {
           productId: 'sign_match_full',
           stillRelevant: () => currentPage === 'signmatch' && sm.shown && `${sm.first}-${sm.second}` === matchContext && !contentUnlocked('sign_match_full', matchContext),
-          text: () => smCopy().tease || TOOLS_COPY.en.signmatch.tease,
-          buttonText: () => smCopy().teaseButton || TOOLS_COPY.en.signmatch.teaseButton,
           onAction: () => { void purchaseProduct('sign_match_full', matchContext).then(ok => { if (ok) { clearPurchaseResume('sign_match_full'); renderSignMatch(); } }); },
         });
       }
@@ -3243,8 +3254,6 @@
       scheduleEngagementPopup('tarot', {
         productId: 'tarot_detailed',
         stillRelevant: () => currentPage === 'tarot' && tarot.reading !== undefined && !contentUnlocked('tarot_detailed', tarotContext),
-        text: () => tarotCopy().tease || TOOLS_COPY.en.tarot.tease,
-        buttonText: () => tarotCopy().teaseButton || TOOLS_COPY.en.tarot.teaseButton,
         onAction: () => { void purchaseProduct('tarot_detailed', tarotContext).then(ok => { if (ok) { clearPurchaseResume('tarot_detailed'); renderTarot(); } }); },
       });
     }
@@ -3541,7 +3550,8 @@
     if (screen === 'month' && (!state.month || state.month.year !== state.view.year || state.month.month !== state.view.month)) void loadMonth();
     renderRashi();
     try { window.scrollTo(0, 0); } catch (_error) { /* optional */ }
-    if (screen === 'today') { void loadRashiTeasers(); scheduleWeekForecastPopup(); }
+    if (screen === 'today') { void loadRashiTeasers(); if (rashiForecastOpen('week')) scheduleMonthForecastPopup(); else scheduleWeekForecastPopup(); }
+    if (screen === 'week') scheduleMonthForecastPopup();
   }
   const openRashiForecast = kind => openRashiScreen(rashiForecastOpen(kind) ? kind : `unlock-${kind}`);
   function rashiStepBack() {
@@ -3578,12 +3588,20 @@
   // Four seconds into today's reading, a centred "see this week's too?" question. Yes goes to the pay screen.
   function scheduleWeekForecastPopup() {
     scheduleEngagementPopup('week', {
-      productId: RASHI_PAID.week, confirm: true, cooldownMs: 0,
+      productId: RASHI_PAID.week, cooldownMs: 0,
       // Re-checked at fire time: by now the user may have left the screen or already bought the week.
       stillRelevant: () => currentPage === 'rashi' && state.rashiScreen === 'today' && !!state.rashiPick && !rashiForecastOpen('week'),
       text: weekAskText,
-      yesText: () => rashiCopy().yes, noText: () => rashiCopy().no,
       onAction: () => openRashiScreen('unlock-week'),
+    });
+  }
+  // The month's forecast, offered on the week screen, or on today's screen once the week is already bought.
+  function scheduleMonthForecastPopup() {
+    scheduleEngagementPopup('month', {
+      productId: RASHI_PAID.month, cooldownMs: 0,
+      stillRelevant: () => currentPage === 'rashi' && !!state.rashiPick && !rashiForecastOpen('month')
+        && (state.rashiScreen === 'week' || (state.rashiScreen === 'today' && rashiForecastOpen('week'))),
+      onAction: () => openRashiScreen('unlock-month'),
     });
   }
   function renderRashiUnlock(kind) {
@@ -4450,36 +4468,94 @@
   // caller schedules one while the user is reading a specific result, and it only fires if that is still true when
   // the delay is up. Not capped to once a day — only a short cooldown (in memory, not persisted) so it cannot
   // stack into a loop while someone stays on the same screen.
+  // What each pop-up says: one of today's AI-written lines for that paid add-on (fresh every day, a different one each
+  // time), otherwise one of these handwritten lines.
+  const PRODUCT_ASKS = {
+    en: {
+      dosha_remedies: ['🧿 Your Kundli shows a dosha — want the simple remedies that ease it, step by step?', '🪔 Small remedies can soften a dosha’s effect. Shall we show you yours?'],
+      kundli_complete: ['📜 Your full Kundli has much more to say about career, marriage and money. Read it all?', '✨ Curious what your chart says about your career and marriage? Open your complete report.'],
+      ai_questions_5: ['💬 Still have questions? Ask the AI astrologer five more about your own chart.', '✨ Your next question could be the one that clears things up. Get five more?'],
+      ai_action_plan_7d: ['🗓️ Turn this answer into a simple day-by-day plan for your week?', '🌱 Want small, practical steps for each of the next seven days?'],
+      rashiphal_forecast_7d: ['✨ Do you want to see your week’s Rashiphal and the remedies that make your week beautiful?', '🍀 Which days this week smile on you? See your week and its simple remedies.'],
+      rashiphal_forecast_month: ['🗓️ Want to know your best dates this month — and the ones to be careful on?', '🌕 Your whole month at a glance: good dates, careful dates and easy remedies. See it?'],
+      tarot_detailed: ['🃏 Your three cards are telling a deeper story. Want to hear all of it?', '🔮 There’s more in this spread than meets the eye. See the full meaning and guidance?'],
+      palm_detailed: ['✋ Your lines say more about love, career and life. See the detailed reading?', '🌟 Your palm has a few surprises left. Want the full story of your lines?'],
+      sign_match_full: ['💞 Curious why these two signs click — and where they clash? See the full match.', '💑 Get the complete picture of this pair: strengths, friction and how to bond.'],
+      partner_portrait: ['💖 Want to see what your ideal partner might look like, from your own chart?', '✨ Your seventh house has a picture to paint. See your ideal partner’s portrait?'],
+      kundli_match_full: ['💍 See all eight kootas explained — what really works in this match?', '🪔 The score is just the start. Want the full Kundli matching report?'],
+    },
+    te: {
+      dosha_remedies: ['🧿 మీ జాతకంలో దోషం ఉంది — దాన్ని తగ్గించే సులభమైన పరిహారాలు తెలుసుకోవాలా?', '🪔 చిన్న పరిహారాలతో దోష ప్రభావం తగ్గుతుంది. మీకు సరిపడేవి చూడాలా?'],
+      kundli_complete: ['📜 ఉద్యోగం, పెళ్లి, డబ్బు గురించి మీ జాతకం ఇంకా చాలా చెబుతోంది. పూర్తిగా చదవాలా?', '✨ మీ జాతకం మీ కెరీర్, వివాహం గురించి ఏం చెబుతుందో తెలుసుకోవాలని ఉందా?'],
+      ai_questions_5: ['💬 ఇంకా ప్రశ్నలు ఉన్నాయా? మీ జాతకం గురించి AI జ్యోతిష్కుడిని మరో ఐదు అడగండి.', '✨ మీ తర్వాతి ప్రశ్నే మీ సందేహం తీర్చవచ్చు. మరో ఐదు ప్రశ్నలు కావాలా?'],
+      ai_action_plan_7d: ['🗓️ ఈ సమాధానాన్ని రోజువారీ సులభమైన ప్లాన్‌గా మార్చాలా?', '🌱 రాబోయే ఏడు రోజులకు చిన్న చిన్న ఆచరణ అడుగులు కావాలా?'],
+      rashiphal_forecast_7d: ['✨ ఈ వారం మీ రాశిఫలం చూసి, మీ వారాన్ని అందంగా మార్చే పరిహారాలు తెలుసుకోవాలా?', '🍀 ఈ వారం ఏ రోజులు మీకు కలిసివస్తాయి? మీ వారఫలం చూడండి.'],
+      rashiphal_forecast_month: ['🗓️ ఈ నెల మీకు మంచి రోజులు ఏవి, జాగ్రత్త రోజులు ఏవో తెలుసుకోవాలా?', '🌕 మీ నెల మొత్తం ఒక్క చూపులో: మంచి రోజులు, జాగ్రత్త రోజులు, సులభ పరిహారాలు.'],
+      tarot_detailed: ['🃏 మీ మూడు కార్డులు ఇంకా లోతైన కథ చెబుతున్నాయి. పూర్తిగా వినాలా?', '🔮 ఈ కార్డుల్లో కనిపించేదానికంటే ఎక్కువ ఉంది. పూర్తి అర్థం, మార్గదర్శనం చూడాలా?'],
+      palm_detailed: ['✋ మీ రేఖలు ప్రేమ, ఉద్యోగం, జీవితం గురించి ఇంకా చెబుతున్నాయి. వివరంగా చూడాలా?', '🌟 మీ అరచేతిలో ఇంకా కొన్ని ఆశ్చర్యాలు ఉన్నాయి. పూర్తి కథ తెలుసుకోవాలా?'],
+      sign_match_full: ['💞 ఈ రెండు రాశులు ఎందుకు కలుస్తాయి, ఎక్కడ విభేదిస్తాయో తెలుసుకోవాలా?', '💑 ఈ జంట పూర్తి చిత్రం: బలాలు, ఇబ్బందులు, బంధం బలపడే మార్గాలు.'],
+      partner_portrait: ['💖 మీ జాతకం ప్రకారం మీ ఆదర్శ భాగస్వామి ఎలా ఉంటారో చూడాలా?', '✨ మీ ఏడవ భావం ఒక చిత్రం గీస్తోంది. మీ ఆదర్శ భాగస్వామి చిత్రం చూడాలా?'],
+      kundli_match_full: ['💍 ఎనిమిది కూటాల పూర్తి వివరణ — ఈ పొంతనలో నిజంగా ఏది కలుస్తుందో చూడాలా?', '🪔 స్కోరు మొదలు మాత్రమే. పూర్తి జాతక పొంతన నివేదిక చూడాలా?'],
+    },
+    hi: {
+      dosha_remedies: ['🧿 आपकी कुंडली में दोष है — उसे शांत करने वाले आसान उपाय जानना चाहेंगे?', '🪔 छोटे उपाय दोष का असर कम कर सकते हैं। आपके लिए कौन से हैं, देखें?'],
+      kundli_complete: ['📜 करियर, विवाह और धन के बारे में आपकी कुंडली बहुत कुछ कहती है। पूरा पढ़ें?', '✨ आपकी कुंडली आपके करियर और शादी के बारे में क्या कहती है, जानना चाहेंगे?'],
+      ai_questions_5: ['💬 अभी और सवाल हैं? अपनी कुंडली के बारे में AI ज्योतिषी से पाँच और पूछें।', '✨ आपका अगला सवाल ही उलझन सुलझा सकता है। पाँच और सवाल लें?'],
+      ai_action_plan_7d: ['🗓️ इस जवाब को रोज़ की आसान योजना में बदलें?', '🌱 अगले सात दिनों के लिए छोटे, व्यावहारिक कदम चाहिए?'],
+      rashiphal_forecast_7d: ['✨ क्या आप इस हफ़्ते का राशिफल और आपके हफ़्ते को खूबसूरत बनाने वाले उपाय जानना चाहेंगे?', '🍀 इस हफ़्ते कौन से दिन आपके साथ हैं? अपना साप्ताहिक फल देखें।'],
+      rashiphal_forecast_month: ['🗓️ इस महीने आपके शुभ दिन कौन से हैं और किन दिनों संभलना है, जानना चाहेंगे?', '🌕 पूरा महीना एक नज़र में: शुभ दिन, सावधानी के दिन और आसान उपाय।'],
+      tarot_detailed: ['🃏 आपके तीन कार्ड एक गहरी कहानी कह रहे हैं। पूरी सुनना चाहेंगे?', '🔮 इन कार्डों में जितना दिखता है उससे ज़्यादा है। पूरा अर्थ और मार्गदर्शन देखें?'],
+      palm_detailed: ['✋ आपकी रेखाएँ प्रेम, करियर और जीवन के बारे में और भी कहती हैं। विस्तार से देखें?', '🌟 आपकी हथेली में अभी कुछ राज़ बाकी हैं। पूरी कहानी जानना चाहेंगे?'],
+      sign_match_full: ['💞 ये दो राशियाँ क्यों मिलती हैं और कहाँ टकराती हैं, जानना चाहेंगे?', '💑 इस जोड़ी की पूरी तस्वीर: खूबियाँ, खटास और रिश्ता मज़बूत करने के तरीके।'],
+      partner_portrait: ['💖 आपकी कुंडली के अनुसार आपका आदर्श जीवनसाथी कैसा दिख सकता है, देखना चाहेंगे?', '✨ आपका सातवाँ भाव एक तस्वीर बना रहा है। अपने आदर्श साथी का चित्र देखें?'],
+      kundli_match_full: ['💍 आठों कूट विस्तार से — इस मिलान में सच में क्या मेल खाता है, देखें?', '🪔 अंक तो शुरुआत है। पूरी कुंडली मिलान रिपोर्ट देखना चाहेंगे?'],
+    },
+  };
+  state.productTeasers = {};
+  let lastProductAsk = '';
+  async function loadProductTeasers() {
+    const date = state.todayIso || localIso(new Date()), key = `${date}|${state.lang}`;
+    if (!paidAddonsActive() || key in state.productTeasers) return;
+    state.productTeasers[key] = null;
+    try {
+      const { ok, body } = await post('/api/popup-teasers', { date, language: state.lang });
+      state.productTeasers[key] = ok && body && body.teasers ? body.teasers : false;
+    } catch (_error) { state.productTeasers[key] = false; }
+  }
+  function productAsk(productId) {
+    const ai = state.productTeasers[`${state.todayIso || localIso(new Date())}|${state.lang}`];
+    const own = (PRODUCT_ASKS[state.lang] || PRODUCT_ASKS.en)[productId] || PRODUCT_ASKS.en[productId] || [];
+    const lines = ai && Array.isArray(ai[productId]) && ai[productId].length ? ai[productId] : own;
+    if (!lines.length) return '';
+    const choices = lines.length > 1 ? lines.filter(line => line !== lastProductAsk) : lines;
+    lastProductAsk = choices[Math.floor(Math.random() * choices.length)];
+    return lastProductAsk;
+  }
   const ENGAGEMENT_POPUP_DELAY_MS = 4000;
   const ENGAGEMENT_POPUP_COOLDOWN_MS = 60000;
   const engagementPopupTimers = {};
   const engagementPopupLastShown = {};
+  let engagementOpen = null;   // never two pop-ups on top of each other
   function showEngagementPopup(id, config) {
     delete engagementPopupTimers[id];
-    if (!paidAddonsActive() || !config.stillRelevant()) return;
+    if (!paidAddonsActive() || !config.stillRelevant() || engagementOpen) return;
+    const text = config.text ? config.text() : productAsk(config.productId);
+    if (!text) return;
     engagementPopupLastShown[id] = Date.now();
-    if (config.confirm) {   // a centred Yes / No question instead of the corner nudge
-      const overlay = el('div', 'update-popup engagement-confirm'), card = el('div', 'update-popup-card');
-      const gone = () => { try { document.body.removeChild(overlay); } catch (_error) { /* already gone */ } };
-      const no = el('button', 'cute-btn soft', config.noText()); no.type = 'button'; no.addEventListener('click', gone);
-      const yes = el('button', 'cute-btn', `${config.yesText()} · ${productPrice(config.productId)}`); yes.type = 'button';
-      yes.addEventListener('click', () => { gone(); config.onAction(); });
-      const actions = el('div', 'update-popup-actions engagement-actions'); actions.append(no, yes);
-      card.append(el('div', 'engagement-icon', '✨'), el('p', 'update-popup-body', config.text()), actions); overlay.appendChild(card);
-      document.body.appendChild(overlay);
-      return;
-    }
-    const popup = el('div', 'curiosity-popup');
-    const dismiss = () => { try { document.body.removeChild(popup); } catch (_error) { /* already gone */ } };
-    const close = el('button', 'curiosity-popup-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'close');
-    close.addEventListener('click', dismiss);
-    const button = el('button', 'cute-btn', `${config.buttonText()} · ${productPrice(config.productId)}`); button.type = 'button';
-    button.addEventListener('click', () => { dismiss(); config.onAction(); });
-    popup.append(close, el('p', null, config.text()), button);
-    document.body.appendChild(popup);
-    setTimeout(dismiss, 12000);
+    // A centred card: a sparkle, the line, and two small buttons. Yes goes to the payment, No just closes it.
+    const words = { ...TOOLS_COPY.en.rashi, ...(toolText().rashi || {}) };
+    const overlay = el('div', 'update-popup engagement-confirm'), card = el('div', 'update-popup-card');
+    const gone = () => { engagementOpen = null; try { document.body.removeChild(overlay); } catch (_error) { /* already gone */ } };
+    const no = el('button', 'cute-btn soft', words.no); no.type = 'button'; no.addEventListener('click', gone);
+    const yes = el('button', 'cute-btn', `${words.yes} · ${productPrice(config.productId)}`); yes.type = 'button';
+    yes.addEventListener('click', () => { gone(); config.onAction(); });
+    const actions = el('div', 'update-popup-actions engagement-actions'); actions.append(no, yes);
+    card.append(el('div', 'engagement-icon', '✨'), el('p', 'update-popup-body', text), actions); overlay.appendChild(card);
+    engagementOpen = overlay;
+    document.body.appendChild(overlay);
   }
   function scheduleEngagementPopup(id, config) {
+    void loadProductTeasers();   // today's AI lines, ready by the time the pop-up shows
     const cooldown = config.cooldownMs === undefined ? ENGAGEMENT_POPUP_COOLDOWN_MS : config.cooldownMs;
     if (engagementPopupTimers[id] || Date.now() - (engagementPopupLastShown[id] || 0) < cooldown) return;
     engagementPopupTimers[id] = setTimeout(() => showEngagementPopup(id, config), ENGAGEMENT_POPUP_DELAY_MS);
@@ -4918,6 +4994,24 @@
     chipTurn += 1;
     chatLog.appendChild(row); chatLog.scrollTop = chatLog.scrollHeight;
   }
+  // Five more AI questions, offered when the free ones are nearly used up today.
+  function scheduleMoreQuestionsPopup() {
+    if (!paidAddonsActive()) return false;
+    const quota = readQuota(), left = 3 + quota.bonus - quota.used;
+    if (left > 1) return false;
+    scheduleEngagementPopup('aiquestions', {
+      productId: 'ai_questions_5',
+      stillRelevant: () => currentPage === 'chat',
+      onAction: () => {
+        void purchaseProduct('ai_questions_5', localIso(new Date())).then(ok => {
+          if (!ok) return;
+          clearPurchaseResume('ai_questions_5');
+          const now = readQuota(); now.bonus += 5; writeQuota(now);
+        });
+      },
+    });
+    return true;
+  }
   function addActionPlanOffer(answer, factsOverride) {
     const context = `${localIso(new Date())}-${history.length}`;
     if (hasEntitlement('ai_action_plan_7d', context)) return;
@@ -4937,11 +5031,10 @@
     });
     if (offer) {
       offer.classList.add('chat-premium'); chatLog.appendChild(offer); chatLog.scrollTop = chatLog.scrollHeight;
+      if (scheduleMoreQuestionsPopup()) return;
       scheduleEngagementPopup('actionplan', {
         productId: 'ai_action_plan_7d',
         stillRelevant: () => currentPage === 'chat' && !hasEntitlement('ai_action_plan_7d', context),
-        text: () => toolText().planTease || TOOLS_COPY.en.planTease,
-        buttonText: () => toolText().planTeaseButton || TOOLS_COPY.en.planTeaseButton,
         onAction: () => offer.children[offer.children.length - 1].listeners.click(),
       });
     }

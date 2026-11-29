@@ -46,7 +46,7 @@ OBSERVABILITY_ROUTES = {
     "/api/chart": "research_chart", "/api/birth-chart": "kundli", "/api/panchang-noon": "panchang",
     "/api/panchang-month": "calendar", "/api/day-panchang": "panchang", "/api/month-calendar": "calendar",
     "/api/places": "place_search", "/api/nearby-place": "nearby_place", "/api/ask": "ai_chat", "/api/nudges": "nudges",
-    "/api/rashiphal": "rashiphal", "/api/rashiphal-teasers": "rashiphal", "/api/life-guide": "life_guide", "/api/life-guide-text": "life_guide_text",
+    "/api/rashiphal": "rashiphal", "/api/rashiphal-teasers": "rashiphal", "/api/popup-teasers": "rashiphal", "/api/life-guide": "life_guide", "/api/life-guide-text": "life_guide_text",
     "/api/moon-sign": "moon_sign", "/api/tarot": "tarot", "/api/palm": "palm",
     "/api/partner-portrait": "partner_portrait", "/api/rating": "rating",
     "/api/payment/create-order": "payments", "/api/payment/verify": "payments", "/api/play-purchase/verify": "payments",
@@ -701,6 +701,15 @@ def rashiphal_teasers_status(payload: object) -> dict:
     return {"status": "ok" if found else "unavailable", "teasers": found}
 
 
+def popup_teasers_status(payload: object) -> dict:
+    """AI-written lines for the pop-ups of every paid add-on (shared by everyone; no personal data)."""
+    language, chosen = _rashiphal_request(payload)
+    if not popup_teasers.enabled():
+        return {"status": "off", "teasers": None}
+    found = popup_teasers.product_teasers(chosen, language)
+    return {"status": "ok" if found else "unavailable", "teasers": found}
+
+
 def rashiphal_status(payload: object) -> dict:
     """The AI-written daily Rashiphal paragraphs for one date and language (shared by everyone; no personal data)."""
     if not isinstance(payload, dict):
@@ -1203,7 +1212,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             if observed_feature:
                 store.analytics.observe(self._visitor(), observed_feature, success, round((clock_time.monotonic() - observed_at) * 1000))
 
-        if path not in ("/api/chart", "/api/birth-chart", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
+        if path not in ("/api/chart", "/api/birth-chart", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
             self._json(404, {"error": "not found"})
             return
         if not self._origin_ok():
@@ -1277,6 +1286,8 @@ class LocalHandler(BaseHTTPRequestHandler):
                 result = rashiphal_status(payload)
             elif path == "/api/rashiphal-teasers":
                 result = rashiphal_teasers_status(payload)
+            elif path == "/api/popup-teasers":
+                result = popup_teasers_status(payload)
             elif path == "/api/life-guide":
                 result = life_guide.status(payload)
             elif path == "/api/life-guide-text":
