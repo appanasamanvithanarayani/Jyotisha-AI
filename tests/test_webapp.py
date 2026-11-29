@@ -760,6 +760,14 @@ def test_generate_image_with_black_forest_labs_polls_until_ready_then_downloads_
     assert seen["poll_key"] == "test-bfl-key"
     assert seen["polls"] == 3   # Pending, then Generating, then Ready
     assert seen["image_url"] == "https://bfl.example/result.jpg"
+    # Editing a photo (the palm lines): the same API, with the photo sent along as input_image.
+    seen["polls"] = 0
+    mime, _data = assistant.edit_image("draw the lines", ("image/jpeg", "UEhPVE8="))
+    assert mime == "image/jpeg" and seen["body"] == {"prompt": "draw the lines", "input_image": "UEhPVE8="}
+    monkeypatch.setenv("JYOTISHA_BFL_EDIT_MODEL", "flux-kontext-pro")
+    seen["polls"] = 0
+    assistant.edit_image("draw the lines", ("image/jpeg", "UEhPVE8="))
+    assert seen["url"] == "https://api.bfl.ai/v1/flux-kontext-pro"
 
     def failing_reply(request, timeout):
         if isinstance(request, str):

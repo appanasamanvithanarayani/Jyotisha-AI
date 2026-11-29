@@ -302,7 +302,7 @@
         cam: { hint: 'Place your open palm inside the outline', dark: 'Too dark. Move to brighter light and press again.', gallery: 'Choose a photo', close: 'Close', snap: 'Take photo' }, tabs: ['Palm', 'Love', 'Career'], lines: { heart: 'Heart line', head: 'Head line', life: 'Life line', fate: 'Fate line', summary: 'Your palm says' },
         ready: 'Your palm photo is ready.', see: '▶ See my reading', again: 'Scan again', askAi: 'Ask AI about my palm', share: 'Share', privacy: 'Your photo is used only for this reading and is not saved.',
         askQ: 'My palm reading says: “{summary}” What should I focus on now?',
-        rekhaNote: 'These lines are the AI’s best guess from your photo, shown as a guide — not an exact trace.',
+        rekhaNote: 'The lines are drawn by AI on your own photo, as a guide — not an exact trace.', drawing: '✨ Drawing your palm lines…',
         remediesTab: 'Remedies', mounts: 'Mounts of your palm', remedies: 'Remedies for you',
         tease: '✨ Curious what your Heart and Fate lines reveal?', teaseButton: 'See my full palm reading' },
       tarot: { card: ['Tarot', 'Ask the cards about love, career, money…'], title: 'Tarot', ask: 'What do you want to ask the cards?',
@@ -413,7 +413,7 @@
         cam: { hint: 'మీ తెరిచిన అరచేతిని అవుట్‌లైన్ లోపల ఉంచండి', dark: 'చాలా చీకటిగా ఉంది. ఎక్కువ వెలుతురులోకి వెళ్లి మళ్లీ నొక్కండి.', gallery: 'ఫోటో ఎంచుకోండి', close: 'మూసివేయండి', snap: 'ఫోటో తీయండి' }, tabs: ['హస్తం', 'ప్రేమ', 'ఉద్యోగం'], lines: { heart: 'హృదయ రేఖ', head: 'మస్తిష్క రేఖ', life: 'జీవన రేఖ', fate: 'భాగ్య రేఖ', summary: 'మీ అరచేయి చెప్పేది' },
         ready: 'మీ అరచేయి ఫోటో సిద్ధం.', see: '▶ నా రీడింగ్ చూడండి', again: 'మళ్ళీ స్కాన్', askAi: 'నా అరచేయి గురించి AIని అడగండి', share: 'షేర్', privacy: 'మీ ఫోటో ఈ ఒక్క పఠనానికే వాడబడుతుంది, సేవ్ చేయబడదు.',
         askQ: 'నా హస్త రేఖా పఠనం ఇలా చెప్పింది: “{summary}” ఇప్పుడు నేను దేనిపై దృష్టి పెట్టాలి?',
-        rekhaNote: 'ఈ గీతలు మీ ఫోటో నుండి AI అంచనా వేసినవి, మార్గదర్శనం కోసం మాత్రమే — ఖచ్చితమైన రేఖలు కావు.',
+        rekhaNote: 'ఈ రేఖలను AI మీ ఫోటోపైనే గీసింది, మార్గదర్శనం కోసం మాత్రమే — ఖచ్చితమైన రేఖలు కావు.', drawing: '✨ మీ అరచేతి రేఖలు గీస్తున్నాం…',
         remediesTab: 'పరిహారాలు', mounts: 'అరచేతి పర్వతాలు', remedies: 'మీకు పరిహారాలు',
         tease: '✨ మీ హృదయ మరియు అదృష్ట రేఖలు ఏమి చెబుతున్నాయో తెలుసుకోవాలా?', teaseButton: 'నా పూర్తి హస్త రేఖా ఫలితం చూడండి' },
       tarot: { card: ['టారో', 'ప్రేమ, ఉద్యోగం, డబ్బు గురించి కార్డులను అడగండి'], title: 'టారో', ask: 'కార్డులను ఏమి అడగాలనుకుంటున్నారు?',
@@ -524,7 +524,7 @@
         cam: { hint: 'अपनी खुली हथेली को आउटलाइन के अंदर रखें', dark: 'बहुत अंधेरा है। तेज़ रोशनी में जाकर फिर दबाएँ।', gallery: 'फ़ोटो चुनें', close: 'बंद करें', snap: 'फ़ोटो लें' }, tabs: ['हथेली', 'प्रेम', 'करियर'], lines: { heart: 'हृदय रेखा', head: 'मस्तिष्क रेखा', life: 'जीवन रेखा', fate: 'भाग्य रेखा', summary: 'आपकी हथेली कहती है' },
         ready: 'आपकी हथेली की फ़ोटो तैयार है।', see: '▶ मेरी रीडिंग देखें', again: 'फिर स्कैन करें', askAi: 'मेरी हथेली के बारे में AI से पूछें', share: 'शेयर', privacy: 'आपकी फ़ोटो सिर्फ़ इसी पठन के लिए है और सेव नहीं होती।',
         askQ: 'मेरी हस्त रेखा पठन कहती है: “{summary}” अब मुझे किस पर ध्यान देना चाहिए?',
-        rekhaNote: 'ये रेखाएँ आपकी फोटो से AI के अनुमान पर आधारित हैं, केवल मार्गदर्शन के लिए — सटीक रेखाएँ नहीं।',
+        rekhaNote: 'ये रेखाएँ AI ने आपकी अपनी फोटो पर बनाई हैं, केवल मार्गदर्शन के लिए — सटीक रेखाएँ नहीं।', drawing: '✨ आपकी हथेली की रेखाएँ बन रही हैं…',
         remediesTab: 'उपाय', mounts: 'हथेली के पर्वत', remedies: 'आपके लिए उपाय',
         tease: '✨ जानना चाहते हैं आपकी हृदय और भाग्य रेखा क्या कहती है?', teaseButton: 'मेरी पूरी हस्तरेखा देखें' },
       tarot: { card: ['टैरो', 'प्रेम, करियर, पैसे के बारे में कार्ड से पूछें'], title: 'टैरो', ask: 'आप कार्ड से क्या पूछना चाहते हैं?',
@@ -2288,42 +2288,18 @@
   /* ---- Palm reading: pick a hand, take a photo (the phone's camera), the AI reads the lines ---- */
   const palmCopy = () => toolText().palm || TOOLS_COPY.en.palm;
   const REKHA_COLORS = { heart: '#ff5fc4', head: '#5fb4ff', life: '#5fe0a0', fate: '#ffd24a' };
-  // Draws the AI's line points (0..1 fractions of the photo) over the photo once its real size is known, so the
-  // traced lines land on the actual palm and not on the letterboxed edges of a differently shaped crop.
-  function drawRekhaOverlay(svg, points, width, height) {
-    svg.replaceChildren();
-    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    for (const line of ['life', 'fate', 'head', 'heart']) {   // draw order only; stable regardless of key order from the AI
-      const path = points[line];
-      if (!path || path.length < 2) continue;
-      // A smooth curve through the points (each corner rounded via the midpoints), drawn twice: a soft wide glow, then the line.
-      const xy = path.map(p => [p[0] * width, p[1] * height]), at = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-      let d = `M${at(xy[0])}`;
-      for (let i = 1; i < xy.length - 1; i += 1) d += ` Q${at(xy[i])} ${at([(xy[i][0] + xy[i + 1][0]) / 2, (xy[i][1] + xy[i + 1][1]) / 2])}`;
-      d += ` L${at(xy[xy.length - 1])}`;
-      const thick = Math.max(3, Math.round(Math.min(width, height) / 160));
-      svg.appendChild(svgEl('path', { d, class: 'rekha-glow', stroke: REKHA_COLORS[line], 'stroke-width': thick * 3 }));
-      svg.appendChild(svgEl('path', { d, class: `rekha-line rekha-${line}`, stroke: REKHA_COLORS[line], 'stroke-width': thick, 'pathLength': 1 }));
-    }
-  }
-  // The photo plus, when the AI traced any lines, a same-size SVG over it; 'contain' (not the plain preview's 'cover')
-  // so the overlay's 0..1 fractions always match the whole photo, with nothing cropped off before the lines are drawn.
-  function palmPhotoBox(src, points) {
-    const wrap = el('div', 'palm-photo');
-    const photo = el('img', 'palm-preview'); photo.src = src; photo.alt = '';
+  // The user's photo with the palm lines drawn on it by Black Forest Labs (Flux). Until that picture arrives the plain
+  // photo shows with a "drawing your lines" shimmer; if drawing is off or fails, just the photo.
+  function palmPhotoBox(src) {
+    const drawn = palmState.linesImage;
+    const wrap = el('div', `palm-photo${drawn ? ' has-rekha' : ''}`);   // the whole hand (not cropped) once the lines are on it
+    const photo = el('img', 'palm-preview'); photo.src = drawn || src; photo.alt = '';
     wrap.appendChild(photo);
-    const usable = points && Object.keys(points).some(line => points[line] && points[line].length >= 2);
-    if (usable) {
-      wrap.classList.add('has-rekha');
-      const svg = svgEl('svg', { class: 'rekha-overlay', viewBox: '0 0 1 1', preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' });
-      const draw = () => drawRekhaOverlay(svg, points, photo.naturalWidth || 1, photo.naturalHeight || 1);
-      if (photo.complete && photo.naturalWidth) draw(); else photo.addEventListener('load', draw, { once: true });
-      wrap.appendChild(svg);
-    }
-    return { box: wrap, usable };
+    if (!drawn && palmState.linesStatus === 'loading') wrap.appendChild(el('span', 'palm-drawing', palmCopy().drawing || TOOLS_COPY.en.palm.drawing));
+    return { box: wrap, usable: !!drawn };
   }
-  const palmState = { hand: 'right', step: 'pick', reading: null, status: '', tab: 0, preview: null };
-  function openPalm() { palmState.step = 'pick'; palmState.reading = null; palmState.status = ''; palmState.tab = 0; palmState.preview = null; showPage('palm'); renderPalm(); }
+  const palmState = { hand: 'right', step: 'pick', reading: null, status: '', tab: 0, preview: null, linesImage: null, linesStatus: '' };
+  function openPalm() { palmState.step = 'pick'; palmState.reading = null; palmState.status = ''; palmState.tab = 0; palmState.preview = null; palmState.linesImage = null; palmState.linesStatus = ''; showPage('palm'); renderPalm(); }
   // The photo is made smaller on the phone (longest side 1024 px, JPEG) before it is sent; it is never stored.
   function shrinkPhoto(file) {
     return new Promise((resolve, reject) => {
@@ -2344,8 +2320,19 @@
       reader.readAsDataURL(file);
     });
   }
+  // The lines are drawn (Black Forest Labs) at the same time as the reading is written, so nobody waits twice.
+  async function drawPalmLines(image) {
+    palmState.linesImage = null; palmState.linesStatus = 'loading';
+    try {
+      const { ok, body } = await post('/api/palm-lines', { hand: palmState.hand, language: state.lang, image });
+      palmState.linesImage = ok && body && body.status === 'ok' && typeof body.image === 'string' && body.image.startsWith('data:image/') ? body.image : null;
+      palmState.linesStatus = palmState.linesImage ? 'ok' : 'off';
+    } catch (_error) { palmState.linesStatus = 'off'; }
+    if (palmState.preview === image && palmState.step === 'result' && currentPage === 'palm') renderPalm();
+  }
   async function readPalm(image) {
     palmState.step = 'reading'; renderPalm();
+    void drawPalmLines(image);
     try {
       const { ok, body } = await post('/api/palm', { hand: palmState.hand, language: state.lang, image });
       palmState.status = ok && body ? body.status : 'unavailable';
@@ -2486,12 +2473,11 @@
       // The user's own photo (kept in memory only, never stored), then tabs: Palm (life line + overview), Love (heart line),
       // Career (head and fate lines). All three panels are in the page; only the chosen one is shown.
       if (palmState.preview) {
-        const { box: photoBox, usable } = palmPhotoBox(palmState.preview, reading.points);
+        const { box: photoBox, usable } = palmPhotoBox(palmState.preview);
         box.appendChild(photoBox);
         if (usable) {
           const legend = el('div', 'rekha-legend');
           for (const key of ['heart', 'head', 'life', 'fate']) {
-            if (!reading.points[key] || reading.points[key].length < 2) continue;
             const chip = el('span', 'rekha-chip'), dot = el('i'); dot.style.background = REKHA_COLORS[key];
             chip.append(dot, document.createTextNode(copy.lines[key]));
             legend.appendChild(chip);
@@ -2503,7 +2489,9 @@
       const palmContext = `${localIso(new Date())}-${palmState.hand}`;
       const palmUnlocked = contentUnlocked('palm_detailed', palmContext);
       const extras = ['mounts', 'remedies'].filter(key => reading[key]);
-      const groups = palmUnlocked ? [['life', 'summary'], ['heart'], ['head', 'fate'], ...(extras.length ? [extras] : [])] : [['life', 'summary']];
+      // Free: every section in 2-3 sentences. Paid: the detailed version of each, plus mounts and remedies.
+      const textOf = key => (palmUnlocked || !reading.short || !reading.short[key] ? reading[key] : reading.short[key]);
+      const groups = [['life', 'summary'], ['heart'], ['head', 'fate'], ...(palmUnlocked && extras.length ? [extras] : [])];
       const icons = { heart: '❤️', head: '🧠', life: '🌱', fate: '⭐', summary: '✨', mounts: '⛰️', remedies: '🪔' };
       const heading = key => (key === 'mounts' || key === 'remedies' ? copy[key] || TOOLS_COPY.en.palm[key] : copy.lines[key]);
       const tabs = el('div', 'tabs-line'); tabs.setAttribute('role', 'tablist');
@@ -2518,8 +2506,8 @@
             sec.appendChild(list);
             lines.push(`${icons[key]} ${heading(key)}\n${reading[key].map(item => `• ${item}`).join('\n')}`);
           } else {
-            sec.appendChild(el('p', null, reading[key]));
-            lines.push(`${icons[key]} ${heading(key)}\n${reading[key]}`);
+            sec.appendChild(el('p', null, textOf(key)));
+            lines.push(`${icons[key]} ${heading(key)}\n${textOf(key)}`);
           }
           panel.appendChild(sec);
         }
@@ -2536,9 +2524,9 @@
         });
         tabs.appendChild(button);
       });
-      // Before paying, the paid tabs are there but locked: it is plain to see what the detailed reading adds.
+      // Before paying, the Remedies tab is there but locked: it is plain to see what the detailed reading adds.
       if (!palmUnlocked && paidAddonsActive()) {
-        for (const name of allTabs.slice(1)) {
+        for (const name of allTabs.slice(3)) {
           const locked = el('button', 'locked', name); locked.type = 'button';   // .locked draws the padlock
           locked.addEventListener('click', () => revealOffer('palm_detailed'));
           tabs.appendChild(locked);
@@ -4614,7 +4602,8 @@
     if (productId === 'palm_detailed' && palmState.reading) {
       // The photo too (only on this phone, only until the paid reading reopens), so its traced lines are not lost.
       resume.palm = { hand: palmState.hand, reading: palmState.reading, status: palmState.status,
-        preview: typeof palmState.preview === 'string' && palmState.preview.length < 900000 ? palmState.preview : null };
+        preview: typeof palmState.preview === 'string' && palmState.preview.length < 900000 ? palmState.preview : null,
+        linesImage: typeof palmState.linesImage === 'string' && palmState.linesImage.length < 1500000 ? palmState.linesImage : null };
     } else if (productId === 'rashiphal_forecast_7d' || productId === 'rashiphal_forecast_month') {
       resume.rashi = { selectedDate: state.selectedDate, rashiPick: state.rashiPick || null, view: { year: state.view.year, month: state.view.month } };
     } else if (productId === 'tarot_detailed' && tarot.chosen && tarot.chosen.length === 3) {
@@ -4643,6 +4632,8 @@
       palmState.reading = resume.palm.reading; palmState.status = resume.palm.status || 'ok';
       palmState.step = 'result'; palmState.tab = 0;
       palmState.preview = typeof resume.palm.preview === 'string' && resume.palm.preview.startsWith('data:image/') ? resume.palm.preview : null;
+      palmState.linesImage = typeof resume.palm.linesImage === 'string' && resume.palm.linesImage.startsWith('data:image/') ? resume.palm.linesImage : null;
+      palmState.linesStatus = palmState.linesImage ? 'ok' : '';
       showPage('palm'); renderPalm();
     } else if ((productId === 'rashiphal_forecast_7d' || productId === 'rashiphal_forecast_month') && resume.rashi) {
       const kind = productId === 'rashiphal_forecast_month' ? 'month' : 'week', view = resume.rashi.view;
@@ -4774,13 +4765,21 @@
       const order = made.body;
       return await new Promise(resolve => {
         const checkout = new window.Razorpay({ key: order.key_id, amount: order.amount, currency: order.currency, order_id: order.order_id, name: 'Jyotirmaya AstroChat', ...razorpayAppOptions(),
-          handler: async response => {
-            try {
-              const verified = await post('/api/payment/verify', { order_id: response.razorpay_order_id, payment_id: response.razorpay_payment_id, signature: response.razorpay_signature, product_id: productId, context_id: contextId });
-              const ok = verified.ok && verified.body && verified.body.status === 'ok';
-              if (ok) saveEntitlement(productId, contextId);
-              resolve(ok);
-            } catch (_error) { resolve(false); }
+          // Razorpay has already confirmed the payment (with its signature): open the paid content straight away and
+          // let the server check run behind it. Only if that check rejects the payment is the content locked again.
+          handler: response => {
+            const signed = !!(response && response.razorpay_payment_id && response.razorpay_signature);
+            if (signed) { saveEntitlement(productId, contextId); resolve(true); }
+            void post('/api/payment/verify', { order_id: response.razorpay_order_id, payment_id: response.razorpay_payment_id, signature: response.razorpay_signature, product_id: productId, context_id: contextId })
+              .then(verified => verified.ok && verified.body && verified.body.status === 'ok')
+              .catch(() => null)   // network trouble: keep it open (the payment is signed); the server ledger still has it
+              .then(ok => {
+                if (ok === false) {
+                  try { window.localStorage.removeItem(entitlementKey(productId, contextId)); } catch (_error) { /* optional */ }
+                  showToast({ te: 'చెల్లింపు నిర్ధారణ కాలేదు. డబ్బు కట్ అయితే, మద్దతును సంప్రదించండి.', hi: 'भुगतान की पुष्टि नहीं हुई। पैसे कटे हों तो सहायता से संपर्क करें।' }[state.lang] || 'The payment could not be confirmed. If money was deducted, please contact support.');
+                }
+                if (!signed) resolve(!!ok);
+              });
           },
           modal: { ondismiss: () => resolve(false) } });
         checkout.open();

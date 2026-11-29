@@ -472,15 +472,27 @@ def _generate_image_fal(prompt: str, timeout: float) -> tuple[str, str] | None:
     return mime, base64.b64encode(data).decode("ascii")
 
 
-def _generate_image_bfl(prompt: str, timeout: float) -> tuple[str, str] | None:
+def edit_image(prompt: str, image: tuple[str, str], timeout: float = 90.0) -> tuple[str, str] | None:
+    """Edit a photo with Black Forest Labs (Flux): the photo (mime type, base64 data) is sent with the instructions
+    and the edited picture comes back as (mime type, base64 data), or None (reason in LAST_ERROR). Only Black Forest
+    Labs is used for this; with another image provider it is simply not available."""
+    LAST_ERROR["text"] = ""
+    if image_provider() != "bfl":
+        _fail("Photo editing needs the Black Forest Labs image provider")
+        return None
+    model = _setting("JYOTISHA_BFL_EDIT_MODEL") or None
+    return _generate_image_bfl(prompt, timeout, input_image=image[1], model=model)
+
+
+def _generate_image_bfl(prompt: str, timeout: float, input_image: str | None = None, model: str | None = None) -> tuple[str, str] | None:
     """Black Forest Labs' own API (not fal.ai): submitting a request returns a task id and a polling URL; the image
-    is only ready once polling reports status "Ready"."""
-    model = _setting("JYOTISHA_BFL_MODEL") or DEFAULT_BFL_MODEL
+    is only ready once polling reports status "Ready". With ``input_image`` (base64) the model edits that photo."""
+    model = model or _setting("JYOTISHA_BFL_MODEL") or DEFAULT_BFL_MODEL
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", model):
         _fail(f"Invalid Black Forest Labs model name {model!r}")
         return None
     key = _setting("BFL_API_KEY")
-    body = json.dumps({"prompt": prompt}).encode("utf-8")
+    body = json.dumps({"prompt": prompt, **({"input_image": input_image} if input_image else {})}).encode("utf-8")
     request = urllib.request.Request(f"{BFL_URL}{model}", data=body, method="POST",
                                      headers={"content-type": "application/json", "accept": "application/json", "x-key": key})
     try:

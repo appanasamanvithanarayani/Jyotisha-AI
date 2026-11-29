@@ -42,7 +42,7 @@ def test_photo_checks():
 
 def test_the_photo_goes_to_the_ai_and_the_reading_comes_back_in_the_language(ai, tmp_path):
     result = palm.reading(REQUEST)
-    assert result["status"] == "ok" and set(result["reading"]) == {"heart", "head", "life", "fate", "summary", "points"}
+    assert result["status"] == "ok" and set(result["reading"]) == {"heart", "head", "life", "fate", "summary", "points", "short"}
     assert result["reading"]["points"] == {}   # GOOD has no points: no overlay, but the reading itself still works
     system, prompt, kwargs = ai[0]
     assert "Telugu" in system and "right palm" in system and kwargs["image"] == ("image/jpeg", PHOTO.split(",", 1)[1])
@@ -123,3 +123,31 @@ def test_the_paid_extras_mounts_and_remedies_are_kept_when_clean(ai, monkeypatch
     monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: json.dumps({**GOOD, "mounts": 7, "remedies": "not a list"}))
     found = palm.reading(REQUEST)["reading"]
     assert "mounts" not in found and "remedies" not in found        # odd extras never fail the reading itself
+
+
+def test_short_versions_for_the_free_view_and_detailed_for_the_paid(ai, monkeypatch):
+    short = {key: "Short and sweet: a warm heart. You care deeply." for key in ("heart", "head", "life", "fate", "summary")}
+    monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: json.dumps({**GOOD, "short": short}))
+    found = palm.reading(REQUEST)["reading"]
+    assert found["short"] == short and found["heart"] == TEXT.strip()
+    monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: json.dumps(GOOD))     # no short versions given
+    found = palm.reading(REQUEST)["reading"]
+    assert found["short"]["heart"] == "Your line is long and clear, a sign of warmth and a caring heart that people trust easily."
+
+
+def test_lines_are_drawn_on_the_photo_by_black_forest_labs_only(monkeypatch):
+    monkeypatch.setattr(palm.assistant, "available", lambda: True)
+    monkeypatch.setattr(palm.assistant, "image_provider", lambda: "gemini")
+    assert palm.draw_lines(REQUEST) == {"status": "off", "image": None}            # never Gemini for the lines
+    seen = {}
+
+    def edit(prompt, image, timeout=90.0):
+        seen.update(prompt=prompt, image=image)
+        return "image/jpeg", "RURJVEVE"
+
+    monkeypatch.setattr(palm.assistant, "image_provider", lambda: "bfl")
+    monkeypatch.setattr(palm.assistant, "edit_image", edit)
+    assert palm.draw_lines(REQUEST) == {"status": "ok", "image": "data:image/jpeg;base64,RURJVEVE"}
+    assert seen["image"] == ("image/jpeg", PHOTO.split(",", 1)[1]) and "right palm" in seen["prompt"] and "pink" in seen["prompt"]
+    monkeypatch.setattr(palm.assistant, "edit_image", lambda *a, **k: None)
+    assert palm.draw_lines(REQUEST)["status"] == "unavailable"

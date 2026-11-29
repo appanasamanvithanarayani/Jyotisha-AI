@@ -47,7 +47,7 @@ OBSERVABILITY_ROUTES = {
     "/api/panchang-month": "calendar", "/api/day-panchang": "panchang", "/api/month-calendar": "calendar",
     "/api/places": "place_search", "/api/nearby-place": "nearby_place", "/api/ask": "ai_chat", "/api/nudges": "nudges",
     "/api/rashiphal": "rashiphal", "/api/rashiphal-teasers": "rashiphal", "/api/popup-teasers": "rashiphal", "/api/life-guide": "life_guide", "/api/life-guide-text": "life_guide_text",
-    "/api/moon-sign": "moon_sign", "/api/tarot": "tarot", "/api/palm": "palm",
+    "/api/moon-sign": "moon_sign", "/api/tarot": "tarot", "/api/palm": "palm", "/api/palm-lines": "palm",
     "/api/partner-portrait": "partner_portrait", "/api/rating": "rating",
     "/api/payment/create-order": "payments", "/api/payment/verify": "payments", "/api/play-purchase/verify": "payments",
 }
@@ -835,6 +835,9 @@ class LocalHandler(BaseHTTPRequestHandler):
         if allowed and path == "/api/palm":
             # A photo read by the AI costs more: a few a day per visitor, on top of the shared AI allowance below.
             allowed = limiter.allow(f"palm-day:{who}", store.number("JYOTISHA_PALM_PER_VISITOR_DAY", 5), 86400.0)
+        if allowed and path == "/api/palm-lines":
+            # Drawing the lines is an image edit (paid per image): the same few a day as palm readings.
+            allowed = limiter.allow(f"palm-lines-day:{who}", store.number("JYOTISHA_PALM_PER_VISITOR_DAY", 5), 86400.0)
         if allowed and path == "/api/partner-portrait":
             # Image generation costs more still: its own, smaller daily allowance per visitor.
             allowed = limiter.allow(f"portrait-day:{who}", store.number("JYOTISHA_PARTNER_PORTRAIT_PER_VISITOR_DAY", 3), 86400.0)
@@ -1212,7 +1215,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             if observed_feature:
                 store.analytics.observe(self._visitor(), observed_feature, success, round((clock_time.monotonic() - observed_at) * 1000))
 
-        if path not in ("/api/chart", "/api/birth-chart", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
+        if path not in ("/api/chart", "/api/birth-chart", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/palm-lines", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
             self._json(404, {"error": "not found"})
             return
         if not self._origin_ok():
@@ -1231,7 +1234,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             observe(False)
             self._json(400, {"error": "invalid request length"})
             return
-        if length <= 0 or length > (MAX_ASK_BYTES if path == "/api/ask" else MAX_PALM_BYTES if path == "/api/palm" else MAX_REQUEST_BYTES):
+        if length <= 0 or length > (MAX_ASK_BYTES if path == "/api/ask" else MAX_PALM_BYTES if path in ("/api/palm", "/api/palm-lines") else MAX_REQUEST_BYTES):
             observe(False)
             self._json(413, {"error": "request body is too large"})
             return
@@ -1298,6 +1301,8 @@ class LocalHandler(BaseHTTPRequestHandler):
                 result = tarot.reading(payload)
             elif path == "/api/palm":
                 result = palm.reading(payload)
+            elif path == "/api/palm-lines":
+                result = palm.draw_lines(payload)
             elif path == "/api/partner-portrait":
                 result = partner_portrait.portrait(payload)
             elif path == "/api/rating":
