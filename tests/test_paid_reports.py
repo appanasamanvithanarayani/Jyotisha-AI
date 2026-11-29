@@ -48,3 +48,11 @@ def test_a_report_without_remedies_is_asked_for_once_more(monkeypatch):
     assert len(calls) == 2 and len(result["report"]["remedies"]) == 3
     calls.clear(); replies[1] = json.dumps({"sections": GOOD["sections"]})                 # still none: keep the report anyway
     assert paid_reports.report({"kind": "kundli_complete", "language": "en", "facts": ["Lagna: Leo"]})["status"] == "ok"
+
+
+def test_remedies_given_as_small_objects_are_kept(monkeypatch):
+    shaped = {**GOOD, "remedies": [{"title": "Saturday lamp", "text": "Light a sesame-oil lamp before Lord Hanuman every Saturday evening."}] * 3}
+    monkeypatch.setattr(paid_reports.assistant, "available", lambda: True)
+    monkeypatch.setattr(paid_reports.assistant, "complete", lambda *a, **k: json.dumps(shaped))
+    remedies = paid_reports.report({"kind": "dosha_remedies", "language": "en", "facts": ["Kuja dosha: yes"]})["report"]["remedies"]
+    assert remedies[0] == "Saturday lamp: Light a sesame-oil lamp before Lord Hanuman every Saturday evening."
