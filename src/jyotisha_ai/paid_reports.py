@@ -31,7 +31,7 @@ TIMELINE_NOTE = (
 )
 FORMAT = (
     "\nReturn a JSON object: {{\"sections\": [{{\"title\": short heading, \"text\": the section}}...], \"remedies\": "
-    "[each remedy 15 to 40 words, saying what to do and when]}}. Write every title, text and remedy in {language}, in "
+    "[each remedy 15 to 40 words, saying what to do and when]}}. The \"remedies\" list is required and must not be empty. Write every title, text and remedy in {language}, in "
     "the {language} script.\nFacts:\n{facts}"
 )
 KINDS = {
@@ -59,6 +59,7 @@ KINDS = {
         "words). Then 3 remedies for harmony between them."),
 }
 MIN_TEXT, MAX_TEXT = 30, 1500
+MIN_REMEDIES = 3   # every paid report ends with remedies; a reply without them is asked for once more
 
 
 def enabled() -> bool:
@@ -111,9 +112,11 @@ def report(payload: object) -> dict:
     name = assistant.LANGUAGES[language]
     prompt = KINDS[kind] + FORMAT.format(language=name, facts="\n".join(facts))
     system = SYSTEM.format(language=name) + (TIMELINE_NOTE if kind == "kundli_complete" else "")
+    best = None
     for _attempt in range(2):
         text = assistant.complete(system, prompt, json_output=True, max_tokens=8192, timeout=90.0)
         found = validate(_parse(text)) if text else None
-        if found:
+        if found and len(found["remedies"]) >= MIN_REMEDIES:
             return {"status": "ok", "report": found}
-    return {"status": "unavailable", "report": None}
+        best = best or found   # no remedies this time: ask once more, but keep this report in case
+    return {"status": "ok", "report": best} if best else {"status": "unavailable", "report": None}

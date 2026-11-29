@@ -34,3 +34,17 @@ def test_sections_and_remedies_are_checked(monkeypatch):
     assert paid_reports.report({"kind": "sign_match_full", "language": "en", "facts": ["Aries", "Leo"]}) == {"status": "unavailable", "report": None}
     monkeypatch.setattr(paid_reports.assistant, "available", lambda: False)
     assert paid_reports.report({"kind": "sign_match_full", "language": "en", "facts": ["Aries"]}) == {"status": "off", "report": None}
+
+
+def test_a_report_without_remedies_is_asked_for_once_more(monkeypatch):
+    replies = [json.dumps({"sections": GOOD["sections"]}),
+               json.dumps({**GOOD, "remedies": ["Light a lamp before Lord Hanuman on Tuesdays and recite the Hanuman Chalisa."] * 1
+                           + ["Offer water to the Sun every morning while chanting the Gayatri mantra softly."]
+                           + ["Feed cows or birds on Saturdays; a small kindness steadies Saturn's influence."]})]
+    calls = []
+    monkeypatch.setattr(paid_reports.assistant, "available", lambda: True)
+    monkeypatch.setattr(paid_reports.assistant, "complete", lambda *a, **k: calls.append(1) or replies[len(calls) - 1])
+    result = paid_reports.report({"kind": "kundli_complete", "language": "en", "facts": ["Lagna: Leo"]})
+    assert len(calls) == 2 and len(result["report"]["remedies"]) == 3
+    calls.clear(); replies[1] = json.dumps({"sections": GOOD["sections"]})                 # still none: keep the report anyway
+    assert paid_reports.report({"kind": "kundli_complete", "language": "en", "facts": ["Lagna: Leo"]})["status"] == "ok"
