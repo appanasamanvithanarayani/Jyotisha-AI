@@ -1026,7 +1026,7 @@
     te: { writing: '✨ మీ వివరమైన నివేదిక సిద్ధమవుతోంది…', failed: 'వివరమైన నివేదిక ఇప్పుడు రాయలేకపోయాం.', retry: 'మళ్లీ ప్రయత్నించండి', remedies: 'మీకు పరిహారాలు' },
     hi: { writing: '✨ आपकी विस्तृत रिपोर्ट तैयार हो रही है…', failed: 'विस्तृत रिपोर्ट अभी नहीं बन सकी।', retry: 'फिर कोशिश करें', remedies: 'आपके लिए उपाय' },
   };
-  const paidReportKey = (kind, context) => `jyotisha.report.${kind === 'kundli_complete' ? 'v2' : 'v1'}:${kind}:${context}:${state.lang}`;
+  const paidReportKey = (kind, context) => `jyotisha.report.${kind === 'kundli_complete' ? 'v3' : 'v1'}:${kind}:${context}:${state.lang}`;
   const paidReportBusy = {};
   function paidReportBlock(kind, context, facts, rerender, fallback) {
     const copy = PAID_REPORT_COPY[state.lang] || PAID_REPORT_COPY.en, key = paidReportKey(kind, context);
@@ -1034,7 +1034,10 @@
     let saved = null;
     try { saved = JSON.parse(window.localStorage.getItem(key) || 'null'); } catch (_error) { saved = null; }
     if (saved && Array.isArray(saved.sections)) {
-      for (const section of saved.sections) host.append(el('h4', null, section.title), el('p', null, section.text));
+      for (const section of saved.sections) {
+        host.append(el('h4', null, section.title), el('p', null, section.text));
+        if (section.remedy) host.appendChild(el('p', 'report-remedy', `🪔 ${section.remedy}`));   // a remedy / tip for just this part
+      }
       if (saved.remedies && saved.remedies.length) {
         const list = el('ul', 'palm-remedies');
         for (const item of saved.remedies) list.appendChild(el('li', null, item));

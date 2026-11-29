@@ -30,7 +30,8 @@ TIMELINE_NOTE = (
     "example 'from March 2027 to 2030'), but no other dates."
 )
 FORMAT = (
-    "\nReturn a JSON object: {{\"sections\": [{{\"title\": short heading, \"text\": the section}}...], \"remedies\": "
+    "\nReturn a JSON object: {{\"sections\": [{{\"title\": short heading, \"text\": the section, \"remedy\": optional, "
+    "one remedy or practical tip for just this section, 15 to 40 words}}...], \"remedies\": "
     "[each remedy 15 to 40 words, saying what to do and when]}}. The \"remedies\" list is required and must not be empty. Write every title, text and remedy in {language}, in "
     "the {language} script.\nFacts:\n{facts}"
 )
@@ -40,10 +41,13 @@ KINDS = {
         "sections: 1) their nature and life path (100 to 140 words); 2) 'where you stand now': the period running now "
         "(its Mahadasha and Antardasha by name, until when, and what it is bringing them in work, money, family and "
         "health; 100 to 140 words); 3) one section for each coming period in the facts, in order, titled with its "
-        "planets and years (what improves, what to be careful about and how to use that time; 60 to 100 words each); "
+        "planets and years (what improves, what to be careful about and how to use that time; 60 to 100 words each, "
+        "and give each of these periods its own \"remedy\": a remedy and a practical tip for that time); "
         "4) career and work; 5) money and wealth; 6) marriage and family; 7) health and wellbeing; 8) education and "
-        "growth (each 70 to 110 words, saying which of the periods above are best for it). Then 5 remedies chosen for "
-        "this chart, each saying what to do, on which day and how often."),
+        "growth (each 70 to 110 words, saying which of the periods above are best for it, each with its own \"remedy\": "
+        "one tip that makes that part of life better); 9) simple daily habits for a better life (60 to 100 words: "
+        "routine, food, rest, relationships and attitude that suit this chart). Then 5 remedies chosen for this chart, "
+        "each saying what to do, on which day and how often."),
     "dosha_remedies": (
         "Explain the doshas in these facts for the reader: one section per dosha that is present or running (what it "
         "means for them and how strong it is, 60 to 100 words), and one short section on what is favourable in their "
@@ -92,7 +96,15 @@ def validate(raw: object) -> dict | None:
             continue
         title, text = " ".join(title.split())[:90], " ".join(text.split())
         if title and MIN_TEXT <= len(text) <= MAX_TEXT and not BANNED.search(title + " " + text):
-            sections.append({"title": title, "text": text})
+            section = {"title": title, "text": text}
+            remedy = item.get("remedy")
+            if isinstance(remedy, dict):
+                remedy = ": ".join(str(value).strip() for value in remedy.values() if isinstance(value, str) and value.strip())
+            if isinstance(remedy, str):
+                remedy = " ".join(remedy.split())
+                if 15 <= len(remedy) <= 400 and not BANNED.search(remedy):
+                    section["remedy"] = remedy   # a remedy or tip for just this period or part of life
+            sections.append(section)
     if len(sections) < 3:
         return None
     remedies = []

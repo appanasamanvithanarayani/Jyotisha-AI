@@ -56,3 +56,12 @@ def test_remedies_given_as_small_objects_are_kept(monkeypatch):
     monkeypatch.setattr(paid_reports.assistant, "complete", lambda *a, **k: json.dumps(shaped))
     remedies = paid_reports.report({"kind": "dosha_remedies", "language": "en", "facts": ["Kuja dosha: yes"]})["report"]["remedies"]
     assert remedies[0] == "Saturday lamp: Light a sesame-oil lamp before Lord Hanuman every Saturday evening."
+
+
+def test_each_period_can_carry_its_own_remedy_or_tip(monkeypatch):
+    sections = [{"title": "From 2027: Mercury", "text": TEXT, "remedy": "Chant Om Budhaya Namaha on Wednesdays and keep a small notebook of plans."},
+                {"title": "Health", "text": TEXT, "remedy": "Wear a gemstone ring."}, {"title": "Career", "text": TEXT}]
+    monkeypatch.setattr(paid_reports.assistant, "available", lambda: True)
+    monkeypatch.setattr(paid_reports.assistant, "complete", lambda *a, **k: json.dumps({"sections": sections, "remedies": [GOOD["remedies"][0]] * 3}))
+    found = paid_reports.report({"kind": "kundli_complete", "language": "en", "facts": ["Lagna: Leo"]})["report"]["sections"]
+    assert found[0]["remedy"].startswith("Chant Om Budhaya") and "remedy" not in found[1] and "remedy" not in found[2]

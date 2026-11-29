@@ -1250,7 +1250,7 @@ test('the engagement pop-up also nudges toward the detailed Tarot reading while 
 test('paid add-ons are clearly more than the free view: Sign match free shows the scores, paid adds the AI explanation and remedies', async () => {
   const payments = { provider: 'google_play', products: { sign_match_full: { title: 'Full sign compatibility explanation', price_rs: 3 } } };
   const play = { getProducts: async () => ({ products: [{ productId: 'sign_match_full', formattedPrice: '₹3.00' }] }), purchase: async () => ({ purchaseToken: 'token-signmatch-report' }), completePurchase: async () => true };
-  const paidReport = { status: 'ok', report: { sections: [{ title: 'Overall match', text: 'A warm pairing.' }, { title: 'Communication', text: 'Talk often.' }, { title: 'Family life', text: 'Shared values.' }], remedies: ['Light a lamp together on Fridays.'] } };
+  const paidReport = { status: 'ok', report: { sections: [{ title: 'Overall match', text: 'A warm pairing.' }, { title: 'Communication', text: 'Talk often.', remedy: 'Share one meal a day without phones.' }, { title: 'Family life', text: 'Shared values.' }], remedies: ['Light a lamp together on Fridays.'] } };
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   const setup = { storage, payments, capacitor: { Plugins: { PlayBilling: play } }, paidReport };
   const app = boot(setup);
@@ -1271,6 +1271,7 @@ test('paid add-ons are clearly more than the free view: Sign match free shows th
   assert.ok(report, 'paid: the detailed explanation');
   const texts = report.children.map(item => item.textContent);
   for (const part of ['Overall match', 'A warm pairing.', 'Communication', 'Family life', '🪔 Remedies for you']) assert.ok(texts.includes(part), part);
+  assert.equal(report.children[texts.indexOf('Talk often.') + 1].textContent, '🪔 Share one meal a day without phones.', 'a section’s own remedy or tip sits right under it');
   assert.equal(report.children.at(-1).children[0].textContent, 'Light a lamp together on Fridays.');
   assert.ok(app.requests.some(r => r.url === '/api/paid-report' && r.body.kind === 'sign_match_full' && r.body.facts.some(fact => /Aries/.test(fact))));
 });
