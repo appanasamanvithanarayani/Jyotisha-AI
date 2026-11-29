@@ -994,7 +994,7 @@ test('Home offers tool cards and the Kundli shows one view at a time, including 
   const pageOf = name => app.element('top').children.find(item => item.id === `page-${name}`);
   assert.equal(pageOf('chat').hidden, false);
   assert.ok(app.element('chat-log').children.some(item => item.textContent === 'Will I get a job this year?'));
-  assert.equal(app.element('kundli-views').children.length, 5);
+  assert.equal(app.element('kundli-views').children.length, 6);   // chart, planets, dasha, doshas, birth Panchang, the detailed PDF
   // Upcoming festivals read this month and the next two, and the list shows a row or a "none" line.
   assert.ok(app.requests.filter(r => r.url === '/api/month-calendar').length >= 3);
   assert.ok(app.element('festival-list').children.length > 0);
@@ -1043,7 +1043,7 @@ test('Rashiphal life areas: a plain word always goes with the colour, and an old
 test('with Play Billing on, Home cards for every paid add-on carry a quiet ✨ cue, even before the user opens them', async () => {
   const payments = { provider: 'google_play', products: {
     rashiphal_forecast_7d: { price_rs: 9 }, palm_detailed: { price_rs: 5 }, tarot_detailed: { price_rs: 5 },
-    partner_portrait: { price_rs: 3 }, sign_match_full: { price_rs: 3 }, dosha_remedies: { price_rs: 9 }, kundli_complete: { price_rs: 19 },
+    partner_portrait: { price_rs: 3 }, sign_match_full: { price_rs: 3 }, dosha_remedies: { price_rs: 9 }, kundli_complete: { price_rs: 9 },
   } };
   const play = { getProducts: async () => ({ products: [] }), restorePurchases: async () => ({ purchases: [] }) };
   const hasPremiumBadge = card => card.children.some(child => child.className === 'premium-badge');
@@ -1360,8 +1360,8 @@ test('the engagement pop-up also nudges toward the 7-day AI action plan while so
 
 test('every paid add-on gets the centred Yes / No pop-up with today’s AI line: the complete Kundli report on My Kundli', async () => {
   const lines = ['📜 Your chart has a whole story about career and love. Read the complete report?', '✨ Ready for the full picture of your Kundli? It is waiting for you.'];
-  const payments = { provider: 'google_play', products: { kundli_complete: { title: 'Complete personal Kundli report', price_rs: 19 } } };
-  const play = { getProducts: async () => ({ products: [{ productId: 'kundli_complete', formattedPrice: '₹19.00' }] }), restorePurchases: async () => ({ purchases: [] }),
+  const payments = { provider: 'google_play', products: { kundli_complete: { title: 'Detailed Kundli report (PDF)', price_rs: 9 } } };
+  const play = { getProducts: async () => ({ products: [{ productId: 'kundli_complete', formattedPrice: '₹9.00' }] }), restorePurchases: async () => ({ purchases: [] }),
     purchase: async input => ({ purchaseToken: 'tok-kundli-complete', products: [input.productId] }), completePurchase: async input => input };
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
@@ -1380,13 +1380,18 @@ test('every paid add-on gets the centred Yes / No pop-up with today’s AI line:
   const [, text, actions] = popup.children[0].children;
   assert.ok(lines.includes(text.textContent), 'the line is one of today’s AI lines for this add-on');
   assert.deepEqual(actions.children.map(b => b.textContent), ['No', 'Yes']);
-  actions.children[1].listeners.click();                                           // Yes: to the report's offer on the Doshas screen
+  actions.children[1].listeners.click();                                           // Yes: to the Detailed Kundli PDF screen
   assert.equal(app.element('top').children.find(item => item.id === 'page-kundli').getAttribute('data-kscreen'), 'view');
   assert.ok(!app.requests.some(r => r.url === '/api/play-purchase/verify'), 'no payment just from the pop-up');
-  const offer = app.element('dosha-body').children.filter(item => item.className === 'premium-offer').at(-1);
+  const report = () => app.element('kundli-report').children;
+  assert.match(report()[0].textContent, /Detailed Kundli PDF/);
+  assert.match(report()[1].textContent, /birth chart, planet positions, dasha periods/);   // what the PDF has, before paying
+  const offer = report().find(item => item.className === 'premium-offer');
   offer.children[offer.children.length - 1].listeners.click();                     // Pay on the offer itself
   for (let n = 0; n < 5; n += 1) await settle();
   assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'kundli_complete'));
+  assert.ok(app.requests.some(r => r.url === '/api/paid-report' && r.body.kind === 'kundli_complete'), 'bought: the AI report is written');
+  assert.ok(report().some(item => /cute-btn/.test(item.className || '') && item.textContent === '📄 Download PDF'), 'and a Download PDF button');
 });
 
 test('Panchang tab: today’s summary and four buttons first; each part opens on its own screen and Back returns', async () => {
@@ -1431,13 +1436,13 @@ test('Kundli tab: the form until there is a chart, then the chart’s summary an
   const page = app.element('top').children.find(item => item.id === 'page-kundli');
   assert.equal(page.getAttribute('data-kscreen'), 'home');
   const tiles = app.element('kundli-menu').children;
-  assert.deepEqual(tiles.map(tile => tile.children[1].textContent), ['Birth chart', 'Planet details', 'Dasha periods', 'Doshas', 'Panchang at birth', 'Change birth details']);
+  assert.deepEqual(tiles.map(tile => tile.children[1].textContent), ['Birth chart', 'Planet details', 'Dasha periods', 'Doshas', 'Panchang at birth', 'Detailed Kundli PDF', 'Change birth details']);
   tiles[2].listeners.click();                                                       // Dasha on its own screen
   assert.equal(page.getAttribute('data-kscreen'), 'view');
   assert.equal(app.element('kundli-back').textContent, '‹ My Kundli');
   assert.equal(app.context.window.__jyotishaBack(), true);
   assert.equal(page.getAttribute('data-kscreen'), 'home');
-  app.element('kundli-menu').children[5].listeners.click();                         // change birth details: the form
+  app.element('kundli-menu').children[6].listeners.click();                         // change birth details: the form
   assert.equal(page.getAttribute('data-kscreen'), 'form');
   assert.equal(app.element('kundli-back').hidden, false);
   app.element('kundli-back').onclick();

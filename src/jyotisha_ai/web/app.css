@@ -1571,3 +1571,4 @@ html[data-text="large"] .art-card small{font-size:.7rem}
 /* Palm: a clearer padlock on the paid tab, and the remedy taste */
 #palmread .tabs-line button.locked{opacity:1;color:#f5c26b}
 .palm-sec.taste small{display:block;margin-top:6px;font-weight:700}
+#kundli-report .cute-btn{display:flex;margin:6px auto 12px}

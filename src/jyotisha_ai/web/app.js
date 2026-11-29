@@ -221,7 +221,7 @@
   // Kundli views, doshas and the Home tool cards.
   const TOOLS_COPY = {
     en: {
-      views: { chart: 'Chart', planets: 'Planets', dasha: 'Dasha', doshas: 'Doshas', panchang: 'Panchang' },
+      views: { chart: 'Chart', planets: 'Planets', dasha: 'Dasha', doshas: 'Doshas', panchang: 'Panchang', report: 'Report' },
       kujaTitle: 'Kuja dosha (Manglik)', kujaYes: 'Present', kujaNo: 'Not present', kujaWhy: 'Mars is in house {lagna} from the Lagna and house {moon} from the Moon.',
       kujaReduced: 'Mars is in its own or exalted sign, which traditionally reduces the effect.',
       sadeTitle: 'Sade Sati', phase1: 'Running now — phase 1 of 3 (beginning)', phase2: 'Running now — phase 2 of 3 (peak)', phase3: 'Running now — phase 3 of 3 (ending)',
@@ -324,7 +324,8 @@
           'Independent and thoughtful, you are a friendly mind who cares about people.', 'Dreamy and kind, you are compassionate, creative and naturally spiritual.'] },
       sections: { chart: 'Your chart', palm: 'Palm, tarot & numbers', love: 'Love & match', time: 'Time & festivals', today: 'For you today', fun: 'Palm, tarot & fun', family: 'Marriage & Kundli' }, daily: 'Daily',
       homeRashi: { title: 'Today’s Rashiphal', pick: 'Choose your rashi to see today’s reading', read: 'Read ›', choose: 'Choose ›' },
-      screens: { times: 'Good & bad times', details: 'Timings & muhurtas', month: 'Month calendar', todayPanchang: 'Today’s Panchang', myKundli: 'My Kundli', editBirth: 'Change birth details', chart: 'Birth chart', planets: 'Planet details', dasha: 'Dasha periods', doshas: 'Doshas', panchang: 'Panchang at birth' },
+      screens: { times: 'Good & bad times', details: 'Timings & muhurtas', month: 'Month calendar', todayPanchang: 'Today’s Panchang', myKundli: 'My Kundli', editBirth: 'Change birth details', chart: 'Birth chart', planets: 'Planet details', dasha: 'Dasha periods', doshas: 'Doshas', panchang: 'Panchang at birth',
+        report: 'Detailed Kundli PDF', reportIncludes: 'Your birth chart, planet positions, dasha periods, doshas, and a detailed reading of your personality, career, money, marriage, health and education, with remedies — as a PDF you can save, print or share.', download: '📄 Download PDF' },
       doshaTease: '✨ Curious about remedies for the doshas in your chart?', doshaTeaseButton: 'See my detailed remedies',
       planTease: '✨ Curious what a 7-day plan for this would look like?', planTeaseButton: 'Get my 7-day action plan',
       greet: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', night: 'Good night', hello: 'Namaste 🙏' },
@@ -332,7 +333,7 @@
       tools: { jathakam: ['Jathakam', 'Your birth chart & predictions'], festivals: ['Festivals', 'Upcoming festivals & holidays'], match: ['Kundli matching', 'Guna Milan out of 36'], doshas: ['Doshas', 'Kuja dosha & Sade Sati'], dasha: ['Dasha periods', 'Which planet’s period you are in'], rashi: ['Rashiphal', 'Day, week, month'], chat: ['Ask AI', 'Questions about your life'] },
     },
     te: {
-      views: { chart: 'చక్రం', planets: 'గ్రహాలు', dasha: 'దశ', doshas: 'దోషాలు', panchang: 'పంచాంగం' },
+      views: { chart: 'చక్రం', planets: 'గ్రహాలు', dasha: 'దశ', doshas: 'దోషాలు', panchang: 'పంచాంగం', report: 'నివేదిక' },
       kujaTitle: 'కుజ దోషం', kujaYes: 'ఉంది', kujaNo: 'లేదు', kujaWhy: 'కుజుడు లగ్నం నుండి {lagna}వ ఇంట్లో, చంద్రుని నుండి {moon}వ ఇంట్లో ఉన్నాడు.',
       kujaReduced: 'కుజుడు స్వక్షేత్రం లేదా ఉచ్చలో ఉన్నందున దోష ప్రభావం తగ్గుతుందని సంప్రదాయం.',
       sadeTitle: 'ఏలినాటి శని', phase1: 'ఇప్పుడు నడుస్తోంది — మొదటి దశ (ప్రారంభం)', phase2: 'ఇప్పుడు నడుస్తోంది — రెండవ దశ (తీవ్ర దశ)', phase3: 'ఇప్పుడు నడుస్తోంది — మూడవ దశ (ముగింపు)',
@@ -435,7 +436,8 @@
           'స్వతంత్రులు, ఆలోచనాపరులు; స్నేహపూర్వకంగా, సమాజం గురించి ఆలోచిస్తారు.', 'కలలు కనే మనసు, దయ; కరుణ, సృజనాత్మకత, ఆధ్యాత్మికత సహజం.'] },
       sections: { chart: 'మీ జాతకం', palm: 'హస్త రేఖలు, టారో & సంఖ్యలు', love: 'ప్రేమ & పొంతన', time: 'కాలం & పండుగలు', today: 'ఈరోజు మీ కోసం', fun: 'హస్తరేఖ, టారో & సరదా', family: 'పెళ్లి & జాతకం' }, daily: 'రోజువారీ',
       homeRashi: { title: 'నేటి రాశిఫలం', pick: 'నేటి ఫలితం కోసం మీ రాశిని ఎంచుకోండి', read: 'చదవండి ›', choose: 'ఎంచుకోండి ›' },
-      screens: { times: 'శుభ & అశుభ సమయాలు', details: 'సమయాలు & ముహూర్తాలు', month: 'నెల క్యాలెండర్', todayPanchang: 'నేటి పంచాంగం', myKundli: 'నా జాతకం', editBirth: 'జనన వివరాలు మార్చండి', chart: 'జన్మ చక్రం', planets: 'గ్రహ వివరాలు', dasha: 'దశలు', doshas: 'దోషాలు', panchang: 'జనన పంచాంగం' },
+      screens: { times: 'శుభ & అశుభ సమయాలు', details: 'సమయాలు & ముహూర్తాలు', month: 'నెల క్యాలెండర్', todayPanchang: 'నేటి పంచాంగం', myKundli: 'నా జాతకం', editBirth: 'జనన వివరాలు మార్చండి', chart: 'జన్మ చక్రం', planets: 'గ్రహ వివరాలు', dasha: 'దశలు', doshas: 'దోషాలు', panchang: 'జనన పంచాంగం',
+        report: 'వివరమైన జాతకం PDF', reportIncludes: 'మీ జన్మ చక్రం, గ్రహ స్థితులు, దశలు, దోషాలు, మరియు మీ స్వభావం, ఉద్యోగం, డబ్బు, వివాహం, ఆరోగ్యం, విద్యపై వివరమైన విశ్లేషణ, పరిహారాలతో — సేవ్, ప్రింట్ లేదా షేర్ చేయగల PDFగా.', download: '📄 PDF డౌన్‌లోడ్' },
       doshaTease: '✨ మీ జాతకంలోని దోషాలకు పరిహారాలు తెలుసుకోవాలా?', doshaTeaseButton: 'నా వివరమైన పరిహారాలు చూడండి',
       planTease: '✨ దీనికి 7-రోజుల ప్రణాళిక ఎలా ఉంటుందో తెలుసుకోవాలా?', planTeaseButton: 'నా 7-రోజుల ప్రణాళిక పొందండి',
       greet: { morning: 'శుభోదయం', afternoon: 'శుభ మధ్యాహ్నం', evening: 'శుభ సాయంత్రం', night: 'శుభ రాత్రి', hello: 'నమస్తే 🙏' },
@@ -443,7 +445,7 @@
       tools: { jathakam: ['జాతకం', 'మీ జన్మ కుండలి & ఫలితాలు'], festivals: ['పండుగలు', 'రాబోయే పండుగలు, సెలవులు'], match: ['జాతక పొంతన', 'గుణ మేళనం 36కి'], doshas: ['దోషాలు', 'కుజ దోషం, ఏలినాటి శని'], dasha: ['దశలు', 'ఇప్పుడు ఏ గ్రహ దశ నడుస్తోంది'], rashi: ['రాశి ఫలాలు', 'రోజు, వారం, నెల'], chat: ['AIని అడగండి', 'మీ జీవితం గురించి ప్రశ్నలు'] },
     },
     hi: {
-      views: { chart: 'चक्र', planets: 'ग्रह', dasha: 'दशा', doshas: 'दोष', panchang: 'पंचांग' },
+      views: { chart: 'चक्र', planets: 'ग्रह', dasha: 'दशा', doshas: 'दोष', panchang: 'पंचांग', report: 'रिपोर्ट' },
       kujaTitle: 'मांगलिक (कुज दोष)', kujaYes: 'है', kujaNo: 'नहीं है', kujaWhy: 'मंगल लग्न से {lagna}वें भाव में और चंद्र से {moon}वें भाव में है।',
       kujaReduced: 'मंगल स्वराशि या उच्च का है; परंपरा के अनुसार इससे दोष का प्रभाव घटता है।',
       sadeTitle: 'साढ़ेसाती', phase1: 'अभी चल रही है — पहला चरण (आरंभ)', phase2: 'अभी चल रही है — दूसरा चरण (चरम)', phase3: 'अभी चल रही है — तीसरा चरण (अंत)',
@@ -546,7 +548,8 @@
           'स्वतंत्र और विचारशील; मिलनसार, लोगों की परवाह करते हैं।', 'स्वप्निल और दयालु; करुणामय, रचनात्मक और स्वभाव से आध्यात्मिक।'] },
       sections: { chart: 'आपकी कुंडली', palm: 'हस्त रेखा, टैरो और अंक', love: 'प्रेम और मिलान', time: 'समय और त्योहार', today: 'आज आपके लिए', fun: 'हस्तरेखा, टैरो और मज़ा', family: 'विवाह और कुंडली' }, daily: 'रोज़ाना',
       homeRashi: { title: 'आज का राशिफल', pick: 'आज का फल देखने के लिए अपनी राशि चुनें', read: 'पढ़ें ›', choose: 'चुनें ›' },
-      screens: { times: 'शुभ और अशुभ समय', details: 'समय और मुहूर्त', month: 'महीने का कैलेंडर', todayPanchang: 'आज का पंचांग', myKundli: 'मेरी कुंडली', editBirth: 'जन्म विवरण बदलें', chart: 'जन्म चक्र', planets: 'ग्रह विवरण', dasha: 'दशा', doshas: 'दोष', panchang: 'जन्म का पंचांग' },
+      screens: { times: 'शुभ और अशुभ समय', details: 'समय और मुहूर्त', month: 'महीने का कैलेंडर', todayPanchang: 'आज का पंचांग', myKundli: 'मेरी कुंडली', editBirth: 'जन्म विवरण बदलें', chart: 'जन्म चक्र', planets: 'ग्रह विवरण', dasha: 'दशा', doshas: 'दोष', panchang: 'जन्म का पंचांग',
+        report: 'विस्तृत कुंडली PDF', reportIncludes: 'आपका जन्म चक्र, ग्रह स्थिति, दशाएँ, दोष, और आपके स्वभाव, करियर, धन, विवाह, स्वास्थ्य व शिक्षा पर विस्तृत विश्लेषण, उपायों सहित — एक PDF जिसे आप सेव, प्रिंट या शेयर कर सकें।', download: '📄 PDF डाउनलोड करें' },
       doshaTease: '✨ अपनी कुंडली के दोषों के उपाय जानना चाहते हैं?', doshaTeaseButton: 'मेरे विस्तृत उपाय देखें',
       planTease: '✨ जानना चाहते हैं इसके लिए 7-दिन की योजना कैसी होगी?', planTeaseButton: 'मेरी 7-दिन की योजना पाएँ',
       greet: { morning: 'सुप्रभात', afternoon: 'शुभ दोपहर', evening: 'शुभ संध्या', night: 'शुभ रात्रि', hello: 'नमस्ते 🙏' },
@@ -869,19 +872,55 @@
       ['dasha', '⏳', views.dasha, () => openKundliView('dasha')],
       ['doshas', '🧿', views.doshas, () => openKundliView('doshas')],
       ['panchang', '🌅', views.panchang, () => openKundliView('panchang')],
+      ['report', '📄', paidAddonsActive() && !contentUnlocked('kundli_complete', kundliReportContext()) && productPrice('kundli_complete')
+        ? `${copy.report} · ${productPrice('kundli_complete')}` : copy.report, () => openKundliView('report')],
       ['edit', '✏️', copy.editBirth, () => kundliScreen('form')]]));
     if (screen === 'home' && currentPage === 'kundli') scheduleKundliReportPopup();
     if (!quiet) { try { window.scrollTo(0, 0); } catch (_error) { /* optional */ } }
   }
-  function openKundliView(view) { showKundliView(view); kundliScreen('view'); }
+  function openKundliView(view) { showKundliView(view); kundliScreen('view'); if (view === 'report') renderKundliReport(); }
+  const kundliReportContext = () => state.userDob || (state.resolved && state.resolved.date) || 'current-kundli';
+  // The detailed Kundli PDF (paid): what it contains, the offer; once bought, the AI life report on screen and a
+  // Download PDF button that puts the whole Jathakam plus this report into one PDF.
+  function renderKundliReport() {
+    const host = $('kundli-report'), copy = screenCopy(), context = kundliReportContext();
+    host.replaceChildren(el('h3', 'sub-h', `📄 ${copy.report}`), el('p', 'section-intro', copy.reportIncludes));
+    if (!state.chart) return;
+    if (!contentUnlocked('kundli_complete', context)) {
+      const offer = premiumOffer('kundli_complete', context, renderKundliReport); if (offer) host.appendChild(offer);
+      return;
+    }
+    const report = paidReportBlock('kundli_complete', context, chartFacts(), renderKundliReport, () => {
+      const box = el('div');
+      for (const topic of ['life', 'career', 'money', 'study', 'marriage', 'health']) {
+        try {
+          const lines = chartUI.readLife(state.chart, state.details, topic, state.lang, null);
+          box.appendChild(el('h4', null, lines[0])); lines.slice(1).forEach(line => box.appendChild(el('p', null, line)));
+        } catch (_error) { /* keep the remaining sections */ }
+      }
+      return box;
+    });
+    const key = paidReportKey('kundli_complete', context);
+    let ready = paidReportBusy[key] === 'failed';   // the built-in fallback text can be downloaded too
+    try { ready = ready || !!window.localStorage.getItem(key); } catch (_error) { /* not saved yet */ }
+    const download = el('button', 'cute-btn', copy.download); download.type = 'button';
+    download.disabled = !ready;
+    download.addEventListener('click', () => {
+      const name = state.userName ? ` · ${state.userName}` : '';
+      printPdf(`${copy.report}${name}`, () => {
+        const doc = el('div'); doc.append(cloneForPrint(buildJathakam()), cloneForPrint(report)); return doc;
+      }, () => `${kundliText()}\n\n${domToText(report)}`);
+    });
+    host.append(download, report);
+  }
   // The complete Kundli report, offered while someone is looking at their own chart's summary.
   function scheduleKundliReportPopup() {
-    const context = state.userDob || (state.resolved && state.resolved.date) || 'current-kundli';
+    const context = kundliReportContext();
     if (!state.chart || contentUnlocked('kundli_complete', context)) return;
     scheduleEngagementPopup('kundlicomplete', {
       productId: 'kundli_complete',
       stillRelevant: () => currentPage === 'kundli' && state.kundliScreen === 'home' && !contentUnlocked('kundli_complete', context),
-      onAction: () => { openKundliView('doshas'); setTimeout(() => revealOffer('kundli_complete'), 350); },
+      onAction: () => { openKundliView('report'); setTimeout(() => revealOffer('kundli_complete'), 350); },
     });
   }
   function kundliStepBack() {
@@ -890,7 +929,7 @@
     return true;
   }
   /* ---- Kundli: one view at a time (chart, planets, dasha, doshas, birth Panchang) ---- */
-  const KUNDLI_VIEWS = ['chart', 'planets', 'dasha', 'doshas', 'panchang'];
+  const KUNDLI_VIEWS = ['chart', 'planets', 'dasha', 'doshas', 'panchang', 'report'];
   function showKundliView(name) {
     state.kundliView = KUNDLI_VIEWS.includes(name) ? name : 'chart';
     const copy = toolText();
@@ -951,21 +990,6 @@
         onAction: () => revealOffer('dosha_remedies'),
       });
     }
-    if (contentUnlocked('kundli_complete', context) && paidAddonsActive()) {
-      const complete = el('section', 'premium-result'); complete.appendChild(el('h4', null, '📜 Complete personal Kundli report'));
-      complete.appendChild(paidReportBlock('kundli_complete', context, chartFacts(), renderDoshas, () => {
-        const box = el('div');
-        for (const topic of ['life', 'career', 'money', 'study', 'marriage', 'health']) {
-          try {
-            const lines = chartUI.readLife(state.chart, state.details, topic, state.lang, null);
-            const section = el('details', 'fold'); section.appendChild(el('summary', null, lines[0]));
-            lines.slice(1).forEach(line => section.appendChild(el('p', null, line))); box.appendChild(section);
-          } catch (_error) { /* keep the remaining report sections */ }
-        }
-        return box;
-      }));
-      host.appendChild(complete);
-    } else { const complete = premiumOffer('kundli_complete', context, renderDoshas); if (complete) host.appendChild(complete); }
   }
   // A detailed AI report that a purchase unlocks (complete Kundli, dosha remedies, full Kundli / sign match). Written
   // once from the calculated facts (no name, place or photo) and kept on this phone, so it is never paid for twice.
