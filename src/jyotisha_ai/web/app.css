@@ -168,7 +168,7 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none}
   background:linear-gradient(145deg,color-mix(in srgb,var(--saffron) 14%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--saffron) 45%,var(--line));
   box-shadow:0 14px 34px rgba(0,0,0,.35);animation:curiosity-pop-in .25s ease-out}
 .curiosity-popup p{margin:0 28px 10px 0;font-weight:700;color:var(--ink)}
-.curiosity-popup .palm-scan{position:static;box-shadow:none;margin:0}
+.curiosity-popup .cute-btn{margin:0}
 .curiosity-popup-close{position:absolute;top:8px;right:10px;background:none;border:0;font-size:1.1rem;line-height:1;color:var(--muted);padding:4px;box-shadow:none}
 @keyframes curiosity-pop-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .chart-frame{padding:12px;border-radius:24px;background:radial-gradient(300px 200px at 50% 0,#4b2a9a14,transparent 70%),linear-gradient(180deg,#fffdf7,var(--cream2));border:1px solid var(--line)}
@@ -1437,3 +1437,9 @@ body.page-feature .masthead{display:none}
 /* Ask AI about my day: a neat pill under the reading, not a full-width slab */
 .rashi-actions .rashi-ask{align-self:center;min-height:38px;padding:8px 18px;border-radius:999px;font-size:.88rem;font-weight:700}
 :root[data-skin="mystic"] .rashi-actions .rashi-ask{box-shadow:0 4px 12px rgba(var(--mg-rgb),.28)}
+/* Yes / No question pop-up: compact card, small centred pills */
+.engagement-confirm .update-popup-card{width:min(300px,100%);padding:20px 18px 18px;text-align:center}
+.engagement-icon{font-size:1.6rem;line-height:1;margin-bottom:8px}
+.engagement-confirm .update-popup-body{margin:0 0 16px;font-size:.95rem;font-weight:600;color:var(--ink)}
+.engagement-actions{justify-content:center!important;gap:10px!important}
+.engagement-actions .cute-btn{min-width:84px}
