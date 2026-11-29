@@ -1121,7 +1121,7 @@ test('four seconds into today’s Rashiphal a centred Yes / No pop-up offers thi
   await new Promise(resolve => setTimeout(resolve, 4100));
   let popup = confirm();
   assert.ok(popup, 'after four seconds on today’s reading');
-  const [text, actions] = popup.children[0].children;
+  const [, text, actions] = popup.children[0].children;
   assert.match(text.textContent, /this week’s Rashiphal for Aries/);
   assert.deepEqual(actions.children.map(b => b.textContent), ['No', 'Yes · ₹9.00']);
   actions.children[0].listeners.click();
@@ -1131,7 +1131,7 @@ test('four seconds into today’s Rashiphal a centred Yes / No pop-up offers thi
   await new Promise(resolve => setTimeout(resolve, 4100));
   popup = confirm();
   assert.ok(popup, 'asks again on the next visit to today');
-  popup.children[0].children[1].children[1].listeners.click();   // Yes
+  popup.children[0].children[2].children[1].listeners.click();   // Yes
   await settle();
   const pay = app.element('rashi-reading').children[0].children.find(item => /rashi-pay/.test(item.className));
   assert.equal(pay.textContent, 'Pay ₹9.00');

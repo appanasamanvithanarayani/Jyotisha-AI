@@ -4341,11 +4341,11 @@
     if (config.confirm) {   // a centred Yes / No question instead of the corner nudge
       const overlay = el('div', 'update-popup engagement-confirm'), card = el('div', 'update-popup-card');
       const gone = () => { try { document.body.removeChild(overlay); } catch (_error) { /* already gone */ } };
-      const no = el('button', 'link-btn', config.noText()); no.type = 'button'; no.addEventListener('click', gone);
-      const yes = el('button', 'btn', `${config.yesText()} · ${productPrice(config.productId)}`); yes.type = 'button';
+      const no = el('button', 'cute-btn soft', config.noText()); no.type = 'button'; no.addEventListener('click', gone);
+      const yes = el('button', 'cute-btn', `${config.yesText()} · ${productPrice(config.productId)}`); yes.type = 'button';
       yes.addEventListener('click', () => { gone(); config.onAction(); });
-      const actions = el('div', 'update-popup-actions'); actions.append(no, yes);
-      card.append(el('p', 'update-popup-body', config.text()), actions); overlay.appendChild(card);
+      const actions = el('div', 'update-popup-actions engagement-actions'); actions.append(no, yes);
+      card.append(el('div', 'engagement-icon', '✨'), el('p', 'update-popup-body', config.text()), actions); overlay.appendChild(card);
       document.body.appendChild(overlay);
       return;
     }
@@ -4353,7 +4353,7 @@
     const dismiss = () => { try { document.body.removeChild(popup); } catch (_error) { /* already gone */ } };
     const close = el('button', 'curiosity-popup-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'close');
     close.addEventListener('click', dismiss);
-    const button = el('button', 'palm-scan', `${config.buttonText()} · ${productPrice(config.productId)}`); button.type = 'button';
+    const button = el('button', 'cute-btn', `${config.buttonText()} · ${productPrice(config.productId)}`); button.type = 'button';
     button.addEventListener('click', () => { dismiss(); config.onAction(); });
     popup.append(close, el('p', null, config.text()), button);
     document.body.appendChild(popup);
