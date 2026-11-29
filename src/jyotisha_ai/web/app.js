@@ -3798,9 +3798,10 @@
     const copy = toolText().cards, date = day.date, host = $('day-cards');
     const range = (start, end) => `${clock(start, date)} – ${clock(end, date)}`;
     const dateLabel = calendarUI.formatDate(state.lang, date, 'short');
-    const card = (kind, title, rows) => {
-      const box = el('article', `day-card ${kind}`);
-      const head = el('header'); head.append(el('h3', null, title), el('small', null, dateLabel));
+    // Stacked top to bottom (no sideways swiping): good and bad times open, the longer two folded until tapped.
+    const card = (kind, title, rows, folded = false) => {
+      const box = el(folded ? 'details' : 'article', `day-card ${kind}${folded ? ' fold-card' : ''}`);
+      const head = el(folded ? 'summary' : 'header'); head.append(el('h3', null, title), el('small', null, dateLabel));
       const list = el('ul');
       for (const [label, values] of rows) {
         if (!values || !values.length) continue;
@@ -3824,11 +3825,11 @@
       [t('tithi'), segments(day.tithi, index => names.tithiName(index, state.lang))],
       [t('nakshatra'), segments(day.nakshatra, index => names.nakshatraName(index, state.lang))],
       [t('yoga'), segments(day.yoga, index => names.yogaName(index, state.lang))],
-    ]);
+    ], true);
     if (lunar) { const [head, list] = [...panchang.children]; panchang.replaceChildren(head, el('p', 'lunar', lunar), list); }
     const events = day.event_muhurtas || {};
     const eventRows = ['marriage', 'gruhapravesam', 'vehicle'].map(name => [copy[name], (events[name] || []).map(([start, end]) => range(start, end))]);
-    const muhurtas = card('events', copy.events, eventRows);
+    const muhurtas = card('events', copy.events, eventRows, true);
     if (!eventRows.some(([, values]) => values.length)) muhurtas.appendChild(el('p', 'empty', copy.none));
     muhurtas.appendChild(el('p', 'muted-note', copy.eventNote));
     const bad = card('bad', copy.bad, [
@@ -3838,8 +3839,8 @@
       [copy.durmuhurtam, (day.durmuhurtam || []).map(([start, end]) => range(start, end))],
       [t('varjyam'), (day.varjyam || []).map(item => range(item.starts_at, item.ends_at))],
     ]);
-    host.replaceChildren(good, panchang, muhurtas, bad);
-    $('day-cards-hint').textContent = copy.swipe;
+    host.replaceChildren(good, bad, panchang, muhurtas);
+    $('day-cards-hint').textContent = '';
     $('dp-full-title').textContent = copy.full;
     const share = $('share-day'); share.hidden = false; waLabel(share, copy.share);
     share.onclick = () => shareDayOnWhatsApp(day);

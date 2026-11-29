@@ -1466,3 +1466,19 @@ body.page-feature .masthead{display:none}
 .hr-text b{font-size:1.1rem;line-height:1.25}
 .hr-go{flex:none}
 .jk-home .jk-cta{display:flex;width:auto;min-height:40px;margin:12px auto 0;padding:9px 22px;border-radius:999px;font-size:.92rem}
+/* ---------- Panchang tab: one compact date row, cards stacked (no sideways swiping) ---------- */
+.panchang-nav{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.panchang-nav .day-bar{display:flex;gap:6px;margin:0}
+.panchang-nav .day-bar button{min-height:42px;min-width:44px;padding:0 14px;border-radius:999px;font-size:.92rem;font-weight:800}
+.panchang-nav #dp-prev,.panchang-nav #dp-next{font-size:1.3rem;line-height:1;padding:0 12px}
+.panchang-nav .date-pick{flex:1;min-width:0;margin:0}
+.panchang-nav .date-pick input{width:100%;min-height:42px;margin:0}
+.day-cards{display:grid;grid-template-columns:1fr;gap:12px;overflow:visible;padding:4px 0 10px;margin:4px 0 0}
+.day-card{flex:none;max-width:none}
+.day-cards-hint{display:none}
+.day-card li{font-size:.95rem}
+.fold-card>summary{display:flex;justify-content:space-between;align-items:baseline;gap:8px;list-style:none;cursor:pointer}
+.fold-card>summary::-webkit-details-marker{display:none}
+.fold-card>summary h3::after{content:" ▾";font-size:.8em;opacity:.7}
+.fold-card[open]>summary{padding-bottom:8px;margin-bottom:8px;border-bottom:1px dashed var(--line)}
+.fold-card[open]>summary h3::after{content:" ▴"}
