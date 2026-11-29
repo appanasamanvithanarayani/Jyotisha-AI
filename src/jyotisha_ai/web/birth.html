@@ -57,6 +57,8 @@
     <section id="my-jathakam" class="card jk-home" aria-live="polite"></section>
     <section id="services" class="more-section" aria-labelledby="services-title"><h2 id="services-title" class="sr-only" data-i18n="servicesTitle">More to explore</h2><div id="tool-grid" class="tool-grid"></div></section>
     <div id="panchang-block">
+    <div id="panchang-nav" class="panchang-nav"><div class="day-bar"><button id="dp-prev" type="button" data-i18n-aria="previousDay" aria-label="Previous day">‹</button><button id="dp-today" type="button" data-i18n="today">Today</button><button id="dp-next" type="button" data-i18n-aria="nextDay" aria-label="Next day">›</button></div>
+    <label class="date-pick"><span class="sr-only" data-i18n="calendarDate">Calendar date</span><input id="dp-date" type="date" min="1970-01-01" max="2100-12-31"></label></div>
     <div class="hero-card">
       <div class="hero-top"><span id="dp-moon" class="moon-icon" aria-hidden="true">🌙</span><div><h2 id="dp-title" class="eyebrow" data-i18n="dpTitle">Daily Panchang</h2><p id="dp-date-title" class="hero-date"></p><p id="dp-subtitle" class="hero-sub"></p></div></div>
       <div id="dp-events" class="event-chips"></div>
@@ -70,8 +72,6 @@
       <div id="dp-key" class="key-chips"></div>
     </div>
     <h2 id="detail-title" class="home-h"></h2>
-    <div class="day-bar"><button id="dp-prev" type="button" data-i18n="previousDay">Previous day</button><button id="dp-today" type="button" data-i18n="today">Today</button><button id="dp-next" type="button" data-i18n="nextDay">Next day</button></div>
-    <label class="date-pick"><span data-i18n="calendarDate">Calendar date</span><input id="dp-date" type="date" min="1970-01-01" max="2100-12-31"></label>
     <p id="dp-status" role="status" aria-live="polite"></p>
     <div id="day-cards" class="day-cards" aria-live="polite"></div>
     <p id="day-cards-hint" class="day-cards-hint"></p>

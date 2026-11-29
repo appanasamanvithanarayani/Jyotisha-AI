@@ -1579,10 +1579,11 @@ test('day cards: good times, Panchang, muhurtas and bad times, with a WhatsApp s
   const cards = app.element('day-cards').children;
   assert.equal(cards.length, 4);
   const titles = cards.map(card => card.children[0].children[0].textContent);
-  assert.deepEqual(titles, ['శుభ సమయాలు', 'పంచాంగం', 'శుభ ముహూర్తాలు', 'అశుభ సమయాలు']);
-  assert.ok(cards[1].children.some(item => item.className === 'lunar' && /పరాభవ/.test(item.textContent) && /కార్తీకం/.test(item.textContent)));
-  assert.ok(cards[2].children.some(item => item.className === 'empty' && /శుభ ముహూర్తాలు లేవు/.test(item.textContent)));
-  const badRows = cards[3].children[1].children.map(row => row.children[0].textContent);
+  assert.deepEqual(titles, ['శుభ సమయాలు', 'అశుభ సమయాలు', 'పంచాంగం', 'శుభ ముహూర్తాలు']);   // good and bad times first
+  assert.deepEqual(cards.map(card => card.className), ['day-card good', 'day-card bad', 'day-card panchang fold-card', 'day-card events fold-card']);   // stacked; the long two folded
+  assert.ok(cards[2].children.some(item => item.className === 'lunar' && /పరాభవ/.test(item.textContent) && /కార్తీకం/.test(item.textContent)));
+  assert.ok(cards[3].children.some(item => item.className === 'empty' && /శుభ ముహూర్తాలు లేవు/.test(item.textContent)));
+  const badRows = cards[1].children[1].children.map(row => row.children[0].textContent);
   assert.ok(badRows.includes('దుర్ముహూర్తం: '));
   assert.equal(app.element('share-day').hidden, false);
   app.element('share-day').onclick();
