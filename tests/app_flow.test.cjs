@@ -1016,6 +1016,7 @@ test('Rashiphal life areas: a plain word always goes with the colour, and an old
   homeCard(appYoung, 'Rashiphal').listeners.click();
   await settle();
   seeToday(appYoung); await settle();
+  appYoung.element('rashi-reading').children.find(item => /rashi-planets-btn/.test(item.className || '')).listeners.click();
   const mineCard = app => app.element('rashi-list').children.find(item => /\bmine\b/.test(item.className));
   const areasOf = card => card.children.find(item => item.className === 'rashi-areas');
   const young1 = areasOf(mineCard(appYoung));
@@ -1030,6 +1031,7 @@ test('Rashiphal life areas: a plain word always goes with the colour, and an old
   homeCard(appOld, 'Rashiphal').listeners.click();
   await settle();
   seeToday(appOld); await settle();
+  appOld.element('rashi-reading').children.find(item => /rashi-planets-btn/.test(item.className || '')).listeners.click();
   const old1 = areasOf(mineCard(appOld));
   assert.equal(old1.children.length, 1, 'one flowing paragraph for an older reader, not a bullet list');
   assert.match(old1.children[0].textContent, / — (?:Favorable|Mixed|Needs care)\. /);
@@ -1568,16 +1570,6 @@ test('Rashiphal: pick a sign to see its AI paragraph, lucky colour, numbers and 
   const jumps = reading[1].children;                                             // quick links at the top
   assert.deepEqual(jumps.map(b => b.textContent), ['🪐 గ్రహ సంచారం', '🙏 పరిహారాలు', '📜 పూర్తి జాతకం', '✨ AIని అడగండి']);
   assert.match(reading[2].textContent, /Paragraph for sign 6/);
-  const card = app.element('rashi-list').children[0];
-  assert.ok(!card.open);                                                         // folded at first
-  jumps[1].listeners.click();                                                     // remedies: opens the details card
-  assert.equal(card.open, true);
-  const transits = card.children.find(item => item.className === 'transit-grid').children;   // planet cards, favourable first
-  assert.equal(transits.length, 8);
-  assert.equal(transits[0].className, 'transit-card ok');
-  const first = transits[0].children[0].children;                                 // symbol, name and house, tag
-  assert.match(first[0].textContent, /[☉♂☿♃♀♄☊☋]/); assert.match(first[2].textContent, /అనుకూలం/);
-  assert.match(transits[transits.length - 1].children[0].children[2].textContent, /జాగ్రత్త/);
   const luckyBox = reading.find(item => item.className === 'rashi-lucky');
   assert.match(luckyBox.children[1].textContent, /రంగు, దిక్కు: ఈరోజు అన్ని రాశులకు ఒకటే · సంఖ్యలు: మీ రాశికి/);
   const chips = luckyBox.children[2].children.map(chip => chip.children[1].textContent);
@@ -1585,13 +1577,33 @@ test('Rashiphal: pick a sign to see its AI paragraph, lucky colour, numbers and 
   const special = luckyBox.children[3].children.map(item => item.textContent);  // and Kanya's own (Mercury: green, north)
   assert.match(special[0], /మీ రాశికి ప్రత్యేకం/); assert.match(special[1], /ఆకుపచ్చ.*ఉత్తరం/);
   assert.ok(app.requests.some(r => r.url === '/api/rashiphal' && r.body.language === 'te'));
-  assert.equal(app.element('rashi-list').children.length, 2);                    // only Kanya's detailed card, then the week / month buttons
-  assert.equal(app.element('rashi-list').children[1].className, 'rashi-more');
+  // Today's screen is short: no long planet card under the reading, just a button to it and the week / month buttons.
+  assert.equal(app.element('rashi-list').children.length, 1);
+  assert.equal(app.element('rashi-list').children[0].className, 'rashi-more');
+  const planetsBtn = reading.find(item => /rashi-planets-btn/.test(item.className || ''));
+  assert.equal(planetsBtn.textContent, '🪐 మీ గ్రహ స్థితులు చూడండి ›');
   const actions = reading.find(item => item.className === 'rashi-actions').children;
   actions[1].listeners.click();                                                  // WhatsApp
   const text = decodeURIComponent(opened.split('text=')[1]);
   assert.match(text, /Paragraph for sign 6/); assert.match(text, /అదృష్ట సూచక అంశాలు/); assert.match(text, /ఆగ్నేయం/); assert.match(text, /మీ రాశికి ప్రత్యేకం/);
-  actions[0].listeners.click();                                                  // ask the AI about my day
+  planetsBtn.listeners.click();                                                  // its own screen, card already open
+  const card = app.element('rashi-list').children[0];
+  assert.match(card.className, /rashi-card/);
+  assert.equal(card.open, true);
+  assert.equal(app.element('rashi-reading').children.length, 0, 'the planet screen shows only the planets');
+  assert.equal(app.element('rashi-list').children.at(-1).className, 'rashi-more');
+  const transits = card.children.find(item => item.className === 'transit-grid').children;   // planet cards, favourable first
+  assert.equal(transits.length, 8);
+  assert.equal(transits[0].className, 'transit-card ok');
+  const first = transits[0].children[0].children;                                 // symbol, name and house, tag
+  assert.match(first[0].textContent, /[☉♂☿♃♀♄☊☋]/); assert.match(first[2].textContent, /అనుకూలం/);
+  assert.match(transits[transits.length - 1].children[0].children[2].textContent, /జాగ్రత్త/);
+  app.element('rashi-back').onclick();                                            // the back link returns to today
+  const back = app.element('rashi-reading').children;
+  back[1].children[1].listeners.click();                                          // remedies chip: straight to the planet screen
+  assert.equal(app.element('rashi-list').children[0].open, true);
+  app.element('rashi-back').onclick();
+  app.element('rashi-reading').children.find(item => item.className === 'rashi-actions').children[0].listeners.click();   // ask the AI about my day
   await settle();
   assert.equal(app.element('top').children.find(item => item.id === 'page-chat').hidden, false);
   app.element('rashi-reading').children[1].children[2].listeners.click();         // full Jathakam chip
