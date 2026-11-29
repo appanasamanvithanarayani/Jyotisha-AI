@@ -1512,3 +1512,39 @@ html[data-text="large"] .art-card small{font-size:.7rem}
 #page-kundli:is([data-kscreen="home"],[data-kscreen="view"]) #kundli{display:none}
 #page-kundli[data-kscreen="home"] :is(.kview,#kundli-views){display:none!important}
 #page-kundli[data-kscreen="view"] :is(#kundli-menu,#kundli-views,#chart-summary,#chart-stats,#chart-janma){display:none}
+/* ---------- Kundli sub-screens: no wasted space at the top, and no sideways-scrolling tables ---------- */
+#kundli-back{margin:0 0 4px;padding:2px 0}
+#page-kundli[data-kscreen="view"] #chart{padding-top:12px}
+#page-kundli[data-kscreen="view"] #chart>.eyebrow,#page-kundli[data-kscreen="view"] #chart-title{display:none}
+#page-kundli[data-kscreen="view"] #chart .export-row{display:flex;justify-content:flex-end;gap:6px;margin:0 0 6px}
+#page-kundli[data-kscreen="view"] #chart .export-row .chip-btn{min-height:32px;padding:4px 12px;font-size:.8rem}
+#page-kundli:not([data-kscreen="home"]) #forget-profile{display:none}
+#page-kundli .sub-h{margin:4px 0 10px}
+/* Planet details and numerical positions: each row is a small card */
+#page-kundli .kview[data-kview="planets"] .scroll{overflow:visible}
+#page-kundli .kview[data-kview="planets"] .k-table,#page-kundli .kview[data-kview="planets"] .k-table tbody{display:block;width:100%;min-width:0;border:0;background:none;box-shadow:none}
+#page-kundli .kview[data-kview="planets"] .k-table thead{display:none}
+#page-kundli .kview[data-kview="planets"] .k-table tr{display:grid;gap:3px 10px;margin:0 0 8px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--cream)}
+#page-kundli .kview[data-kview="planets"] .k-table td{display:block;padding:0;border:0;background:none;font-size:.92rem;line-height:1.35;min-width:0}
+#page-kundli .kview[data-kview="planets"] .k-table td[data-label]::before{content:attr(data-label) " ";font-size:.78rem;opacity:.75;font-weight:600}
+#details-body tr{grid-template-columns:auto 1fr auto;grid-template-areas:"name status house" "sign sign deg" "star star star"}
+#details-body td:nth-child(1){grid-area:name;font-weight:800;font-size:1.02rem}
+#details-body td:nth-child(2){grid-area:sign;font-weight:700}
+#details-body td:nth-child(3){grid-area:deg;text-align:end}
+#details-body td:nth-child(4){grid-area:star;opacity:.9}
+#details-body td:nth-child(4)::before{content:"✦ ";opacity:.7}
+#details-body td:nth-child(5){grid-area:house;text-align:end;font-weight:700}
+#details-body td:nth-child(6){grid-area:status;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#chart-positions tr{grid-template-columns:1fr auto;grid-template-areas:"name house" "sign sign" "sid trop"}
+#chart-positions td:nth-child(1){grid-area:name;font-weight:800}
+#chart-positions td:nth-child(2){grid-area:trop;text-align:end}
+#chart-positions td:nth-child(3){grid-area:sid}
+#chart-positions td:nth-child(4){grid-area:sign}
+#chart-positions td:nth-child(5){grid-area:house;text-align:end;font-weight:700}
+/* two lines per planet: name · sign · degree · house, then nakshatra and status */
+#details-body tr{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"name sign deg house" "star star star status";align-items:baseline;padding:9px 12px}
+#details-body td:nth-child(6){justify-content:flex-end}
+#details-body td:nth-child(6):empty{display:none}
+#chart-positions tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"name sign house" "sid sid trop";align-items:baseline;padding:9px 12px}
+#details-body tr{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"name sign deg house" "star star star star" "status status status status"}
+#details-body td:nth-child(6){justify-content:flex-start}

@@ -4246,11 +4246,19 @@
         if (info.retrograde) status.appendChild(tag('retro', `℞ ${t('retro')}`));
         const nameCell = el('span', null, label);
         if (PLANET_COLORS[name]) nameCell.setAttribute('style', `color:${PLANET_COLORS[name]}`);
-        body.appendChild(row([nameCell, signName(info.rashi_index), dms(info.degree_in_sign),
-          `${names.nakshatraName(info.nakshatra_index, state.lang)} · ${info.nakshatra_pada} (${bodyName(info.nakshatra_lord)})`, info.whole_sign_bhava, status]));
+        const line = row([nameCell, signName(info.rashi_index), dms(info.degree_in_sign),
+          `${names.nakshatraName(info.nakshatra_index, state.lang)} · ${info.nakshatra_pada} (${bodyName(info.nakshatra_lord)})`, info.whole_sign_bhava, status]);
+        // On a phone each row shows as a small card (CSS): these labels say what the bare numbers are.
+        line.children[4].setAttribute('data-label', t('colBhava'));
+        body.appendChild(line);
       }
     }
-    for (const [name, p] of Object.entries(chart.positions)) positions.appendChild(row([bodyName(name), p.tropical_longitude.toFixed(4), p.sidereal_longitude.toFixed(4), signName(p.rashi_index), p.whole_sign_bhava]));
+    for (const [name, p] of Object.entries(chart.positions)) {
+      const line = row([bodyName(name), p.tropical_longitude.toFixed(4), p.sidereal_longitude.toFixed(4), signName(p.rashi_index), p.whole_sign_bhava]);
+      line.children[1].setAttribute('data-label', t('tropical')); line.children[2].setAttribute('data-label', t('sidereal'));
+      line.children[4].setAttribute('data-label', t('colBhava'));
+      positions.appendChild(line);
+    }
 
     const panchang = $('birth-panchang'); panchang.replaceChildren();
     const spans = details ? details.birth_panchang : null;
