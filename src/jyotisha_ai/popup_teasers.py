@@ -19,6 +19,7 @@ from jyotisha_ai.daily_nudges import BANNED, _parse
 LINES_PER_SIGN = 3
 MIN_CHARS, MAX_CHARS = 25, 180
 RETRY_AFTER_FAILURE = 3600.0
+MIN_SIGNS = 9          # a few signs may fail the checks; the app uses its own lines for those
 SYSTEM = (
     "You write short, irresistible pop-up lines for a Vedic astrology app. Each line invites the reader to open their "
     "weekly Rashiphal, which shows the week's favourable days, the days to take care, and simple remedies that make the week "
@@ -49,7 +50,7 @@ def _path(day: date, language: str):
 
 
 def validate(raw: object, report: list | None = None) -> dict | None:
-    """At least one clean line for every sign (up to LINES_PER_SIGN kept); otherwise None (with reasons in ``report``)."""
+    """Up to LINES_PER_SIGN clean lines per sign; None unless at least MIN_SIGNS signs have one (reasons in ``report``)."""
     report = report if report is not None else []
     if not isinstance(raw, dict):
         report.append("the reply was not a JSON object")
@@ -67,7 +68,7 @@ def validate(raw: object, report: list | None = None) -> dict | None:
             if not isinstance(line, str):
                 continue
             line = " ".join(line.split())
-            banned = BANNED.search(line)
+            banned = BANNED.search(re.sub(r"\bCancer\b", "", line))   # the sign's name, not the illness
             if not MIN_CHARS <= len(line) <= MAX_CHARS:
                 report.append(f"sign {sign}: length {len(line)}")
             elif banned:
@@ -80,7 +81,7 @@ def validate(raw: object, report: list | None = None) -> dict | None:
             teasers[str(sign)] = good[:LINES_PER_SIGN]
         else:
             report.append(f"sign {sign}: no usable line")
-    if len(teasers) < 12:
+    if len(teasers) < MIN_SIGNS:
         report.insert(0, f"only {len(teasers)} of 12 signs usable")
         return None
     return teasers
