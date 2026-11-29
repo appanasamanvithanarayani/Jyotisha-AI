@@ -1482,3 +1482,6 @@ body.page-feature .masthead{display:none}
 .fold-card>summary h3::after{content:" ▾";font-size:.8em;opacity:.7}
 .fold-card[open]>summary{padding-bottom:8px;margin-bottom:8px;border-bottom:1px dashed var(--line)}
 .fold-card[open]>summary h3::after{content:" ▴"}
+/* Side menu: main items, then a smaller group for app settings */
+.side-item.minor{font-size:.88rem;opacity:.85;min-height:40px}
+.side-item:not(.minor)+.side-item.minor{margin-top:10px;border-top:1px solid rgba(var(--mg-rgb),.25);padding-top:12px}

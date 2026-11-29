@@ -2457,9 +2457,9 @@ test('the side menu lists every feature, opens one, and Back closes the menu fir
   assert.equal(app.element('side-menu').hidden, false);
   assert.equal(stack.length, 2);                                        // home + the open menu
   const labels = items().map(item => item.children[1].textContent);
-  for (const label of ['Home', 'Ask AI', 'Jathakam', 'Rashiphal', 'Moon sign', 'Palm reading', 'Tarot', 'Numerology', 'Kundli matching', 'Sign match', 'Doshas', 'Festivals', 'Today’s Panchang', 'Appearance']) {
-    assert.ok(labels.includes(label), label);
-  }
+  assert.deepEqual(labels, ['Home', 'Panchang & festivals', 'Rashiphal', 'Ask AI', 'Jathakam', 'Kundli matching', 'Palm reading', 'Tarot',
+    'Appearance', 'Share app', 'Rate app', 'Privacy and terms']);                // short: the rest are tiles on Home
+  assert.equal(items()[8].className, 'side-item minor');                // app settings are the smaller group
   assert.equal(items()[0].className, 'side-item on');                  // Home is the current page
   items().find(item => item.children[1].textContent === 'Tarot').listeners.click();
   assert.equal(app.element('side-menu').hidden, true);
