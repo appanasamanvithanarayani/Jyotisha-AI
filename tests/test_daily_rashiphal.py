@@ -72,7 +72,7 @@ def test_endpoint_writes_once_per_day_and_language_and_always_gives_lucky_factor
 from jyotisha_ai import popup_teasers  # noqa: E402
 from jyotisha_ai.webapp import rashiphal_teasers_status  # noqa: E402
 
-LINES = ["Curious which days this week smile on you? Peek at your week and its simple remedies.",
+LINES = ["Curious which days are yours this week? The stars have answers, and simple remedies too.",
          "Your week has a few lucky days tucked away. Want to know which ones and how to make them count?",
          "Make this week beautiful: see your favourable days and the easy remedies for the rest."]
 
@@ -109,3 +109,9 @@ def test_teasers_endpoint_writes_once_per_day_and_language(monkeypatch, tmp_path
         rashiphal_teasers_status({"date": "2001-01-01", "language": "te"})
     monkeypatch.setattr(popup_teasers.assistant, "available", lambda: False)
     assert rashiphal_teasers_status({"date": today, "language": "hi"}) == {"status": "off", "teasers": None}
+
+
+def test_ordinary_english_words_are_not_mistaken_for_prices():
+    lines = {str(n): ["Which days are yours this week? The stars and their remedies are waiting for you."] for n in range(1, 13)}
+    assert popup_teasers.validate(lines) is not None
+    assert popup_teasers.validate({**lines, "2": ["Only Rs nine to see what the stars hold for you this week!"]}) is None

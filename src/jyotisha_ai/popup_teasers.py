@@ -72,7 +72,7 @@ def validate(raw: object, report: list | None = None) -> dict | None:
                 report.append(f"sign {sign}: length {len(line)}")
             elif banned:
                 report.append(f"sign {sign}: banned word {banned.group(0)!r}")
-            elif re.search(r"\d|₹|rs\.?\s", line, re.I):
+            elif re.search(r"\d|₹|\brs\b|\brupees?\b", line, re.I):
                 report.append(f"sign {sign}: has a number or price")
             elif line not in good:
                 good.append(line)
