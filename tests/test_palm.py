@@ -151,3 +151,16 @@ def test_lines_are_drawn_on_the_photo_by_black_forest_labs_only(monkeypatch):
     assert seen["image"] == ("image/jpeg", PHOTO.split(",", 1)[1]) and "right palm" in seen["prompt"] and "pink" in seen["prompt"]
     monkeypatch.setattr(palm.assistant, "edit_image", lambda *a, **k: None)
     assert palm.draw_lines(REQUEST)["status"] == "unavailable"
+
+
+def test_a_failed_drawing_never_echoes_the_photo(monkeypatch):
+    monkeypatch.setattr(palm.assistant, "available", lambda: True)
+    monkeypatch.setattr(palm.assistant, "image_provider", lambda: "bfl")
+
+    def refuse(*args, **kwargs):
+        palm.assistant.LAST_ERROR["text"] = "model x answered HTTP 422: [{'loc': ['body', 'input_image'], 'input': '/9j/4AAQSkZJRg', 'msg': 'no'}]"
+        return None
+
+    monkeypatch.setattr(palm.assistant, "edit_image", refuse)
+    detail = palm.draw_lines(REQUEST)["detail"]
+    assert "HTTP 422" in detail and "/9j/" not in detail

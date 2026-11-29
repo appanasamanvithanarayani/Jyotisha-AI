@@ -178,6 +178,7 @@ def draw_lines(payload: object) -> dict:
         return {"status": "off", "image": None}
     found = assistant.edit_image(LINES_PROMPT.format(hand=hand), (mime, data))
     if not found:   # the provider's reason (e.g. which model refused) helps fix the setting; it has no user data
-        return {"status": "unavailable", "image": None, "detail": (assistant.LAST_ERROR["text"] or "")[:200]}
+        reason = re.sub(r"'input': '[^']*'?", "", assistant.LAST_ERROR["text"] or "")   # never echo the photo's data
+        return {"status": "unavailable", "image": None, "detail": reason[:200]}
     out_mime, out_data = found
     return {"status": "ok", "image": f"data:{out_mime};base64,{out_data}"}
