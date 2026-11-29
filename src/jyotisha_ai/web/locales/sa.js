@@ -49,6 +49,7 @@
       "changeLanguageAria": "भाषां परिवर्तयतु",
       "home": "मुखपृष्ठम्",
       "navCalendar": "उत्सवाः",
+      "navPanchang": "पञ्चाङ्गम्",
       "festCalTitle": "उत्सवाः पञ्चाङ्गं च",
       "kundli": "कुण्डली",
       "ask": "पृच्छतु",

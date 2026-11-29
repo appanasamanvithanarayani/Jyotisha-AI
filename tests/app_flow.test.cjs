@@ -17,13 +17,13 @@ const numerologyTool = require(path.join(root, 'numerology.js'));
 const day = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'day_panchang_bengaluru_2026-10-30.json'), 'utf8'));
 const month = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'month_calendar_bengaluru_2026-10.json'), 'utf8'));
 
-test('all six bottom tabs stay in one grid row', () => {
+test('all five bottom tabs stay in one grid row', () => {
   const css = fs.readFileSync(path.join(root, 'app.css'), 'utf8');
   const navRules = [...css.matchAll(/(?:^|\n)\.bottom-nav\s*\{([^}]+)\}/g)];
   assert.equal(navRules.length, 1);
-  assert.match(navRules[0][1], /grid-template-columns:repeat\(6,1fr\)/);
+  assert.match(navRules[0][1], /grid-template-columns:repeat\(5,1fr\)/);
   const html = fs.readFileSync(path.join(root, 'birth.html'), 'utf8');
-  assert.equal((html.match(/<a href="#(?:home|calendar|kundli|relationship|chat|rashi)"/g) || []).length, 6);
+  assert.deepEqual(html.match(/<a href="#(?:home|calendar|kundli|relationship|chat|rashi)"/g).map(link => link.slice(10, -1)), ['home', 'calendar', 'rashi', 'chat', 'kundli']);
 });
 
 test('the month-view day numbers use a colour that is readable in the dark/mystic themes, not a fixed dark one', () => {
@@ -977,9 +977,9 @@ test('Home offers tool cards and the Kundli shows one view at a time, including 
   const birth = { ...syntheticBirth, details: { ...(syntheticBirth.details || {}), doshas } };
   const app = boot({ storage, birth });
   await settle();
-  assert.equal(app.element('tool-grid').children.length, 4);                  // four sections
-  assert.deepEqual(app.element('tool-grid').children.map(section => section.children[0].textContent), ['Your chart', 'Palm, tarot & numbers', 'Love & match', 'Time & festivals']);
-  assert.deepEqual(homeCards(app).map(card => card.children[1].textContent), ['Life Guide', 'Rashiphal', 'Moon sign', 'Dasha periods', 'Palm reading', 'Tarot', 'Numerology', 'Kundli matching', 'Sign match', 'Doshas', 'Today’s Panchang', 'Festivals']);
+  assert.equal(app.element('tool-grid').children.length, 3);                  // three short groups of tiles
+  assert.deepEqual(app.element('tool-grid').children.map(section => section.children[0].textContent), ['For you today', 'Palm, tarot & fun', 'Marriage & Kundli']);
+  assert.deepEqual(homeCards(app).map(card => card.children[1].textContent), ['Rashiphal', 'Today’s Panchang', 'Festivals', 'Life Guide', 'Moon sign', 'Numerology', 'Palm reading', 'Tarot', 'Sign match', 'Kundli matching', 'Doshas', 'Dasha periods']);
   assert.ok(homeCards(app)[0].children[0].innerHTML.startsWith('<svg'));       // an illustration on each card
   assert.equal(homeCard(app, 'Rashiphal').children[3].textContent, 'Daily');
   // Cards show something about the user: the Doshas card says Sade Sati is running; with a chart there is no Kundli nudge.
@@ -1293,6 +1293,24 @@ test('the engagement pop-up also nudges toward the 7-day AI action plan while so
   assert.ok(app.element('chat-log').children.some(item => item.className === 'premium-offer'), 'a new answer gets its own, freshly purchasable offer');
 });
 
+test('Home has a Today’s Rashiphal card for your sign that opens today’s reading in one tap', async () => {
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.rashi.v1', '5');
+  const app = boot({ storage });
+  await settle(); await settle();
+  const card = app.element('home-rashi');
+  assert.equal(card.hidden, false);
+  assert.deepEqual(card.children.map(item => item.textContent), ['🦁', '', 'Read ›']);
+  assert.deepEqual(card.children[1].children.map(item => item.textContent), ['Today’s Rashiphal', 'Leo']);
+  card.onclick();
+  await settle();
+  assert.equal(app.element('top').children.find(item => item.id === 'page-rashi').hidden, false);
+  assert.equal(app.element('rashi-picker').hidden, true, 'straight to today’s reading, not the sign grid');
+  const fresh = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }) });
+  await settle();
+  assert.deepEqual(fresh.element('home-rashi').children[1].children.map(item => item.textContent), ['Today’s Rashiphal', 'Choose your rashi to see today’s reading']);
+});
+
 test('without a Kundli, Home nudges the user to make one and the personal cards ask for it', async () => {
   const app = boot();
   await enter(app, 'en');
@@ -1300,9 +1318,9 @@ test('without a Kundli, Home nudges the user to make one and the personal cards 
   assert.equal(jathakam.length, 2);                                       // invitation and the Create my Kundli button
   assert.match(jathakam[0].children[1].children[0].textContent, /Want to know your Jathakam/);
   assert.match(jathakam[1].textContent, /Create my Kundli/);
-  // Festivals and the month calendar live in the Calendar tab.
+  // The Panchang tab holds today's full Panchang, then the festivals and the month calendar.
   const calendarPage = app.element('top').children.find(item => item.id === 'page-calendar');
-  assert.ok(calendarPage && calendarPage.children.length === 3);   // title, festivals, month calendar
+  assert.deepEqual(calendarPage.children, ['panchang-block', 'festcal-title', 'festivals', 'month-card'].map(id => app.element(id)));
   assert.equal(homeCard(app, 'Doshas').children[2].textContent, 'Create your Kundli to see');
   assert.equal(app.element('greet-name').textContent, 'Namaste 🙏');            // no name given: a greeting instead
   assert.equal(app.element('home-today').hidden, true);
@@ -2465,8 +2483,8 @@ test('Home starts with today: date, weekday, year, tithi and nakshatra, and a ta
   assert.equal(strip.hidden, false);
   assert.equal(strip.children[0].textContent, '30 Oct | Daily Panchang · Friday, 2026');   // date | name · weekday, year
   assert.match(strip.children[1].textContent, / · .* ›$/);                        // tithi · nakshatra ›
-  strip.listeners.click();
-  assert.equal(app.element('top').children.find(item => item.id === 'page-home').hidden, false);
+  strip.listeners.click();                                                         // opens the Panchang tab
+  assert.equal(app.element('top').children.find(item => item.id === 'page-calendar').hidden, false);
 });
 
 test('when switched on, each later opening of the app shows the loading screen, one full-screen ad, then Home', async () => {
@@ -2760,7 +2778,7 @@ test('Life Guide: tabs, six balance bars and the by-area list from the server’
   const lifeGuide = { yesterday: period([5, 5, 5, 5, 5, 5]), today: period([8, 6, 4, 7, 5, 3]), tomorrow: period([6, 6, 6, 6, 6, 6]), month: period([4, 4, 4, 4, 4, 4]), year: period([9, 9, 9, 9, 9, 9]) };
   const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }), birth: syntheticBirth, lifeGuide });
   await settle();
-  assert.equal(homeCards(app)[0].children[1].textContent, 'Life Guide');
+  assert.equal(homeCards(app)[3].children[1].textContent, 'Life Guide');
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
   const own = boot({ storage, birth: syntheticBirth, lifeGuide });

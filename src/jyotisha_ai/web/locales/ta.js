@@ -49,6 +49,7 @@
       "changeLanguageAria": "மொழியை மாற்று",
       "home": "முகப்பு",
       "navCalendar": "பண்டிகைகள்",
+      "navPanchang": "பஞ்சாங்கம்",
       "festCalTitle": "பண்டிகைகள் & நாட்காட்டி",
       "kundli": "ஜாதகம்",
       "ask": "கேளுங்கள்",

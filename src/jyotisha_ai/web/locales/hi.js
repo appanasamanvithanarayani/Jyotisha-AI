@@ -49,6 +49,7 @@
       "changeLanguageAria": "भाषा बदलें",
       "home": "होम",
       "navCalendar": "त्योहार",
+      "navPanchang": "पंचांग",
       "festCalTitle": "त्योहार और कैलेंडर",
       "kundli": "कुंडली",
       "ask": "पूछें",

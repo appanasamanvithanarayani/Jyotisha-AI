@@ -49,6 +49,7 @@
       "changeLanguageAria": "ভাষা সলনি কৰক",
       "home": "ঘৰ",
       "navCalendar": "উৎসৱ",
+      "navPanchang": "পঞ্জিকা",
       "festCalTitle": "উৎসৱ আৰু কেলেণ্ডাৰ",
       "kundli": "কুণ্ডলী",
       "ask": "সোধক",

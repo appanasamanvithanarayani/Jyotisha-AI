@@ -64,7 +64,7 @@
     pageHost.appendChild(page); pages[name] = page;
   }
   pages.home.append($('day-panchang'), $('legal'));
-  pages.calendar.append($('festcal-title'), $('festivals'), $('month-card'));
+  pages.calendar.append($('panchang-block'), $('festcal-title'), $('festivals'), $('month-card'));   // the Panchang tab: today in full, festivals, the month
   pages.kundli.append($('kundli'), $('chart'));
   pages.relationship.appendChild($('relationship'));
   pages.chat.appendChild($('chat'));
@@ -315,7 +315,8 @@
           'Gentle and fair-minded, you seek harmony and feel happiest in good company.', 'Intense and private, you love deeply, stay loyal and have strong willpower.',
           'Optimistic and honest, you love learning, travel and the big picture.', 'Practical and patient, you are responsible and quietly ambitious.',
           'Independent and thoughtful, you are a friendly mind who cares about people.', 'Dreamy and kind, you are compassionate, creative and naturally spiritual.'] },
-      sections: { chart: 'Your chart', palm: 'Palm, tarot & numbers', love: 'Love & match', time: 'Time & festivals' }, daily: 'Daily',
+      sections: { chart: 'Your chart', palm: 'Palm, tarot & numbers', love: 'Love & match', time: 'Time & festivals', today: 'For you today', fun: 'Palm, tarot & fun', family: 'Marriage & Kundli' }, daily: 'Daily',
+      homeRashi: { title: 'Today’s Rashiphal', pick: 'Choose your rashi to see today’s reading', read: 'Read ›', choose: 'Choose ›' },
       doshaTease: '✨ Curious about remedies for the doshas in your chart?', doshaTeaseButton: 'See my detailed remedies',
       planTease: '✨ Curious what a 7-day plan for this would look like?', planTeaseButton: 'Get my 7-day action plan',
       greet: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', night: 'Good night', hello: 'Namaste 🙏' },
@@ -423,7 +424,8 @@
           'సౌమ్యంగా, న్యాయంగా ఉంటారు; సామరస్యం కోరుకుంటారు, మంచి సాంగత్యంలో ఆనందంగా ఉంటారు.', 'లోతైన భావాలు, గోప్యత; గాఢంగా ప్రేమిస్తారు, విధేయులు, సంకల్ప బలం ఎక్కువ.',
           'ఆశావాదులు, నిజాయితీపరులు; నేర్చుకోవడం, ప్రయాణాలు ఇష్టం.', 'ఆచరణాత్మకంగా, ఓపికగా ఉంటారు; బాధ్యతగా, నిశ్శబ్దంగా ఎదుగుతారు.',
           'స్వతంత్రులు, ఆలోచనాపరులు; స్నేహపూర్వకంగా, సమాజం గురించి ఆలోచిస్తారు.', 'కలలు కనే మనసు, దయ; కరుణ, సృజనాత్మకత, ఆధ్యాత్మికత సహజం.'] },
-      sections: { chart: 'మీ జాతకం', palm: 'హస్త రేఖలు, టారో & సంఖ్యలు', love: 'ప్రేమ & పొంతన', time: 'కాలం & పండుగలు' }, daily: 'రోజువారీ',
+      sections: { chart: 'మీ జాతకం', palm: 'హస్త రేఖలు, టారో & సంఖ్యలు', love: 'ప్రేమ & పొంతన', time: 'కాలం & పండుగలు', today: 'ఈరోజు మీ కోసం', fun: 'హస్తరేఖ, టారో & సరదా', family: 'పెళ్లి & జాతకం' }, daily: 'రోజువారీ',
+      homeRashi: { title: 'నేటి రాశిఫలం', pick: 'నేటి ఫలితం కోసం మీ రాశిని ఎంచుకోండి', read: 'చదవండి ›', choose: 'ఎంచుకోండి ›' },
       doshaTease: '✨ మీ జాతకంలోని దోషాలకు పరిహారాలు తెలుసుకోవాలా?', doshaTeaseButton: 'నా వివరమైన పరిహారాలు చూడండి',
       planTease: '✨ దీనికి 7-రోజుల ప్రణాళిక ఎలా ఉంటుందో తెలుసుకోవాలా?', planTeaseButton: 'నా 7-రోజుల ప్రణాళిక పొందండి',
       greet: { morning: 'శుభోదయం', afternoon: 'శుభ మధ్యాహ్నం', evening: 'శుభ సాయంత్రం', night: 'శుభ రాత్రి', hello: 'నమస్తే 🙏' },
@@ -531,7 +533,8 @@
           'सौम्य और न्यायप्रिय; सामंजस्य चाहते हैं, अच्छे साथ में सबसे खुश।', 'गहरे और निजी; गहराई से प्रेम करते हैं, वफ़ादार, इच्छाशक्ति प्रबल।',
           'आशावादी और ईमानदार; सीखना, यात्रा और बड़ी सोच पसंद।', 'व्यावहारिक और धैर्यवान; ज़िम्मेदार और चुपचाप महत्वाकांक्षी।',
           'स्वतंत्र और विचारशील; मिलनसार, लोगों की परवाह करते हैं।', 'स्वप्निल और दयालु; करुणामय, रचनात्मक और स्वभाव से आध्यात्मिक।'] },
-      sections: { chart: 'आपकी कुंडली', palm: 'हस्त रेखा, टैरो और अंक', love: 'प्रेम और मिलान', time: 'समय और त्योहार' }, daily: 'रोज़ाना',
+      sections: { chart: 'आपकी कुंडली', palm: 'हस्त रेखा, टैरो और अंक', love: 'प्रेम और मिलान', time: 'समय और त्योहार', today: 'आज आपके लिए', fun: 'हस्तरेखा, टैरो और मज़ा', family: 'विवाह और कुंडली' }, daily: 'रोज़ाना',
+      homeRashi: { title: 'आज का राशिफल', pick: 'आज का फल देखने के लिए अपनी राशि चुनें', read: 'पढ़ें ›', choose: 'चुनें ›' },
       doshaTease: '✨ अपनी कुंडली के दोषों के उपाय जानना चाहते हैं?', doshaTeaseButton: 'मेरे विस्तृत उपाय देखें',
       planTease: '✨ जानना चाहते हैं इसके लिए 7-दिन की योजना कैसी होगी?', planTeaseButton: 'मेरी 7-दिन की योजना पाएँ',
       greet: { morning: 'सुप्रभात', afternoon: 'शुभ दोपहर', evening: 'शुभ संध्या', night: 'शुभ रात्रि', hello: 'नमस्ते 🙏' },
@@ -903,7 +906,7 @@
       if (state.chart) { try { $('kundli-views').scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); } catch (_error) { /* scrolling is optional */ } }
     }
   }
-  function toPanchang() { showPage('home'); try { $('day-panchang').querySelector('.hero-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_error) { /* optional */ } }
+  function toPanchang() { showPage('calendar'); try { window.scrollTo(0, 0); } catch (_error) { /* optional */ } }
   function openJathakam() {
     showPage('kundli');
     if (state.chart) { showKundliView('chart'); try { $('chart').scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); } catch (_error) { /* optional */ } }
@@ -914,7 +917,7 @@
     $('detail-title').textContent = text.detailTitle;
     $('festivals-title').textContent = text.festTitle;
     const open = (page, view) => () => openTool(page, view);
-    const toFestivals = () => showPage('calendar');
+    const toFestivals = () => { showPage('calendar'); try { $('festcal-title').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } catch (_error) { /* optional */ } };
     const needs = key => live[key] || (state.chart ? copy[key][1] : text.needKundli);
     // Big illustrated cards in sections, like a magazine: picture on top, name and a live line at the bottom.
     const art = window.JyotishaArt || null;
@@ -933,29 +936,43 @@
     const sections = text.sections || TOOLS_COPY.en.sections;
     const panchangCard = text.panchangCard || TOOLS_COPY.en.panchangCard;
     const todayTithi = state.day && state.day.tithi && state.day.tithi[0] ? names.tithiName(state.day.tithi[0].index, state.lang) : '';
+    // A 3-column grid of tiles in three short groups: everything visible at once, nothing hidden in a sideways row.
     $('tool-grid').replaceChildren(
-      section(sections.chart, [
-        card('lifeguide', lgCopy().card[0], lgCopy().card[1], openLifeGuide, { badge: text.daily || TOOLS_COPY.en.daily }),
+      section(sections.today || TOOLS_COPY.en.sections.today, [
         card('rashi', copy.rashi[0], live.rashi || copy.rashi[1], open('rashi'), { badge: text.daily || TOOLS_COPY.en.daily, premium }),
+        card('panchang', panchangCard[0], todayTithi || panchangCard[1], toPanchang),
+        card('festivals', copy.festivals[0], live.festivals || copy.festivals[1], toFestivals),
+        card('lifeguide', lgCopy().card[0], lgCopy().card[1], openLifeGuide),
         card('moon', moonCopy().card[0], ownMoon() ? `${signName(ownMoon().sign)} · ${moonCopy().card[1]}` : moonCopy().card[1], openMoonSign),
-        card('dasha', copy.dasha[0], needs('dasha'), open('kundli', 'dasha'), { premium: premium && !!state.chart })]),
-      section(sections.palm || TOOLS_COPY.en.sections.palm, [
+        card('numerology', numCopy().card[0], numberLine() || numCopy().card[1], openNumerology)]),
+      section(sections.fun || TOOLS_COPY.en.sections.fun, [
         card('palm', palmCopy().card[0], palmCopy().card[1], openPalm, { premium }),
         card('tarot', tarotCopy().card[0], tarotCopy().card[1], openTarot, { premium }),
-        card('numerology', numCopy().card[0], numberLine() || numCopy().card[1], openNumerology)]),
-      section(sections.love, [
+        card('signmatch', smCopy().card[0], smCopy().card[1], openSignMatch, { premium })]),
+      section(sections.family || TOOLS_COPY.en.sections.family, [
         card('match', copy.match[0], copy.match[1], open('relationship'), { premium }),
-        card('signmatch', smCopy().card[0], smCopy().card[1], openSignMatch, { premium }),
-        card('doshas', copy.doshas[0], needs('doshas'), open('kundli', 'doshas'), { premium: premium && !!state.chart })]),
-      section(sections.time, [
-        // Today's Panchang first, so it is seen without swiping.
-        card('panchang', panchangCard[0], todayTithi || panchangCard[1], toPanchang),
-        card('festivals', copy.festivals[0], live.festivals || copy.festivals[1], toFestivals, { wide: true })]));
+        card('doshas', copy.doshas[0], needs('doshas'), open('kundli', 'doshas'), { premium: premium && !!state.chart }),
+        card('dasha', copy.dasha[0], needs('dasha'), open('kundli', 'dasha'), { premium: premium && !!state.chart })]));
+    renderHomeRashi();
     renderGreeting();
     renderJathakamCard();
     renderHomeAi();
     renderNotify();
     renderMenu();
+  }
+  // Home: one tap to today's Rashiphal for your sign (the thing most people open the app for every morning).
+  function renderHomeRashi() {
+    const box = $('home-rashi');
+    if (!box) return;
+    const copy = toolText().homeRashi || TOOLS_COPY.en.homeRashi, sign = state.rashiPick || (state.chart ? state.chart.positions.Moon.rashi_index : 0);
+    const text = el('span', 'hr-text');
+    text.append(el('small', null, copy.title), el('b', null, sign ? signName(sign) : copy.pick));
+    box.replaceChildren(el('span', 'hr-icon', sign ? RASHI_ICONS[sign - 1] : '🔮'), text, el('span', 'cute-btn hr-go', sign ? copy.read : copy.choose));
+    box.hidden = false;
+    box.onclick = () => {
+      showPage('rashi');
+      if (sign && (!rewardedFor('rashiphal') || rashiUnlocked())) { state.rashiPick = sign; openRashiScreen('today'); }
+    };
   }
   // Home greeting: "Good afternoon" and the user's name (or Namaste when we do not know it).
   function renderGreeting() {
@@ -3316,6 +3333,7 @@
     state.rashiPick = rashi;
     try { window.localStorage.setItem(RASHI_KEY, String(rashi)); } catch (_error) { /* not remembered */ }
     renderRashi();
+    renderHomeRashi();
   }
   function renderRashiPicker() {
     const copy = toolText().rashi, mine = state.chart ? state.chart.positions.Moon.rashi_index : 0;

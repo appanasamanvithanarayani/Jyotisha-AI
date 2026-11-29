@@ -49,6 +49,7 @@
       "changeLanguageAria": "భాష మార్చండి",
       "home": "హోమ్",
       "navCalendar": "పండుగలు",
+      "navPanchang": "పంచాంగం",
       "festCalTitle": "పండుగలు & క్యాలెండర్",
       "kundli": "జాతకం",
       "ask": "అడగండి",

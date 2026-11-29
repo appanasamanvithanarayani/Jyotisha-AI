@@ -49,6 +49,7 @@
       "changeLanguageAria": "ଭାଷା ବଦଳାନ୍ତୁ",
       "home": "ମୂଳପୃଷ୍ଠା",
       "navCalendar": "ପର୍ବପର୍ବାଣି",
+      "navPanchang": "ପଞ୍ଜିକା",
       "festCalTitle": "ପର୍ବପର୍ବାଣି ଓ କ୍ୟାଲେଣ୍ଡର",
       "kundli": "କୁଣ୍ଡଳୀ",
       "ask": "ପଚାରନ୍ତୁ",

@@ -49,6 +49,7 @@
       "changeLanguageAria": "ഭാഷ മാറ്റുക",
       "home": "ഹോം",
       "navCalendar": "ഉത്സവങ്ങൾ",
+      "navPanchang": "പഞ്ചാംഗം",
       "festCalTitle": "ഉത്സവങ്ങളും കലണ്ടറും",
       "kundli": "ജാതകം",
       "ask": "ചോദിക്കുക",
