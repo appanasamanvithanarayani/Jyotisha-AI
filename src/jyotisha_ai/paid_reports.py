@@ -19,7 +19,15 @@ SYSTEM = (
     "difficult ones suggest care and a remedy. Be concrete, encouraging and practical, never frightening. Never "
     "predict death, illness, accidents or exact dates; never mention guarantees, gemstones, money requests, paid "
     "rituals, links or contact details. Remedies are simple traditional practices anyone can do at home or at a "
-    "temple: a prayer or mantra, a day of the week, a colour, a lamp, a small charity or habit. Reply with JSON only."
+    "temple: a prayer or mantra, a day of the week, a colour, a lamp, a small charity or habit. Write in the voice of "
+    "an experienced family astrologer writing a personal reading by hand: confident, warm and specific to this chart. "
+    "Never mention AI, apps, software, calculations, rules, approximations, reviews, disclaimers or that the text was "
+    "generated. Reply with JSON only."
+)
+# The complete Kundli report reads like a Jathaka Phalitam: the dasha periods (with their years) are its timeline.
+TIMELINE_NOTE = (
+    " For this report you may, and should, name the years and months of the dasha periods given in the facts (for "
+    "example 'from March 2027 to 2030'), but no other dates."
 )
 FORMAT = (
     "\nReturn a JSON object: {{\"sections\": [{{\"title\": short heading, \"text\": the section}}...], \"remedies\": "
@@ -28,9 +36,14 @@ FORMAT = (
 )
 KINDS = {
     "kundli_complete": (
-        "Write the reader's complete personal Kundli report with these sections, each 80 to 120 words: personality and "
-        "life path; career and work; money and wealth; marriage and relationships; health and wellbeing; education "
-        "and growth. Then 4 remedies chosen for this chart."),
+        "Write the reader's personal Jathaka Phalitam (horoscope reading) as their family astrologer would, in these "
+        "sections: 1) their nature and life path (100 to 140 words); 2) 'where you stand now': the period running now "
+        "(its Mahadasha and Antardasha by name, until when, and what it is bringing them in work, money, family and "
+        "health; 100 to 140 words); 3) one section for each coming period in the facts, in order, titled with its "
+        "planets and years (what improves, what to be careful about and how to use that time; 60 to 100 words each); "
+        "4) career and work; 5) money and wealth; 6) marriage and family; 7) health and wellbeing; 8) education and "
+        "growth (each 70 to 110 words, saying which of the periods above are best for it). Then 5 remedies chosen for "
+        "this chart, each saying what to do, on which day and how often."),
     "dosha_remedies": (
         "Explain the doshas in these facts for the reader: one section per dosha that is present or running (what it "
         "means for them and how strong it is, 60 to 100 words), and one short section on what is favourable in their "
@@ -70,7 +83,7 @@ def validate(raw: object) -> dict | None:
     if not isinstance(raw, dict) or not isinstance(raw.get("sections"), list):
         return None
     sections = []
-    for item in raw["sections"][:12]:
+    for item in raw["sections"][:18]:
         if not isinstance(item, dict):
             continue
         title, text = item.get("title"), item.get("text")
@@ -97,8 +110,9 @@ def report(payload: object) -> dict:
         return {"status": "off", "report": None}
     name = assistant.LANGUAGES[language]
     prompt = KINDS[kind] + FORMAT.format(language=name, facts="\n".join(facts))
+    system = SYSTEM.format(language=name) + (TIMELINE_NOTE if kind == "kundli_complete" else "")
     for _attempt in range(2):
-        text = assistant.complete(SYSTEM.format(language=name), prompt, json_output=True, max_tokens=6000, timeout=60.0)
+        text = assistant.complete(system, prompt, json_output=True, max_tokens=8192, timeout=90.0)
         found = validate(_parse(text)) if text else None
         if found:
             return {"status": "ok", "report": found}

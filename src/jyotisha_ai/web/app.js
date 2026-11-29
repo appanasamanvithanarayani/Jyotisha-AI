@@ -325,6 +325,7 @@
       sections: { chart: 'Your chart', palm: 'Palm, tarot & numbers', love: 'Love & match', time: 'Time & festivals', today: 'For you today', fun: 'Palm, tarot & fun', family: 'Marriage & Kundli' }, daily: 'Daily',
       homeRashi: { title: 'Today’s Rashiphal', pick: 'Choose your rashi to see today’s reading', read: 'Read ›', choose: 'Choose ›' },
       screens: { times: 'Good & bad times', details: 'Timings & muhurtas', month: 'Month calendar', todayPanchang: 'Today’s Panchang', myKundli: 'My Kundli', editBirth: 'Change birth details', chart: 'Birth chart', planets: 'Planet details', dasha: 'Dasha periods', doshas: 'Doshas', panchang: 'Panchang at birth',
+        phalitam: 'Jathaka Phalitam', preparedFor: 'Prepared for {name}',
         report: 'Detailed Kundli PDF', reportIncludes: 'Your birth chart, planet positions, dasha periods, doshas, and a detailed reading of your personality, career, money, marriage, health and education, with remedies — as a PDF you can save, print or share.', download: '📄 Download PDF' },
       doshaTease: '✨ Curious about remedies for the doshas in your chart?', doshaTeaseButton: 'See my detailed remedies',
       planTease: '✨ Curious what a 7-day plan for this would look like?', planTeaseButton: 'Get my 7-day action plan',
@@ -437,6 +438,7 @@
       sections: { chart: 'మీ జాతకం', palm: 'హస్త రేఖలు, టారో & సంఖ్యలు', love: 'ప్రేమ & పొంతన', time: 'కాలం & పండుగలు', today: 'ఈరోజు మీ కోసం', fun: 'హస్తరేఖ, టారో & సరదా', family: 'పెళ్లి & జాతకం' }, daily: 'రోజువారీ',
       homeRashi: { title: 'నేటి రాశిఫలం', pick: 'నేటి ఫలితం కోసం మీ రాశిని ఎంచుకోండి', read: 'చదవండి ›', choose: 'ఎంచుకోండి ›' },
       screens: { times: 'శుభ & అశుభ సమయాలు', details: 'సమయాలు & ముహూర్తాలు', month: 'నెల క్యాలెండర్', todayPanchang: 'నేటి పంచాంగం', myKundli: 'నా జాతకం', editBirth: 'జనన వివరాలు మార్చండి', chart: 'జన్మ చక్రం', planets: 'గ్రహ వివరాలు', dasha: 'దశలు', doshas: 'దోషాలు', panchang: 'జనన పంచాంగం',
+        phalitam: 'జాతక ఫలితం', preparedFor: '{name} గారి కోసం',
         report: 'వివరమైన జాతకం PDF', reportIncludes: 'మీ జన్మ చక్రం, గ్రహ స్థితులు, దశలు, దోషాలు, మరియు మీ స్వభావం, ఉద్యోగం, డబ్బు, వివాహం, ఆరోగ్యం, విద్యపై వివరమైన విశ్లేషణ, పరిహారాలతో — సేవ్, ప్రింట్ లేదా షేర్ చేయగల PDFగా.', download: '📄 PDF డౌన్‌లోడ్' },
       doshaTease: '✨ మీ జాతకంలోని దోషాలకు పరిహారాలు తెలుసుకోవాలా?', doshaTeaseButton: 'నా వివరమైన పరిహారాలు చూడండి',
       planTease: '✨ దీనికి 7-రోజుల ప్రణాళిక ఎలా ఉంటుందో తెలుసుకోవాలా?', planTeaseButton: 'నా 7-రోజుల ప్రణాళిక పొందండి',
@@ -549,6 +551,7 @@
       sections: { chart: 'आपकी कुंडली', palm: 'हस्त रेखा, टैरो और अंक', love: 'प्रेम और मिलान', time: 'समय और त्योहार', today: 'आज आपके लिए', fun: 'हस्तरेखा, टैरो और मज़ा', family: 'विवाह और कुंडली' }, daily: 'रोज़ाना',
       homeRashi: { title: 'आज का राशिफल', pick: 'आज का फल देखने के लिए अपनी राशि चुनें', read: 'पढ़ें ›', choose: 'चुनें ›' },
       screens: { times: 'शुभ और अशुभ समय', details: 'समय और मुहूर्त', month: 'महीने का कैलेंडर', todayPanchang: 'आज का पंचांग', myKundli: 'मेरी कुंडली', editBirth: 'जन्म विवरण बदलें', chart: 'जन्म चक्र', planets: 'ग्रह विवरण', dasha: 'दशा', doshas: 'दोष', panchang: 'जन्म का पंचांग',
+        phalitam: 'जन्म कुंडली फलादेश', preparedFor: '{name} के लिए',
         report: 'विस्तृत कुंडली PDF', reportIncludes: 'आपका जन्म चक्र, ग्रह स्थिति, दशाएँ, दोष, और आपके स्वभाव, करियर, धन, विवाह, स्वास्थ्य व शिक्षा पर विस्तृत विश्लेषण, उपायों सहित — एक PDF जिसे आप सेव, प्रिंट या शेयर कर सकें।', download: '📄 PDF डाउनलोड करें' },
       doshaTease: '✨ अपनी कुंडली के दोषों के उपाय जानना चाहते हैं?', doshaTeaseButton: 'मेरे विस्तृत उपाय देखें',
       planTease: '✨ जानना चाहते हैं इसके लिए 7-दिन की योजना कैसी होगी?', planTeaseButton: 'मेरी 7-दिन की योजना पाएँ',
@@ -880,6 +883,32 @@
   }
   function openKundliView(view) { showKundliView(view); kundliScreen('view'); if (view === 'report') renderKundliReport(); }
   const kundliReportContext = () => state.userDob || (state.resolved && state.resolved.date) || 'current-kundli';
+  // The dasha periods from now on, with their dates: the timeline of the Jathaka Phalitam ("now…, from 2027…").
+  function dashaTimelineFacts() {
+    const dasha = state.details && state.details.dasha, today = localIso(new Date()), facts = [`Today's date: ${today}`];
+    const born = state.userDob || (state.resolved && state.resolved.date);
+    if (born) facts.push(`Year of birth: ${String(born).slice(0, 4)}`);
+    if (!dasha || !dasha.current_mahadasha) return facts;
+    for (const sub of dasha.antardasha || []) {
+      if (sub.end && sub.end < today) continue;
+      facts.push(`${dasha.current_mahadasha} Mahadasha, ${sub.lord} Antardasha: ${sub.start} to ${sub.end}${sub.current ? ' (running now)' : ''}`);
+    }
+    const now = (dasha.mahadasha || []).findIndex(item => item.current);
+    for (const item of (dasha.mahadasha || []).slice(now + 1, now + 3)) facts.push(`${item.lord} Mahadasha: ${item.start} to ${item.end}`);
+    return facts;
+  }
+  // The paid PDF, laid out like a Jathaka Phalitam: who it is for and their birth details, the chart, planets, birth
+  // Panchang and dashas, then the reading and remedies. No technical notes.
+  function buildPhalitam(report) {
+    const copy = screenCopy(), doc = el('div', 'phalitam');
+    if (state.userName) doc.appendChild(el('p', 'pdf-for', fill(copy.preparedFor, { name: state.userName })));
+    doc.appendChild(cloneForPrint(buildJathakam({ notes: false })));
+    const reading = el('section', 'jk-sec phalitam-reading');
+    reading.appendChild(el('h3', null, copy.phalitam));
+    reading.appendChild(cloneForPrint(report));
+    doc.appendChild(reading);
+    return doc;
+  }
   // The detailed Kundli PDF (paid): what it contains, the offer; once bought, the AI life report on screen and a
   // Download PDF button that puts the whole Jathakam plus this report into one PDF.
   function renderKundliReport() {
@@ -890,7 +919,7 @@
       const offer = premiumOffer('kundli_complete', context, renderKundliReport); if (offer) host.appendChild(offer);
       return;
     }
-    const report = paidReportBlock('kundli_complete', context, chartFacts(), renderKundliReport, () => {
+    const report = paidReportBlock('kundli_complete', context, [...chartFacts(), ...dashaTimelineFacts()], renderKundliReport, () => {
       const box = el('div');
       for (const topic of ['life', 'career', 'money', 'study', 'marriage', 'health']) {
         try {
@@ -907,9 +936,8 @@
     download.disabled = !ready;
     download.addEventListener('click', () => {
       const name = state.userName ? ` · ${state.userName}` : '';
-      printPdf(`${copy.report}${name}`, () => {
-        const doc = el('div'); doc.append(cloneForPrint(buildJathakam()), cloneForPrint(report)); return doc;
-      }, () => `${kundliText()}\n\n${domToText(report)}`);
+      printPdf(`${copy.phalitam}${name}`, () => buildPhalitam(report),
+        () => `${copy.phalitam}${name}\n${$('chart-summary').textContent}\n\n${domToText(buildJathakam({ notes: false }))}\n\n${domToText(report)}`, { paper: true });
     });
     host.append(download, report);
   }
@@ -998,7 +1026,7 @@
     te: { writing: '✨ మీ వివరమైన నివేదిక సిద్ధమవుతోంది…', failed: 'వివరమైన నివేదిక ఇప్పుడు రాయలేకపోయాం.', retry: 'మళ్లీ ప్రయత్నించండి', remedies: 'మీకు పరిహారాలు' },
     hi: { writing: '✨ आपकी विस्तृत रिपोर्ट तैयार हो रही है…', failed: 'विस्तृत रिपोर्ट अभी नहीं बन सकी।', retry: 'फिर कोशिश करें', remedies: 'आपके लिए उपाय' },
   };
-  const paidReportKey = (kind, context) => `jyotisha.report.v1:${kind}:${context}:${state.lang}`;
+  const paidReportKey = (kind, context) => `jyotisha.report.${kind === 'kundli_complete' ? 'v2' : 'v1'}:${kind}:${context}:${state.lang}`;
   const paidReportBusy = {};
   function paidReportBlock(kind, context, facts, rerender, fallback) {
     const copy = PAID_REPORT_COPY[state.lang] || PAID_REPORT_COPY.en, key = paidReportKey(kind, context);
@@ -4491,7 +4519,7 @@
     history.length = 0;
   }
   // The full Jathakam is assembled from the tables already rendered for the chart, so it always matches them and the language.
-  function buildJathakam() {
+  function buildJathakam({ notes = true } = {}) {
     const section = (title, ...nodes) => { const box = el('section', 'jk-sec'); box.appendChild(el('h4', null, title)); nodes.forEach(node => box.appendChild(node)); return box; };
     const copy = node => { const clone = node.cloneNode(true); clone.removeAttribute('id'); clone.removeAttribute('hidden'); clone.querySelectorAll('[id]').forEach(item => item.removeAttribute('id')); return clone; };
     const doc = el('div', 'jathakam');
@@ -4503,8 +4531,10 @@
     doc.appendChild(section(t('detailsTitle'), copy($('details-body').parentNode.parentNode)));
     doc.appendChild(section(t('birthPanchangTitle'), copy($('birth-panchang').parentNode.parentNode)));
     if (state.details) doc.appendChild(section(t('dashaTitle'), copy($('mahadasha-body').parentNode.parentNode), el('h5', null, $('antardasha-title').textContent), copy($('antardasha-body').parentNode.parentNode)));
-    doc.appendChild(el('p', 'muted-note', t('nodeNote')));
-    doc.appendChild(el('p', 'muted-note', t('chartLanguage')));
+    if (notes) {   // the professional (paid) PDF leaves the technical notes out
+      doc.appendChild(el('p', 'muted-note', t('nodeNote')));
+      doc.appendChild(el('p', 'muted-note', t('chartLanguage')));
+    }
     return doc;
   }
   function addJathakam() {
@@ -5566,9 +5596,12 @@
     copy.removeAttribute('id'); copy.removeAttribute('hidden');
     return copy;
   }
-  function printPdf(title, makeNode, fallbackText) {
+  // paper: print on white in the app's light colours (the paid Jathaka Phalitam), whatever look the app is in.
+  function printPdf(title, makeNode, fallbackText, { paper = false } = {}) {
+    const html = document.documentElement, saved = paper && html.getAttribute ? ['data-skin', 'data-mode', 'data-accent'].map(name => [name, html.getAttribute(name)]) : null;
+    if (saved) { html.setAttribute('data-skin', 'plain'); html.setAttribute('data-mode', 'light'); html.setAttribute('data-accent', 'saffron'); }
     const root = document.createElement('div'); root.id = 'print-root';
-    const sheet = el('div', 'pdf-sheet');
+    const sheet = el('div', `pdf-sheet${paper ? ' paper' : ''}`);
     sheet.append(el('h1', null, title), makeNode(), el('p', 'pdf-foot', `— Jyotirmaya AstroChat · ${window.location && window.location.origin ? window.location.origin : ''}`));
     root.appendChild(sheet);
     document.body.appendChild(root); document.body.classList.add('printing');
@@ -5576,6 +5609,7 @@
     const finish = () => {
       if (finished) return; finished = true; clearTimeout(expiry);
       document.body.classList.remove('printing');
+      if (saved) for (const [name, value] of saved) { if (value === null) html.removeAttribute(name); else html.setAttribute(name, value); }
       try { root.remove(); } catch (_error) { /* already gone */ }
       try { document.removeEventListener('visibilitychange', onVisible); } catch (_error) { /* not attached */ }
     };
