@@ -17,7 +17,8 @@ from jyotisha_ai.daily_nudges import BANNED, _parse
 MAX_IMAGE_BYTES = 650_000          # after base64 decoding; the app sends a resized JPEG well under this
 LINES = ("heart", "head", "life", "fate")
 MIN_CHARS, MAX_CHARS = 50, 1400
-SHORT_MIN, SHORT_MAX = 20, 500
+SHORT_MIN, SHORT_MAX = 60, 800
+SHORT_SENTENCES = 3   # the free view shows at least three sentences per section
 LINES_PROMPT = (
     "Edit this photo of a person's open {hand} palm by ONLY adding thin, bright coloured lines on top of the real "
     "creases that are already visible: the heart line in bright pink, the head line in bright blue, the life line in "
@@ -40,8 +41,8 @@ PROMPT = (
     "reading of 90 to 150 words in {language}: \"heart\" (heart line: love, emotions and relationships), \"head\" (head "
     "line: thinking, decisions and career style), \"life\" (life line: energy and vitality; never about how long one "
     "lives), \"fate\" (fate line: work and life path; if faint or absent, say so gently), \"summary\" (100 to 160 "
-    "words: overall nature, strengths and kind advice); a \"short\" object with the same five keys, each just 2 or 3 "
-    "short sentences in {language} giving the gist of that section; "
+    "words: overall nature, strengths and kind advice); a \"short\" object with the same five keys, each 3 or 4 "
+    "sentences (40 to 70 words) in {language} giving the gist of that section; "
     "\"mounts\" (50 to 100 words: the mounts you can see, such as Venus, Jupiter, Saturn, Sun, Mercury and Moon, and what "
     "their fullness traditionally suggests), \"remedies\" (a list of 3 or 4 simple traditional remedies or daily "
     "practices, each 12 to 35 words, chosen for what you see in THIS palm: a prayer or mantra, a day of the week, a "
@@ -127,9 +128,10 @@ def validate(raw: object) -> dict | None:
     for key in (*LINES, "summary"):
         text = given.get(key)
         text = " ".join(text.split()) if isinstance(text, str) else ""
-        if not SHORT_MIN <= len(text) <= SHORT_MAX or BANNED.search(text):
+        too_few = len([part for part in re.split(r"(?<=[.!?।])\s+", text) if part.strip()]) < SHORT_SENTENCES
+        if too_few or not SHORT_MIN <= len(text) <= SHORT_MAX or BANNED.search(text):
             sentences = re.split(r"(?<=[.!?।])\s+", reading[key])   # no usable short version: the first sentences
-            text = " ".join(sentences[:2])
+            text = " ".join(sentences[:SHORT_SENTENCES])
         short[key] = text
     reading["short"] = short
     # The paid extras: kept only when clean, so an odd extra never fails the whole reading.
