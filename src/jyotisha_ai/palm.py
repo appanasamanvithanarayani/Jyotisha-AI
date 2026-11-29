@@ -9,13 +9,22 @@ from __future__ import annotations
 
 import base64
 import binascii
+import re
 
 from jyotisha_ai import assistant, settings_store as store
 from jyotisha_ai.daily_nudges import BANNED, _parse
 
 MAX_IMAGE_BYTES = 650_000          # after base64 decoding; the app sends a resized JPEG well under this
 LINES = ("heart", "head", "life", "fate")
-MIN_CHARS, MAX_CHARS = 50, 900
+MIN_CHARS, MAX_CHARS = 50, 1400
+SHORT_MIN, SHORT_MAX = 20, 500
+LINES_PROMPT = (
+    "This is a photo of a person's open {hand} palm. Draw the main palm lines exactly on top of the real creases of "
+    "THIS hand as thin, smooth, softly glowing coloured lines: the heart line in pink, the head line in blue, the life "
+    "line in green, and the fate line in yellow (only if a fate line is visible). Follow each crease as it really runs. "
+    "Keep everything else in the photo exactly the same: the same hand, skin, fingers, nails, background, framing, "
+    "colours and lighting. Do not add text, labels, symbols, jewellery or anything else."
+)
 SYSTEM = (
     "You are a warm, experienced palm reader (hast rekha) in a popular Indian astrology app. You look at a photo of the "
     "reader's {hand} palm and explain it in {language}, simply and kindly, addressing the reader as 'you'. Use "
@@ -26,21 +35,16 @@ SYSTEM = (
 )
 PROMPT = (
     "First decide whether the photo clearly shows the inside of an open human hand (a palm). If it does not, reply "
-    "{{\"palm\": false}}. If it does, reply with a JSON object with \"palm\": true and these keys, each 40 to 90 words in "
-    "{language}: \"heart\" (heart line: love and emotions), \"head\" (head line: thinking and decisions), \"life\" (life "
-    "line: energy and vitality; never about how long one lives), \"fate\" (fate line: work and life path; if faint or "
-    "absent, say so gently), \"summary\" (60 to 110 words: overall nature and one kind piece of advice), "
+    "{{\"palm\": false}}. If it does, reply with a JSON object with \"palm\": true and these keys, each a detailed "
+    "reading of 90 to 150 words in {language}: \"heart\" (heart line: love, emotions and relationships), \"head\" (head "
+    "line: thinking, decisions and career style), \"life\" (life line: energy and vitality; never about how long one "
+    "lives), \"fate\" (fate line: work and life path; if faint or absent, say so gently), \"summary\" (100 to 160 "
+    "words: overall nature, strengths and kind advice); a \"short\" object with the same five keys, each just 2 or 3 "
+    "short sentences in {language} giving the gist of that section; "
     "\"mounts\" (50 to 100 words: the mounts you can see, such as Venus, Jupiter, Saturn, Sun, Mercury and Moon, and what "
     "their fullness traditionally suggests), \"remedies\" (a list of 3 or 4 simple traditional remedies or daily "
     "practices, each 12 to 35 words, chosen for what you see in THIS palm: a prayer or mantra, a day of the week, a "
     "colour, a small habit or act of kindness; never gemstones, paid rituals or anything costly). "
-    "Also add a \"points\" object with one key per line you can actually trace on THIS photo (\"heart\", \"head\", "
-    "\"life\", \"fate\"; leave out any line that is too faint or not visible, rather than guess blindly). Each value is "
-    "a list of 5 to 8 [x, y] pairs that trace that line's path across the palm in order from where it starts to where "
-    "it ends, as fractions of the photo (x: 0 at the photo's left edge to 1 at its right edge; y: 0 at the top to 1 at "
-    "the bottom). Give your honest best visual estimate of where that line runs in this exact photo; it will be drawn "
-    "over the photo as an approximate guide, not a certified trace. Always trace the heart, head and life lines (every "
-    "open palm shows them); add the fate line only if you can see it. "
     "Write every value in {language}, in the {language} script; do not write the values in English."
 )
 # Sent on a second try when the first reply came back in English instead of the user's language.
@@ -116,6 +120,17 @@ def validate(raw: object) -> dict | None:
             return None
         reading[key] = text
     reading["points"] = _line_points(raw)
+    # The free view shows these 2-3 sentence versions; the paid one shows the detailed ones above.
+    given = raw.get("short") if isinstance(raw.get("short"), dict) else {}
+    short = {}
+    for key in (*LINES, "summary"):
+        text = given.get(key)
+        text = " ".join(text.split()) if isinstance(text, str) else ""
+        if not SHORT_MIN <= len(text) <= SHORT_MAX or BANNED.search(text):
+            sentences = re.split(r"(?<=[.!?।])\s+", reading[key])   # no usable short version: the first sentences
+            text = " ".join(sentences[:2])
+        short[key] = text
+    reading["short"] = short
     # The paid extras: kept only when clean, so an odd extra never fails the whole reading.
     mounts = raw.get("mounts")
     if isinstance(mounts, str):
@@ -153,3 +168,16 @@ def reading(payload: object) -> dict:
         return {"status": "not_palm", "reading": None}
     found.pop("palm")
     return {"status": "ok", "reading": found}
+
+
+def draw_lines(payload: object) -> dict:
+    """The user's own palm photo with the main lines drawn on it by Black Forest Labs (Flux), as a data URL.
+    {'status': 'ok'|'off'|'unavailable', 'image': str|None}. The photo is sent for this one request and not kept."""
+    hand, _language, mime, data = check_request(payload)
+    if not enabled() or assistant.image_provider() != "bfl":
+        return {"status": "off", "image": None}
+    found = assistant.edit_image(LINES_PROMPT.format(hand=hand), (mime, data))
+    if not found:
+        return {"status": "unavailable", "image": None}
+    out_mime, out_data = found
+    return {"status": "ok", "image": f"data:{out_mime};base64,{out_data}"}

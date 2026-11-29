@@ -148,6 +148,7 @@ function boot(setup = {}) {
     if (url === '/api/life-guide') { setup.lifeGuideCalls = (setup.lifeGuideCalls || 0) + 1; return reply(setup.lifeGuide ? { status: 'ok', reading: setup.lifeGuide, ...(setup.lifeGuidePersonal && JSON.parse(options.body).personal ? { personal: setup.lifeGuidePersonal } : {}) } : { status: 'ok' }); }
     if (url === '/api/moon-sign') return reply(setup.moonSign || { status: 'off', readings: null });
     if (url === '/api/tarot') return reply(setup.tarot || { status: 'off', reading: null });
+    if (url === '/api/palm-lines') return reply(setup.palmLines || { status: 'off', image: null });
     if (url === '/api/palm') { if (setup.palmDelay) await new Promise(resolve => setTimeout(resolve, setup.palmDelay)); return reply(setup.palm || { status: 'off', reading: null }); }
     if (url === '/api/partner-portrait') { (setup.partnerPortraitRequests || (setup.partnerPortraitRequests = [])).push(JSON.parse(options.body)); return reply(setup.partnerPortrait || { status: 'off', image: null }); }
     if (url === '/api/payment/create-order') { (setup.paymentOrders || (setup.paymentOrders = [])).push(JSON.parse(options.body)); return reply(setup.paymentOrder || { status: 'ok', order_id: 'order_test', amount: 900, currency: 'INR', key_id: 'rzp_test_abc' }); }
@@ -522,26 +523,26 @@ test('Palm Ask AI uses the completed scan without asking for DOB and keeps it fo
   assert.ok(followUp.body.facts.includes('Head line reading: Practical thinker.'));
 });
 
-test('Palm reading: when the AI traces lines, they are drawn over the photo with a legend and an estimate note', async () => {
-  const points = { heart: [[0.2, 0.3], [0.5, 0.28], [0.8, 0.32]], life: [[0.3, 0.9], [0.4, 0.5]] };   // head and fate: not traced this time
-  const reading = { heart: 'Heart text.', head: 'Head text.', life: 'Life text.', fate: 'Fate text.', summary: 'Summary text.', points };
-  const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }), palm: { status: 'ok', reading } });
+test('Palm reading: the lines are drawn on the user’s own photo by Black Forest Labs, with a legend; while drawing, a note shows', async () => {
+  const reading = { heart: 'Heart text.', head: 'Head text.', life: 'Life text.', fate: 'Fate text.', summary: 'Summary text.' };
+  const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }), palm: { status: 'ok', reading },
+    palmLines: { status: 'ok', image: 'data:image/jpeg;base64,TElORVM=' } });
   await settle();
   const inputs = fakeCamera(app);
   homeCard(app, 'Palm reading').listeners.click();
-  const hands = app.element('palmread').children[2].children; hands[0].listeners.click();
   app.element('palmread').children.find(item => item.className === 'palm-scan').listeners.click();
   inputs[0].files = [{ name: 'palm.jpg' }];
   await inputs[0].listeners.change();
   await settle(); await settle();
+  const lineRequest = app.requests.find(r => r.url === '/api/palm-lines');
+  assert.ok(lineRequest && lineRequest.body.image.startsWith('data:image/'), 'the photo goes to the line drawing at the same time as the reading');
   const result = app.element('palmread').children;
-  const photoBox = result.find(item => item.className === 'palm-photo');
-  const svg = photoBox.children.find(item => item.tag === 'svg');
-  assert.equal(svg.attributes.class, 'rekha-overlay');
+  const photo = result.find(item => /palm-photo/.test(item.className || ''));
+  assert.equal(photo.className, 'palm-photo has-rekha');
+  assert.equal(photo.children[0].src, 'data:image/jpeg;base64,TElORVM=', 'the picture with the lines replaces the plain photo');
   const legend = result.find(item => item.className === 'rekha-legend');
-  assert.deepEqual(legend.children.map(chip => chip.children[1].textContent), ['Heart line', 'Life line']);   // only the traced lines
-  const note = result.find(item => item.className === 'muted-note rekha-note');
-  assert.match(note.textContent, /AI.s best guess/);
+  assert.equal(legend.children.length, 4);                                           // heart, head, life, fate colours
+  assert.match(result.find(item => /rekha-note/.test(item.className || '')).textContent, /drawn by AI on your own photo/);
 });
 
 test('Palm reading: a photo without a clear palm asks for another one', async () => {
@@ -1167,9 +1168,10 @@ test('the week pop-up uses today’s AI-written lines for the sign, a different 
   assert.notEqual(seen[0], seen[1], 'never the same line twice in a row');
 });
 
-test('Palm: before paying the extra tabs are visibly locked; after paying Love, Career and Remedies (mounts + remedies) open', async () => {
-  const reading = { heart: 'H.', head: 'He.', life: 'L.', fate: 'F.', summary: 'S.', mounts: 'Your Venus mount is full.',
-    remedies: ['Light a lamp on Mondays.', 'Give water to birds each morning.'], points: { heart: [[0.2, 0.3], [0.5, 0.28], [0.8, 0.32]] } };
+test('Palm: free shows 2-3 lines per section and a locked Remedies tab; paid shows the detailed text plus mounts and remedies', async () => {
+  const short = { heart: 'Short heart.', head: 'Short head.', life: 'Short life.', fate: 'Short fate.', summary: 'Short summary.' };
+  const reading = { heart: 'Detailed heart.', head: 'Detailed head.', life: 'Detailed life.', fate: 'Detailed fate.', summary: 'Detailed summary.', short,
+    mounts: 'Your Venus mount is full.', remedies: ['Light a lamp on Mondays.', 'Give water to birds each morning.'] };
   const payments = { provider: 'google_play', products: { palm_detailed: { title: 'Detailed palm guidance', price_rs: 5 } } };
   const play = { getProducts: async () => ({ products: [{ productId: 'palm_detailed', formattedPrice: '₹5.00' }] }), purchase: async () => ({ purchaseToken: 'token-palm-tabs' }), completePurchase: async () => true };
   const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }), payments, capacitor: { Plugins: { PlayBilling: play } }, palm: { status: 'ok', reading } });
@@ -1180,17 +1182,18 @@ test('Palm: before paying the extra tabs are visibly locked; after paying Love, 
   inputs[0].files = [{ name: 'palm.jpg' }];
   await inputs[0].listeners.change(); await settle(); await settle();
   const tabs = () => app.element('palmread').children.find(item => item.className === 'tabs-line').children;
-  assert.deepEqual(tabs().map(tab => tab.textContent), ['Palm', 'Love', 'Career', 'Remedies'], 'the paid parts are there, locked');
-  assert.deepEqual(tabs().map(tab => tab.className), ['on', 'locked', 'locked', 'locked']);
-  tabs()[3].listeners.click();                                                     // a locked tab takes you to the offer
+  const panels = () => app.element('palmread').children.filter(item => item.className === 'palm-panel');
+  assert.deepEqual(tabs().map(tab => tab.textContent), ['Palm', 'Love', 'Career', 'Remedies']);
+  assert.deepEqual(tabs().map(tab => tab.className), ['on', '', '', 'locked'], 'free: every section, only Remedies locked');
+  assert.equal(panels()[1].children[0].children[1].textContent, 'Short heart.', 'free: the 2-3 sentence version');
+  tabs()[3].listeners.click();                                                     // the locked tab takes you to the offer
   const offer = app.element('palmread').children.find(item => item.className === 'premium-offer');
   offer.children[offer.children.length - 1].listeners.click();
   await settle(); await settle();
-  assert.deepEqual(tabs().map(tab => tab.textContent), ['Palm', 'Love', 'Career', 'Remedies'], 'paid: all four open');
-  const panels = app.element('palmread').children.filter(item => item.className === 'palm-panel');
-  const last = panels[3].children;
+  assert.deepEqual(tabs().map(tab => tab.className).slice(1), ['', '', ''], 'paid: all four open');
+  assert.equal(panels()[1].children[0].children[1].textContent, 'Detailed heart.', 'paid: the detailed version');
+  const last = panels()[3].children;
   assert.match(last[0].children[0].textContent, /Mounts of your palm/);
-  assert.equal(last[0].children[1].textContent, 'Your Venus mount is full.');
   assert.match(last[1].children[0].textContent, /Remedies for you/);
   assert.deepEqual(last[1].children[1].children.map(item => item.textContent), ['Light a lamp on Mondays.', 'Give water to birds each morning.']);
 });

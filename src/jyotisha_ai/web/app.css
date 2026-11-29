@@ -1559,3 +1559,8 @@ html[data-text="large"] .art-card small{font-size:.7rem}
 .palm-remedies li{line-height:1.45}
 .palm-sec.remedies{border-color:rgba(var(--mg-rgb),.45)}
 #palmread .tabs-line button{padding:8px 8px;font-size:.88rem}
+/* "Drawing your palm lines…" over the photo until the Black Forest picture arrives */
+.palm-photo{position:relative}
+.palm-drawing{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(20,8,30,.72);color:#fff;font-size:.85rem;font-weight:700;white-space:nowrap;animation:drawing-pulse 1.4s ease-in-out infinite}
+@keyframes drawing-pulse{0%,100%{opacity:.6}50%{opacity:1}}
+.palm-photo.has-rekha .palm-preview{max-height:380px}
