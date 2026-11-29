@@ -247,7 +247,12 @@
         details: 'Planet-by-planet details', transitGood: 'Favourable', transitCare: 'Take care', jump: { transits: 'Planet transits', remedies: 'Remedies', full: 'Full Jathakam', ask: 'Ask AI' }, hint: 'Pick your rashi above to see today’s reading.',
         unlock: '▶ See today’s reading', unlockNote: 'Watch one short ad to open today’s Rashiphal for all signs.',
         weekTease: '✨ Curious what this whole week holds for you?', weekTeaseButton: 'See my 7-day forecast',
-        seeToday: 'See today’s Rashiphal ›', planetsBtn: '🪐 Check your planet positions ›', moreLabel: '✨ Want to see further ahead?', weekShort: '📅 This week', monthShort: '🗓️ This month', weekBtn: '📅 This week’s Rashiphal', monthBtn: '🗓️ This month’s Rashiphal', weekAsk: 'Would you like to see this week’s Rashiphal for {sign}?', yes: 'Yes', no: 'No',
+        seeToday: 'See today’s Rashiphal ›', planetsBtn: '🪐 Check your planet positions ›', moreLabel: '✨ Want to see further ahead?',
+        weekAsks: ['✨ {sign}, do you want to see your week’s Rashiphal and the remedies that make your week beautiful?',
+          '🌙 {sign}, this week has its lucky days and its tricky ones. Want to know which is which?',
+          '🍀 Which days this week smile on you, {sign}? See your week and the simple remedies for it.',
+          '🪔 Plan your week the smart way, {sign}: your best days, the days to take care, and easy remedies.',
+          '💫 Something good is lining up for you this week, {sign}. Want to see when, and how to make the most of it?'], weekShort: '📅 This week', monthShort: '🗓️ This month', weekBtn: '📅 This week’s Rashiphal', monthBtn: '🗓️ This month’s Rashiphal', weekAsk: 'Would you like to see this week’s Rashiphal for {sign}?', yes: 'Yes', no: 'No',
         unlockWeek: 'To view this week’s Rashiphal for {sign}, pay {price}.', unlockMonth: 'To view this month’s Rashiphal for {sign}, pay {price}.', payBtn: 'Pay {price}', back: '‹ All rashis', backToday: '‹ Today’s Rashiphal',
         luckyTitle: 'Lucky factors', luckyDay: 'Colour and direction: today, same for all rashis · Numbers: for your rashi', luckySign: 'Special for your rashi', colour: 'Colour', numbers: 'Numbers', direction: 'Direction',
         colours: { Sun: 'Orange, red', Moon: 'White, silver', Mars: 'Red, coral', Mercury: 'Green', Jupiter: 'Yellow, gold', Venus: 'White, pink', Saturn: 'Blue, black', Rahu: 'Grey', Ketu: 'Brown' },
@@ -350,7 +355,12 @@
         details: 'గ్రహాల వారీగా వివరాలు', transitGood: 'అనుకూలం', transitCare: 'జాగ్రత్త', jump: { transits: 'గ్రహ సంచారం', remedies: 'పరిహారాలు', full: 'పూర్తి జాతకం', ask: 'AIని అడగండి' }, hint: 'ఈ రోజు ఫలితాలు చూడటానికి పైన మీ రాశిని ఎంచుకోండి.',
         unlock: '▶ నేటి రాశిఫలం చూడండి', unlockNote: 'ఒక చిన్న యాడ్ చూస్తే ఈరోజు అన్ని రాశుల ఫలాలు తెరుచుకుంటాయి.',
         weekTease: '✨ ఈ వారం మీకు ఎలా ఉంటుందో తెలుసుకోవాలని ఉందా?', weekTeaseButton: 'నా 7-రోజుల ఫలితం చూడండి',
-        seeToday: 'నేటి రాశిఫలం చూడండి ›', planetsBtn: '🪐 మీ గ్రహ స్థితులు చూడండి ›', moreLabel: '✨ ముందు రోజులు ఎలా ఉంటాయో చూడాలా?', weekShort: '📅 ఈ వారం', monthShort: '🗓️ ఈ నెల', weekBtn: '📅 ఈ వారం రాశిఫలం', monthBtn: '🗓️ ఈ నెల రాశిఫలం', weekAsk: '{sign} రాశికి ఈ వారం రాశిఫలం చూడాలనుకుంటున్నారా?', yes: 'అవును', no: 'వద్దు',
+        seeToday: 'నేటి రాశిఫలం చూడండి ›', planetsBtn: '🪐 మీ గ్రహ స్థితులు చూడండి ›', moreLabel: '✨ ముందు రోజులు ఎలా ఉంటాయో చూడాలా?',
+        weekAsks: ['✨ {sign} రాశి వారూ, ఈ వారం మీ రాశిఫలం చూసి, మీ వారాన్ని అందంగా మార్చే పరిహారాలు తెలుసుకోవాలా?',
+          '🌙 ఈ వారం మీకు అదృష్ట రోజులు ఏవి, జాగ్రత్తగా ఉండాల్సిన రోజులు ఏవి? {sign} రాశి వారఫలం చూడండి.',
+          '🍀 {sign} రాశి వారూ, ఈ వారం ఏ రోజులు మీకు కలిసివస్తాయో తెలుసుకుని, సులభమైన పరిహారాలతో ప్లాన్ చేసుకోండి!',
+          '🪔 మీ వారాన్ని ముందే తెలుసుకోండి: మంచి రోజులు, జాగ్రత్త రోజులు, సులభ పరిహారాలు — {sign} రాశికి ప్రత్యేకంగా.',
+          '💫 {sign} రాశి వారూ, ఈ వారం మీ కోసం ఏదో మంచి ఎదురుచూస్తోంది. ఎప్పుడో, ఎలా సద్వినియోగం చేసుకోవాలో చూడాలా?'], weekShort: '📅 ఈ వారం', monthShort: '🗓️ ఈ నెల', weekBtn: '📅 ఈ వారం రాశిఫలం', monthBtn: '🗓️ ఈ నెల రాశిఫలం', weekAsk: '{sign} రాశికి ఈ వారం రాశిఫలం చూడాలనుకుంటున్నారా?', yes: 'అవును', no: 'వద్దు',
         unlockWeek: '{sign} రాశికి ఈ వారం రాశిఫలం చూడటానికి {price} చెల్లించండి.', unlockMonth: '{sign} రాశికి ఈ నెల రాశిఫలం చూడటానికి {price} చెల్లించండి.', payBtn: '{price} చెల్లించండి', back: '‹ అన్ని రాశులు', backToday: '‹ నేటి రాశిఫలం',
         luckyTitle: 'అదృష్ట సూచక అంశాలు', luckyDay: 'రంగు, దిక్కు: ఈరోజు అన్ని రాశులకు ఒకటే · సంఖ్యలు: మీ రాశికి', luckySign: 'మీ రాశికి ప్రత్యేకం', colour: 'రంగు', numbers: 'సంఖ్యలు', direction: 'దిక్కు',
         colours: { Sun: 'కాషాయం, ఎరుపు', Moon: 'తెలుపు, వెండి', Mars: 'ఎరుపు, పగడపు రంగు', Mercury: 'ఆకుపచ్చ', Jupiter: 'పసుపు, బంగారు', Venus: 'తెలుపు, గులాబీ', Saturn: 'నీలం, నలుపు', Rahu: 'బూడిద రంగు', Ketu: 'గోధుమ రంగు' },
@@ -453,7 +463,12 @@
         details: 'ग्रह-वार विवरण', transitGood: 'अनुकूल', transitCare: 'सावधानी', jump: { transits: 'ग्रह गोचर', remedies: 'उपाय', full: 'पूरी कुंडली', ask: 'AI से पूछें' }, hint: 'आज का राशिफल देखने के लिए ऊपर अपनी राशि चुनें।',
         unlock: '▶ आज का राशिफल देखें', unlockNote: 'एक छोटा विज्ञापन देखें, आज सभी राशियों का राशिफल खुल जाएगा।',
         weekTease: '✨ जानना चाहते हैं कि यह हफ़्ता आपके लिए कैसा रहेगा?', weekTeaseButton: 'मेरा 7-दिन का फलादेश देखें',
-        seeToday: 'आज का राशिफल देखें ›', planetsBtn: '🪐 अपनी ग्रह स्थिति देखें ›', moreLabel: '✨ आगे का हाल जानना चाहते हैं?', weekShort: '📅 इस हफ़्ते', monthShort: '🗓️ इस महीने', weekBtn: '📅 इस हफ़्ते का राशिफल', monthBtn: '🗓️ इस महीने का राशिफल', weekAsk: '{sign} राशि का इस हफ़्ते का राशिफल देखना चाहेंगे?', yes: 'हाँ', no: 'नहीं',
+        seeToday: 'आज का राशिफल देखें ›', planetsBtn: '🪐 अपनी ग्रह स्थिति देखें ›', moreLabel: '✨ आगे का हाल जानना चाहते हैं?',
+        weekAsks: ['✨ {sign} राशि वालों, क्या आप इस हफ़्ते का राशिफल और आपके हफ़्ते को खूबसूरत बनाने वाले उपाय जानना चाहेंगे?',
+          '🌙 इस हफ़्ते आपके शुभ दिन कौन से हैं और किन दिनों संभलना है? {sign} राशि का साप्ताहिक फल देखें।',
+          '🍀 {sign} राशि वालों, जानिए इस हफ़्ते कौन से दिन आपके साथ हैं — और आसान उपायों से हफ़्ता संवारिए।',
+          '🪔 अपने हफ़्ते की योजना पहले से बनाइए: शुभ दिन, सावधानी के दिन और आसान उपाय — {sign} राशि के लिए।',
+          '💫 {sign} राशि वालों, इस हफ़्ते आपके लिए कुछ अच्छा तैयार हो रहा है। कब और कैसे फ़ायदा उठाएँ, देखना चाहेंगे?'], weekShort: '📅 इस हफ़्ते', monthShort: '🗓️ इस महीने', weekBtn: '📅 इस हफ़्ते का राशिफल', monthBtn: '🗓️ इस महीने का राशिफल', weekAsk: '{sign} राशि का इस हफ़्ते का राशिफल देखना चाहेंगे?', yes: 'हाँ', no: 'नहीं',
         unlockWeek: '{sign} राशि का इस हफ़्ते का राशिफल देखने के लिए {price} का भुगतान करें।', unlockMonth: '{sign} राशि का इस महीने का राशिफल देखने के लिए {price} का भुगतान करें।', payBtn: '{price} का भुगतान करें', back: '‹ सभी राशियाँ', backToday: '‹ आज का राशिफल',
         luckyTitle: 'शुभ संकेत', luckyDay: 'रंग और दिशा: आज सभी राशियों के लिए एक · अंक: आपकी राशि के लिए', luckySign: 'आपकी राशि के लिए खास', colour: 'रंग', numbers: 'अंक', direction: 'दिशा',
         colours: { Sun: 'केसरिया, लाल', Moon: 'सफ़ेद, चाँदी', Mars: 'लाल, मूँगिया', Mercury: 'हरा', Jupiter: 'पीला, सुनहरा', Venus: 'सफ़ेद, गुलाबी', Saturn: 'नीला, काला', Rahu: 'स्लेटी', Ketu: 'भूरा' },
@@ -3445,7 +3460,7 @@
     if (screen === 'month' && (!state.month || state.month.year !== state.view.year || state.month.month !== state.view.month)) void loadMonth();
     renderRashi();
     try { window.scrollTo(0, 0); } catch (_error) { /* optional */ }
-    if (screen === 'today') scheduleWeekForecastPopup();
+    if (screen === 'today') { void loadRashiTeasers(); scheduleWeekForecastPopup(); }
   }
   const openRashiForecast = kind => openRashiScreen(rashiForecastOpen(kind) ? kind : `unlock-${kind}`);
   function rashiStepBack() {
@@ -3456,13 +3471,36 @@
     if (finishedToday && state.day) ratingCompleted('rashiphal');
     return true;
   }
+  // The pop-up's line: one of today's AI-written lines for this sign when there are some (a new one each time), otherwise
+  // one of the handwritten lines. Never the same line twice in a row.
+  state.rashiTeasers = {};
+  let lastWeekAsk = '';
+  async function loadRashiTeasers() {
+    const date = (state.day && state.day.date) || state.selectedDate, key = `${date}|${state.lang}`;
+    if (!date || key in state.rashiTeasers) return;
+    state.rashiTeasers[key] = null;
+    try {
+      const { ok, body } = await post('/api/rashiphal-teasers', { date, language: state.lang });
+      state.rashiTeasers[key] = ok && body && body.teasers ? body.teasers : false;
+    } catch (_error) { state.rashiTeasers[key] = false; }
+  }
+  function weekAskText() {
+    const date = (state.day && state.day.date) || state.selectedDate;
+    const ai = state.rashiTeasers[`${date}|${state.lang}`];
+    const lines = ai && Array.isArray(ai[String(state.rashiPick)]) && ai[String(state.rashiPick)].length
+      ? ai[String(state.rashiPick)]
+      : (rashiCopy().weekAsks || [rashiCopy().weekAsk]).map(line => fill(line, { sign: signName(state.rashiPick) }));
+    const choices = lines.length > 1 ? lines.filter(line => line !== lastWeekAsk) : lines;
+    lastWeekAsk = choices[Math.floor(Math.random() * choices.length)];
+    return lastWeekAsk;
+  }
   // Four seconds into today's reading, a centred "see this week's too?" question. Yes goes to the pay screen.
   function scheduleWeekForecastPopup() {
     scheduleEngagementPopup('week', {
       productId: RASHI_PAID.week, confirm: true, cooldownMs: 0,
       // Re-checked at fire time: by now the user may have left the screen or already bought the week.
       stillRelevant: () => currentPage === 'rashi' && state.rashiScreen === 'today' && !!state.rashiPick && !rashiForecastOpen('week'),
-      text: () => fill(rashiCopy().weekAsk, { sign: signName(state.rashiPick) }),
+      text: weekAskText,
       yesText: () => rashiCopy().yes, noText: () => rashiCopy().no,
       onAction: () => openRashiScreen('unlock-week'),
     });

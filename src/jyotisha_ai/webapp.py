@@ -25,7 +25,7 @@ from urllib.parse import urlsplit
 import urllib.error
 import urllib.request
 
-from jyotisha_ai import admin, assistant, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, palm, partner_portrait, payments, play_billing, push, settings_store as store, tarot
+from jyotisha_ai import admin, assistant, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot
 from jyotisha_ai.ayanamsha import AyanamshaUnavailableError, TRUE_METHOD_ID, true_lahiri_for_utc
 from jyotisha_ai.birth_resolution import BirthResolutionError, _approved_catalog, _matching_places, _pinned_zone, nearby_place, resolve_birth, suggest_places
 from jyotisha_ai.chart import calculate_chart
@@ -46,7 +46,7 @@ OBSERVABILITY_ROUTES = {
     "/api/chart": "research_chart", "/api/birth-chart": "kundli", "/api/panchang-noon": "panchang",
     "/api/panchang-month": "calendar", "/api/day-panchang": "panchang", "/api/month-calendar": "calendar",
     "/api/places": "place_search", "/api/nearby-place": "nearby_place", "/api/ask": "ai_chat", "/api/nudges": "nudges",
-    "/api/rashiphal": "rashiphal", "/api/life-guide": "life_guide", "/api/life-guide-text": "life_guide_text",
+    "/api/rashiphal": "rashiphal", "/api/rashiphal-teasers": "rashiphal", "/api/life-guide": "life_guide", "/api/life-guide-text": "life_guide_text",
     "/api/moon-sign": "moon_sign", "/api/tarot": "tarot", "/api/palm": "palm",
     "/api/partner-portrait": "partner_portrait", "/api/rating": "rating",
     "/api/payment/create-order": "payments", "/api/payment/verify": "payments", "/api/play-purchase/verify": "payments",
@@ -676,6 +676,31 @@ def moon_sign_status(payload: object) -> dict:
     return {"status": "ok" if found else "unavailable", "readings": found}
 
 
+def _rashiphal_request(payload: object) -> tuple[str, date]:
+    if not isinstance(payload, dict):
+        raise ValueError("JSON object required")
+    language, day = payload.get("language"), payload.get("date")
+    if language not in assistant.LANGUAGES:
+        raise ValueError("unsupported language")
+    try:
+        chosen = date.fromisoformat(day) if isinstance(day, str) else None
+    except ValueError:
+        chosen = None
+    today = datetime.now(timezone.utc).date()
+    if chosen is None or not today - timedelta(days=2) <= chosen <= today + timedelta(days=2):
+        raise ValueError("date must be within two days of today")
+    return language, chosen
+
+
+def rashiphal_teasers_status(payload: object) -> dict:
+    """AI-written lines for the "see this week's Rashiphal?" pop-up, a few per sign (shared by everyone; no personal data)."""
+    language, chosen = _rashiphal_request(payload)
+    if not popup_teasers.enabled():
+        return {"status": "off", "teasers": None}
+    found = popup_teasers.teasers(chosen, language)
+    return {"status": "ok" if found else "unavailable", "teasers": found}
+
+
 def rashiphal_status(payload: object) -> dict:
     """The AI-written daily Rashiphal paragraphs for one date and language (shared by everyone; no personal data)."""
     if not isinstance(payload, dict):
@@ -1178,7 +1203,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             if observed_feature:
                 store.analytics.observe(self._visitor(), observed_feature, success, round((clock_time.monotonic() - observed_at) * 1000))
 
-        if path not in ("/api/chart", "/api/birth-chart", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
+        if path not in ("/api/chart", "/api/birth-chart", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
             self._json(404, {"error": "not found"})
             return
         if not self._origin_ok():
@@ -1250,6 +1275,8 @@ class LocalHandler(BaseHTTPRequestHandler):
                 result = nudges_status(payload)
             elif path == "/api/rashiphal":
                 result = rashiphal_status(payload)
+            elif path == "/api/rashiphal-teasers":
+                result = rashiphal_teasers_status(payload)
             elif path == "/api/life-guide":
                 result = life_guide.status(payload)
             elif path == "/api/life-guide-text":
@@ -1309,7 +1336,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             observe(False)
             self._json(400, {"error": str(exc)})
             return
-        response_status = 200 if path == "/api/chart" or result.get("chart") is not None or result.get("indices") is not None or result.get("days") is not None or result.get("day") is not None or result.get("suggestions") is not None or result.get("candidate") is not None or result.get("answer") is not None or result.get("batches") is not None or "readings" in result or "reading" in result or "variants" in result or "image" in result or result.get("status") in ("unconfigured", "unavailable") or result.get("status") == "no_nearby_city" else 422
+        response_status = 200 if path == "/api/chart" or result.get("chart") is not None or result.get("indices") is not None or result.get("days") is not None or result.get("day") is not None or result.get("suggestions") is not None or result.get("candidate") is not None or result.get("answer") is not None or result.get("batches") is not None or "readings" in result or "teasers" in result or "reading" in result or "variants" in result or "image" in result or result.get("status") in ("unconfigured", "unavailable") or result.get("status") == "no_nearby_city" else 422
         generation_type = {"/api/birth-chart": "kundli", "/api/ask": "ai_chat", "/api/rashiphal": "rashiphal",
                            "/api/life-guide": "life_guide", "/api/moon-sign": "moon_sign", "/api/tarot": "tarot",
                            "/api/palm": "palm", "/api/partner-portrait": "partner_portrait"}.get(path)

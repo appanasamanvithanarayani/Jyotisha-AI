@@ -141,6 +141,7 @@ function boot(setup = {}) {
     if (url === '/api/birth-readiness') return reply({ can_calculate: true, assistant_available: setup.assistant === true, app_ads: setup.appAds || null, teasers: setup.teasers || null, payments: setup.payments || null });
     if (url === '/api/ask') return reply({ answer: 'AI answer' });
     if (url === '/api/nudges') return reply(setup.nudges || { status: 'off', batches: {} });
+    if (url === '/api/rashiphal-teasers') return reply(setup.rashiTeasers || { status: 'off', teasers: null });
     if (url === '/api/rashiphal') return reply(setup.rashiphal || { status: 'off', readings: null, lucky: null });
     if (url === '/api/life-guide-text') return reply(setup.lifeGuideText ? { status: 'ok', variants: setup.lifeGuideText } : { status: 'off', variants: null });
     if (url === '/api/life-guide') { setup.lifeGuideCalls = (setup.lifeGuideCalls || 0) + 1; return reply(setup.lifeGuide ? { status: 'ok', reading: setup.lifeGuide, ...(setup.lifeGuidePersonal && JSON.parse(options.body).personal ? { personal: setup.lifeGuidePersonal } : {}) } : { status: 'ok' }); }
@@ -1122,7 +1123,8 @@ test('four seconds into today’s Rashiphal a centred Yes / No pop-up offers thi
   let popup = confirm();
   assert.ok(popup, 'after four seconds on today’s reading');
   const [, text, actions] = popup.children[0].children;
-  assert.match(text.textContent, /this week’s Rashiphal for Aries/);
+  assert.match(text.textContent, /Aries/);
+  assert.ok(app.requests.some(r => r.url === '/api/rashiphal-teasers'));
   assert.deepEqual(actions.children.map(b => b.textContent), ['No', 'Yes · ₹9.00']);
   actions.children[0].listeners.click();
   assert.ok(!confirm(), 'No just closes it');
@@ -1139,6 +1141,29 @@ test('four seconds into today’s Rashiphal a centred Yes / No pop-up offers thi
   for (let n = 0; n < 6; n += 1) await settle();
   assert.deepEqual(bought, ['rashiphal_forecast_7d']);
   assert.ok(!app.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'once paid the pay screen is gone and the week opens');
+});
+
+test('the week pop-up uses today’s AI-written lines for the sign, a different one each time', async () => {
+  const lines = ['🌟 Aries, your week hides two golden days. Want to know which?', '🪔 A remedy could make this week glow, Aries. Curious?', '💫 Aries, love and luck line up this week. Peek inside?'];
+  const teasers = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [String(i + 1), i === 0 ? lines : ['Other sign line, long enough to pass.']]));
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.rashi.v1', '1');
+  const app = boot({ storage, payments: rashiPayments(), capacitor: { Plugins: { PlayBilling: rashiPlay() } }, rashiTeasers: { status: 'ok', teasers } });
+  await settle(); await settle();
+  homeCard(app, 'Rashiphal').listeners.click();
+  await settle();
+  const confirm = () => app.context.document.body.children.find(item => /engagement-confirm/.test(item.className || ''));
+  const seen = [];
+  for (let round = 0; round < 2; round += 1) {
+    seeToday(app); await settle();
+    await new Promise(resolve => setTimeout(resolve, 4100));
+    const popup = confirm();
+    seen.push(popup.children[0].children[1].textContent);
+    popup.children[0].children[2].children[0].listeners.click();   // No
+    app.context.window.__jyotishaBack();
+  }
+  assert.ok(seen.every(line => lines.includes(line)), 'lines come from the AI batch for Aries');
+  assert.notEqual(seen[0], seen[1], 'never the same line twice in a row');
 });
 
 test('the same engagement pop-up pattern nudges toward the paid detailed Palm reading while someone is reading their result', async () => {

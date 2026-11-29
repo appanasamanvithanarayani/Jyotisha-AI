@@ -66,3 +66,46 @@ def test_endpoint_writes_once_per_day_and_language_and_always_gives_lucky_factor
     for bad in ({"date": today, "language": "xx"}, {"date": "2001-01-01", "language": "te"}):
         with pytest.raises(ValueError):
             rashiphal_status(bad)
+
+
+# ---- Pop-up lines for "see this week's Rashiphal?" ----
+from jyotisha_ai import popup_teasers  # noqa: E402
+from jyotisha_ai.webapp import rashiphal_teasers_status  # noqa: E402
+
+LINES = ["Curious which days this week smile on you? Peek at your week and its simple remedies.",
+         "Your week has a few lucky days tucked away. Want to know which ones and how to make them count?",
+         "Make this week beautiful: see your favourable days and the easy remedies for the rest."]
+
+
+def test_teasers_need_a_clean_line_for_every_sign():
+    good = {str(n): LINES for n in range(1, 13)}
+    assert popup_teasers.validate(good)["4"] == LINES
+    report = []
+    one_bad = {**good, "3": ["Pay ₹9 to unlock your week now, it is the best week ever!", LINES[0]]}
+    assert popup_teasers.validate(one_bad, report)["3"] == [LINES[0]] and "number or price" in " ".join(report)
+    report = []
+    assert popup_teasers.validate({**good, "9": ["Wear this gemstone for a lucky week ahead, friend!"]}, report) is None
+    assert "banned word" in " ".join(report) and "only 11 of 12" in report[0]
+
+
+def test_teasers_endpoint_writes_once_per_day_and_language(monkeypatch, tmp_path):
+    monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
+    calls = []
+
+    def complete(system, prompt, **kwargs):
+        calls.append(system)
+        return json.dumps({str(n): LINES for n in range(1, 13)})
+
+    monkeypatch.setattr(popup_teasers.assistant, "complete", complete)
+    monkeypatch.setattr(popup_teasers.assistant, "available", lambda: True)
+    popup_teasers._failed.clear()
+    today = datetime.now(timezone.utc).date().isoformat()
+    first = rashiphal_teasers_status({"date": today, "language": "te"})
+    assert first["status"] == "ok" and first["teasers"]["12"] == LINES
+    assert "Telugu" in calls[0] and "remedies" in calls[0]
+    again = rashiphal_teasers_status({"date": today, "language": "te"})
+    assert again["teasers"] == first["teasers"] and len(calls) == 1      # cached for everyone
+    with pytest.raises(ValueError):
+        rashiphal_teasers_status({"date": "2001-01-01", "language": "te"})
+    monkeypatch.setattr(popup_teasers.assistant, "available", lambda: False)
+    assert rashiphal_teasers_status({"date": today, "language": "hi"}) == {"status": "off", "teasers": None}
