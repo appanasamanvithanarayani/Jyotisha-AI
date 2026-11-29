@@ -1413,3 +1413,15 @@ body.page-feature .masthead{display:none}
 
 .lg-personal{margin:2px 0 8px;font-size:.85rem;color:var(--muted);line-height:1.45}
 .lg-personal.lg-tara{margin-top:-4px;color:var(--heading);font-weight:650}
+/* Rashiphal screens: back link, today's header, forecast buttons, pay screen */
+.rashi-back{display:inline-block;margin:0 0 8px;font-weight:600}
+#rashi .rashi-reading-title{text-align:start}
+.rashi-more{display:grid;gap:10px;margin:16px 0 4px}
+.rashi-more-btn{width:100%}
+.rashi-more-btn.tease::after{content:" ✨"}
+.rashi-see-today{width:100%;margin-top:10px}
+.rashi-unlock{text-align:center;padding:22px 18px}
+.rashi-unlock-icon{font-size:3rem;line-height:1;margin-bottom:6px}
+.rashi-unlock p{font-size:1rem;margin:10px 0}
+.rashi-unlock .rashi-pay{width:100%;margin-top:12px}
+#rashi .rashi-unlock .rashi-reading-title{text-align:center;margin:0}

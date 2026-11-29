@@ -25,6 +25,7 @@ PRODUCTS = {
     "ai_questions_5": {"price_rs": 9, "title": "5 additional AI questions", "credits": 5},
     "ai_action_plan_7d": {"price_rs": 9, "title": "Personalized 7-day action plan"},
     "rashiphal_forecast_7d": {"price_rs": 9, "title": "Personalized 7-day forecast"},
+    "rashiphal_forecast_month": {"price_rs": 19, "title": "Personalized monthly forecast"},
     "tarot_detailed": {"price_rs": 5, "title": "Detailed Tarot interpretation & guidance"},
     "palm_detailed": {"price_rs": 5, "title": "Detailed palm guidance"},
     "sign_match_full": {"price_rs": 3, "title": "Full sign compatibility explanation"},

@@ -1015,6 +1015,7 @@ test('Rashiphal life areas: a plain word always goes with the colour, and an old
   await settle();
   homeCard(appYoung, 'Rashiphal').listeners.click();
   await settle();
+  seeToday(appYoung); await settle();
   const mineCard = app => app.element('rashi-list').children.find(item => /\bmine\b/.test(item.className));
   const areasOf = card => card.children.find(item => item.className === 'rashi-areas');
   const young1 = areasOf(mineCard(appYoung));
@@ -1028,6 +1029,7 @@ test('Rashiphal life areas: a plain word always goes with the colour, and an old
   await settle();
   homeCard(appOld, 'Rashiphal').listeners.click();
   await settle();
+  seeToday(appOld); await settle();
   const old1 = areasOf(mineCard(appOld));
   assert.equal(old1.children.length, 1, 'one flowing paragraph for an older reader, not a bullet list');
   assert.match(old1.children[0].textContent, / — (?:Favorable|Mixed|Needs care)\. /);
@@ -1059,56 +1061,81 @@ test('with Play Billing on, Home cards for every paid add-on carry a quiet ✨ c
   assert.ok(!hasPremiumBadge(homeCard(billingOff, 'Palm reading')), 'with Play Billing off, no payment cue is shown at all');
 });
 
-test('a curiosity nudge toward the paid weekly forecast appears on the Day view and leads straight to it', async () => {
-  const payments = { provider: 'google_play', products: { rashiphal_forecast_7d: { title: 'Personalized 7-day forecast', price_rs: 9 } } };
-  const play = { getProducts: async () => ({ products: [{ productId: 'rashiphal_forecast_7d', formattedPrice: '₹9.00' }] }), restorePurchases: async () => ({ purchases: [] }) };
+const seeToday = app => app.element('rashi-reading').children.find(item => /rashi-see-today/.test(item.className || '')).listeners.click();
+const rashiPayments = () => ({ provider: 'google_play', products: {
+  rashiphal_forecast_7d: { title: 'Personalized 7-day forecast', price_rs: 9 }, rashiphal_forecast_month: { title: 'Personalized monthly forecast', price_rs: 19 } } });
+const rashiPlay = (extra = {}) => ({ getProducts: async () => ({ products: [{ productId: 'rashiphal_forecast_7d', formattedPrice: '₹9.00' }, { productId: 'rashiphal_forecast_month', formattedPrice: '₹19.00' }] }),
+  restorePurchases: async () => ({ purchases: [] }), ...extra });
+
+test('Rashiphal opens on the sign grid with your sign chosen and one "see today" button; today has week and month buttons that lead to the pay screen', async () => {
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
-  const app = boot({ storage, payments, capacitor: { Plugins: { PlayBilling: play } } });
+  storage.setItem('jyotisha.rashi.v1', '1');
+  const app = boot({ storage, payments: rashiPayments(), capacitor: { Plugins: { PlayBilling: rashiPlay() } } });
   await settle(); await settle();
   homeCard(app, 'Rashiphal').listeners.click();
   await settle();
-  app.element('rashi-picker').children[0].listeners.click();   // picking a sign is what fills in the day view
+  assert.equal(app.element('rashi-picker').hidden, false);
+  assert.equal(app.element('rashi-picker').children[0].className, 'rashi-tile on');
+  assert.equal(app.element('rashi-list').children.length, 0, 'the grid screen shows no readings yet');
+  assert.equal(app.element('rashi-mode').hidden, true, 'no Day / Week / Month tabs any more');
+  seeToday(app);
   await settle();
-  const tease = app.element('rashi-list').children.find(item => /\bweek-tease\b/.test(item.className));
-  assert.ok(tease, 'the Day view offers a nudge toward the paid weekly forecast, so a user who never opens Week still learns it exists');
-  assert.match(tease.children[0].textContent, /this whole week/);
-  tease.children[1].listeners.click();   // the nudge button jumps straight to the Week tab, where the real purchase offer lives
+  assert.equal(app.element('rashi-picker').hidden, true, 'today’s screen replaces the grid');
+  assert.equal(app.element('rashi-back').hidden, false);
+  assert.match(app.element('rashi-reading').children[0].textContent, /🐏 Aries/);
+  const more = app.element('rashi-list').children.at(-1);
+  assert.equal(more.className, 'rashi-more');
+  assert.deepEqual(more.children.map(b => b.textContent), ['📅 This week’s Rashiphal · ₹9.00', '🗓️ This month’s Rashiphal · ₹19.00']);
+  more.children[1].listeners.click();
   await settle();
-  const offer = app.element('rashi-list').children.find(item => item.className === 'premium-offer');
-  assert.ok(offer, 'tapping the nudge switches straight to Week and shows the purchase offer there');
+  const monthCard = app.element('rashi-reading').children[0];
+  assert.match(monthCard.className, /rashi-unlock/);
+  assert.match(monthCard.children[2].textContent, /this month’s Rashiphal for Aries, pay ₹19.00/);
+  assert.equal(app.context.window.__jyotishaBack(), true, 'Back steps from the pay screen to today');
+  assert.equal(app.element('rashi-list').children.at(-1).className, 'rashi-more');
+  app.element('rashi-list').children.at(-1).children[0].listeners.click();
+  await settle();
+  assert.match(app.element('rashi-reading').children[0].children[2].textContent, /this week’s Rashiphal for Aries, pay ₹9.00/);
+  app.context.window.__jyotishaBack(); app.context.window.__jyotishaBack();
+  assert.equal(app.element('rashi-picker').hidden, false, 'and from today back to the grid');
+  assert.deepEqual(JSON.parse(storage.getItem('jyotisha.rating.v1')), { completed: 1, lastFeature: 'rashiphal' }, 'finishing today’s reading counts toward the rating prompt');
 });
 
-test('a pop-up toward the paid weekly forecast appears while someone is actually reading their own sign, not on a timer regardless of what they are doing', async () => {
-  const payments = { provider: 'google_play', products: { rashiphal_forecast_7d: { title: 'Personalized 7-day forecast', price_rs: 9 } } };
-  const play = { getProducts: async () => ({ products: [{ productId: 'rashiphal_forecast_7d', formattedPrice: '₹9.00' }] }), restorePurchases: async () => ({ purchases: [] }) };
+test('four seconds into today’s Rashiphal a centred Yes / No pop-up offers this week’s; No dismisses, Yes goes to pay and the paid week opens', async () => {
+  const bought = [];
+  const play = rashiPlay({ purchase: async input => { bought.push(input.productId); return { purchaseToken: 'tok-week-flow', products: [input.productId] }; }, completePurchase: async input => input });
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
-  const app = boot({ storage, payments, capacitor: { Plugins: { PlayBilling: play } } });
+  storage.setItem('jyotisha.rashi.v1', '1');
+  const app = boot({ storage, payments: rashiPayments(), capacitor: { Plugins: { PlayBilling: play } }, playVerify: { status: 'ok' } });
   await settle(); await settle();
   homeCard(app, 'Rashiphal').listeners.click();
   await settle();
-  // Just browsing the grid (no sign picked yet): no pop-up should ever be scheduled.
+  const confirm = () => app.context.document.body.children.find(item => /engagement-confirm/.test(item.className || ''));
   await new Promise(resolve => setTimeout(resolve, 4100));
-  assert.ok(!app.context.document.body.children.some(item => item.className === 'curiosity-popup'), 'browsing the grid alone must not trigger the pop-up');
-  app.element('rashi-picker').children[0].listeners.click();   // now they are actually reading their sign's reading
-  await settle();
-  assert.ok(!app.context.document.body.children.some(item => item.className === 'curiosity-popup'), 'not yet: the dwell time has not passed');
+  assert.ok(!confirm(), 'the grid alone never pops up');
+  seeToday(app); await settle();
+  assert.ok(!confirm(), 'not instantly');
   await new Promise(resolve => setTimeout(resolve, 4100));
-  const popup = app.context.document.body.children.find(item => item.className === 'curiosity-popup');
-  assert.ok(popup, 'after a few seconds of actually reading, the pop-up appears');
-  assert.match(popup.children[1].textContent, /this whole week/);
-  popup.children[2].listeners.click();   // its button jumps to Week, same as the static banner's
-  await settle();
-  const offer = app.element('rashi-list').children.find(item => item.className === 'premium-offer');
-  assert.ok(offer, 'the pop-up button leads to the same purchase offer');
-  assert.ok(!app.context.document.body.children.some(item => item.className === 'curiosity-popup'), 'tapping its button dismisses the pop-up');
-  // Not capped to once a day: picking the sign again right away schedules another one, just not instantly
-  // (a short cooldown keeps it from stacking into a loop on the same screen).
-  app.element('rashi-picker').children[1].listeners.click();
-  await settle();
-  app.element('rashi-picker').children[0].listeners.click();
-  await settle();
+  let popup = confirm();
+  assert.ok(popup, 'after four seconds on today’s reading');
+  const [text, actions] = popup.children[0].children;
+  assert.match(text.textContent, /this week’s Rashiphal for Aries/);
+  assert.deepEqual(actions.children.map(b => b.textContent), ['No', 'Yes · ₹9.00']);
+  actions.children[0].listeners.click();
+  assert.ok(!confirm(), 'No just closes it');
+  assert.equal(app.element('rashi-list').children.at(-1).className, 'rashi-more', 'and stays on today');
+  app.context.window.__jyotishaBack(); seeToday(app); await settle();   // not capped: next visit asks again
   await new Promise(resolve => setTimeout(resolve, 4100));
-  assert.ok(!app.context.document.body.children.some(item => item.className === 'curiosity-popup'), 'still inside the cooldown: not yet again');
+  popup = confirm();
+  assert.ok(popup, 'asks again on the next visit to today');
+  popup.children[0].children[1].children[1].listeners.click();   // Yes
+  await settle();
+  const pay = app.element('rashi-reading').children[0].children.find(item => /rashi-pay/.test(item.className));
+  assert.equal(pay.textContent, 'Pay ₹9.00');
+  pay.listeners.click();
+  for (let n = 0; n < 6; n += 1) await settle();
+  assert.deepEqual(bought, ['rashiphal_forecast_7d']);
+  assert.ok(!app.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'once paid the pay screen is gone and the week opens');
 });
 
 test('the same engagement pop-up pattern nudges toward the paid detailed Palm reading while someone is reading their result', async () => {
@@ -1531,9 +1558,11 @@ test('Rashiphal: pick a sign to see its AI paragraph, lucky colour, numbers and 
   assert.equal(app.element('rashi-picker').children.length, 12);
   assert.match(app.element('rashi-reading').children[0].textContent, /రాశిని ఎంచుకోండి/);   // nothing chosen yet: a hint
   app.element('rashi-picker').children[5].listeners.click();                    // Kanya
+  await settle();
+  seeToday(app);
   await settle(); await settle();
   assert.equal(storage.getItem('jyotisha.rashi.v1'), '6');
-  assert.deepEqual(JSON.parse(storage.getItem('jyotisha.rating.v1')), { completed: 1, lastFeature: 'rashiphal' });
+  assert.equal(storage.getItem('jyotisha.rating.v1'), null, 'no rating prompt while today’s reading is open');
   const reading = app.element('rashi-reading').children;
   assert.match(reading[0].textContent, /రాశి ఫలితాలు/);
   const jumps = reading[1].children;                                             // quick links at the top
@@ -1556,7 +1585,8 @@ test('Rashiphal: pick a sign to see its AI paragraph, lucky colour, numbers and 
   const special = luckyBox.children[3].children.map(item => item.textContent);  // and Kanya's own (Mercury: green, north)
   assert.match(special[0], /మీ రాశికి ప్రత్యేకం/); assert.match(special[1], /ఆకుపచ్చ.*ఉత్తరం/);
   assert.ok(app.requests.some(r => r.url === '/api/rashiphal' && r.body.language === 'te'));
-  assert.equal(app.element('rashi-list').children.length, 1);                    // only Kanya's detailed card
+  assert.equal(app.element('rashi-list').children.length, 2);                    // only Kanya's detailed card, then the week / month buttons
+  assert.equal(app.element('rashi-list').children[1].className, 'rashi-more');
   const actions = reading.find(item => item.className === 'rashi-actions').children;
   actions[1].listeners.click();                                                  // WhatsApp
   const text = decodeURIComponent(opened.split('text=')[1]);
@@ -1856,6 +1886,8 @@ test('"▶ See my reading": Palm waits for the ad after the photo; Rashiphal nee
   const today = new Date(); const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   assert.equal(storage.getItem('jyotisha.rashi-unlock.v1'), iso);
   assert.ok(!app.element('rashi-reading').children.some(item => /reward-btn/.test(item.className || '')));
+  assert.equal(app.element('rashi-picker').hidden, true, 'the ad opened today’s screen');
+  app.context.window.__jyotishaBack();
   app.element('rashi-picker').children[5].listeners.click();                  // another sign: no second ad today
   assert.ok(!app.element('rashi-reading').children.some(item => /reward-btn/.test(item.className || '')));
 });
@@ -2196,6 +2228,7 @@ test('Export / Share sends the Rashiphalalu, the Kundli and the AI chat as plain
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
   const app = boot({ storage, capacitor: { Plugins: { Share: share.plugin } }, birth: syntheticBirth });
   await settle();
+  seeToday(app); await settle();
 
   app.element('export-rashi').listeners.click(); await settle();
   assert.equal(share.calls.length, 1);
@@ -2220,6 +2253,7 @@ test('outside the app Export / Share uses the browser share sheet, and never bre
   storage.setItem('jyotisha.rashi.v1', '1');                                      // Aries picked
   const app = boot({ storage, navigator: { share: async options => { shared.push(options); } } });
   await settle();
+  seeToday(app); await settle();
   app.element('export-rashi').listeners.click(); await settle();
   assert.equal(shared.length, 1); assert.match(shared[0].text, /Aries/);
 
@@ -2239,6 +2273,7 @@ test('with no share sheet available, Export / Share copies the text and says so,
   storage.setItem('jyotisha.rashi.v1', '1');                                      // Aries picked
   const app = boot({ storage, navigator: { clipboard: { writeText: async text => { copied.push(text); } } } });
   await settle();
+  seeToday(app); await settle();
   app.element('export-rashi').listeners.click(); await settle();
   assert.equal(copied.length, 1); assert.match(copied[0], /Aries/); assert.match(copied[0], /— Jyotirmaya AstroChat/);
   const toast = app.context.document.body.children.at(-1);
@@ -2260,6 +2295,7 @@ test('the PDF button shows only the text to print and opens the print dialog (na
   storage.setItem('jyotisha.rashi.v1', '1');                                      // Aries picked
   const app = boot({ storage, capacitor: { isNativePlatform: () => true, Plugins: { PdfPrint: { print: async options => { printed.push(options); } } } } });
   await settle();
+  seeToday(app); await settle();
   app.element('pdf-rashi').listeners.click();
   await new Promise(resolve => setTimeout(resolve, 600));
   assert.equal(printed.length, 1); assert.match(printed[0].title, /Rashiphal/);

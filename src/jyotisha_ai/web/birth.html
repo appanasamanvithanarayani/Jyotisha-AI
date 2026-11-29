@@ -191,14 +191,15 @@
   <section id="signmatch" class="sm-page" aria-live="polite"></section>
   <section id="rashi" class="card" aria-labelledby="rashi-title">
     <h2 id="rashi-title"></h2>
+    <button id="rashi-back" type="button" class="link-btn rashi-back" hidden></button>
     <p id="rashi-intro" class="section-intro" data-i18n="rashiIntro">Today's outlook for each Moon sign, from where the Moon is today.</p>
     <div id="rashi-picker" class="rashi-picker" role="group"></div>
-    <p class="rashi-find-row"><button id="rashi-find" type="button" class="link-btn"></button></p>
+    <p id="rashi-find-row" class="rashi-find-row"><button id="rashi-find" type="button" class="link-btn"></button></p>
     <div id="rashi-reading" class="rashi-reading" aria-live="polite"></div>
-    <div id="rashi-mode" class="seg" role="group"><button type="button" data-rmode="day" class="on" data-i18n="viewDay">Day</button><button type="button" data-rmode="week" data-i18n="viewWeek">Week</button><button type="button" data-rmode="month" data-i18n="viewMonth">Month</button></div>
-    <div class="day-bar"><button id="rashi-prev" type="button" data-i18n="previousDay">Previous day</button><button id="rashi-today" type="button" data-i18n="today">Today</button><button id="rashi-next" type="button" data-i18n="nextDay">Next day</button></div>
+    <div id="rashi-mode" class="seg" role="group" hidden><button type="button" data-rmode="day" class="on" data-i18n="viewDay">Day</button><button type="button" data-rmode="week" data-i18n="viewWeek">Week</button><button type="button" data-rmode="month" data-i18n="viewMonth">Month</button></div>
+    <div id="rashi-daybar" class="day-bar" hidden><button id="rashi-prev" type="button" data-i18n="previousDay">Previous day</button><button id="rashi-today" type="button" data-i18n="today">Today</button><button id="rashi-next" type="button" data-i18n="nextDay">Next day</button></div>
     <p id="rashi-moon" class="muted-note"></p>
-    <p class="export-row"><button id="export-rashi" type="button" class="chip-btn" data-i18n="exportLabel">Export / Share</button> <button id="pdf-rashi" type="button" class="chip-btn solid">PDF</button></p>
+    <p id="rashi-export" class="export-row"><button id="export-rashi" type="button" class="chip-btn" data-i18n="exportLabel">Export / Share</button> <button id="pdf-rashi" type="button" class="chip-btn solid">PDF</button></p>
     <div id="rashi-list" class="rashi-list"></div>
   </section>
   <section id="chat" class="card" aria-labelledby="chat-title">
