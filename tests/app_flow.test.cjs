@@ -523,7 +523,7 @@ test('Palm Ask AI uses the completed scan without asking for DOB and keeps it fo
   assert.ok(followUp.body.facts.includes('Head line reading: Practical thinker.'));
 });
 
-test('Palm reading: the lines are drawn on the user’s own photo by Black Forest Labs, with a legend; while drawing, a note shows', async () => {
+test('Palm reading: the lines come from Black Forest Labs but never its picture of the hand; without the merge, the user’s own photo', async () => {
   const reading = { heart: 'Heart text.', head: 'Head text.', life: 'Life text.', fate: 'Fate text.', summary: 'Summary text.' };
   const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }), palm: { status: 'ok', reading },
     palmLines: { status: 'ok', image: 'data:image/jpeg;base64,TElORVM=' } });
@@ -536,13 +536,12 @@ test('Palm reading: the lines are drawn on the user’s own photo by Black Fores
   await settle(); await settle();
   const lineRequest = app.requests.find(r => r.url === '/api/palm-lines');
   assert.ok(lineRequest && lineRequest.body.image.startsWith('data:image/'), 'the photo goes to the line drawing at the same time as the reading');
+  // The hand must never change: only the line strokes are copied onto the user's own photo (on a canvas). Where
+  // that cannot be done (here: no canvas in the test page), the user's own photo shows unchanged, never Flux's picture.
   const result = app.element('palmread').children;
   const photo = result.find(item => /palm-photo/.test(item.className || ''));
-  assert.equal(photo.className, 'palm-photo has-rekha');
-  assert.equal(photo.children[0].src, 'data:image/jpeg;base64,TElORVM=', 'the picture with the lines replaces the plain photo');
-  const legend = result.find(item => item.className === 'rekha-legend');
-  assert.equal(legend.children.length, 4);                                           // heart, head, life, fate colours
-  assert.match(result.find(item => /rekha-note/.test(item.className || '')).textContent, /drawn by AI on your own photo/);
+  assert.notEqual(photo.children[0].src, 'data:image/jpeg;base64,TElORVM=', 'the edited picture is never shown as it is');
+  assert.ok(photo.children[0].src.startsWith('data:image/'), 'the user’s own photo instead');
 });
 
 test('Palm reading: a photo without a clear palm asks for another one', async () => {
