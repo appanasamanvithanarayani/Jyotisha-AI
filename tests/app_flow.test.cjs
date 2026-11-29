@@ -1969,7 +1969,7 @@ test('Razorpay Checkout asks for the UPI app list only inside the Android app, w
   assert.equal((await open(false)).webview_intent, undefined, 'in a normal browser Razorpay handles UPI by itself');
   const shown = (await open(false)).config.display;                                // one plain list, no "Recommended" picks
   assert.equal(shown.preferences.show_default_blocks, false);
-  assert.deepEqual(shown.blocks.all.instruments.map(item => item.method), ['upi', 'card', 'netbanking', 'wallet']);
+  assert.equal(JSON.stringify(shown.blocks.all.instruments.map(item => item.method)), JSON.stringify(['upi', 'card', 'netbanking', 'wallet']));
 });
 
 test('"▶ See my reading": once payments are configured, a chooser offers "pay instead" alongside the free ad, and a real order is verified before unlocking', async () => {
