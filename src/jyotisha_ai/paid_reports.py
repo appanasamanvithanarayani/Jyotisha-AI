@@ -1,0 +1,105 @@
+"""Detailed AI reports that a paid add-on unlocks: the complete Kundli report, dosha remedies, the full Kundli
+matching explanation and the full sign-match explanation.
+
+The app sends the calculated facts (signs, houses, scores; never a name, birth place or photo) and the language; the
+AI writes titled sections plus a few simple remedies. Every line is checked like the other AI text (length, banned
+words such as gemstones or frightening predictions). The app keeps the report on the phone once written, so a paid
+report is written once per purchase.
+"""
+
+from __future__ import annotations
+
+from jyotisha_ai import assistant, settings_store as store
+from jyotisha_ai.daily_nudges import BANNED, _parse
+
+MAX_FACTS, MAX_FACT_CHARS = 100, 700   # the same limits as the chat assistant
+SYSTEM = (
+    "You are a warm, experienced Vedic astrologer writing a detailed paid report for a popular app, in {language}, "
+    "addressing the reader as 'you'. Base every statement ONLY on the facts given; favourable factors lean positive, "
+    "difficult ones suggest care and a remedy. Be concrete, encouraging and practical, never frightening. Never "
+    "predict death, illness, accidents or exact dates; never mention guarantees, gemstones, money requests, paid "
+    "rituals, links or contact details. Remedies are simple traditional practices anyone can do at home or at a "
+    "temple: a prayer or mantra, a day of the week, a colour, a lamp, a small charity or habit. Reply with JSON only."
+)
+FORMAT = (
+    "\nReturn a JSON object: {{\"sections\": [{{\"title\": short heading, \"text\": the section}}...], \"remedies\": "
+    "[each remedy 15 to 40 words, saying what to do and when]}}. Write every title, text and remedy in {language}, in "
+    "the {language} script.\nFacts:\n{facts}"
+)
+KINDS = {
+    "kundli_complete": (
+        "Write the reader's complete personal Kundli report with these sections, each 80 to 120 words: personality and "
+        "life path; career and work; money and wealth; marriage and relationships; health and wellbeing; education "
+        "and growth. Then 4 remedies chosen for this chart."),
+    "dosha_remedies": (
+        "Explain the doshas in these facts for the reader: one section per dosha that is present or running (what it "
+        "means for them and how strong it is, 60 to 100 words), and one short section on what is favourable in their "
+        "chart. Then 5 remedies for these doshas, each saying what to do, on which day and how often."),
+    "kundli_match_full": (
+        "Explain this Kundli matching for the couple: an overall section (80 to 120 words), one section for each of "
+        "the eight kootas given (1 or 2 sentences each, what that score means for this couple), one section on the "
+        "strengths of the match and one on what to be careful about. Then 4 remedies, especially for any Nadi, "
+        "Bhakoot or Manglik dosha present."),
+    "sign_match_full": (
+        "Explain the compatibility of these two Moon signs: sections on the overall match (80 to 120 words), the "
+        "emotional bond, communication, family life and prosperity, challenges, and tips for the pair (each 50 to 90 "
+        "words). Then 3 remedies for harmony between them."),
+}
+MIN_TEXT, MAX_TEXT = 30, 1500
+
+
+def enabled() -> bool:
+    return store.value("JYOTISHA_AI_PAID_REPORTS", "1") == "1" and assistant.available()
+
+
+def check_request(payload: object) -> tuple[str, str, list[str]]:
+    if not isinstance(payload, dict):
+        raise ValueError("JSON object required")
+    kind, language, facts = payload.get("kind"), payload.get("language"), payload.get("facts")
+    if kind not in KINDS:
+        raise ValueError("unknown report")
+    if language not in assistant.LANGUAGES:
+        raise ValueError("unsupported language")
+    if not isinstance(facts, list) or not 1 <= len(facts) <= MAX_FACTS or not all(isinstance(f, str) and 0 < len(f) <= MAX_FACT_CHARS for f in facts):
+        raise ValueError("facts must be a short list of strings")
+    return kind, language, facts
+
+
+def validate(raw: object) -> dict | None:
+    """At least three clean sections (and any clean remedies); otherwise None."""
+    if not isinstance(raw, dict) or not isinstance(raw.get("sections"), list):
+        return None
+    sections = []
+    for item in raw["sections"][:12]:
+        if not isinstance(item, dict):
+            continue
+        title, text = item.get("title"), item.get("text")
+        if not isinstance(title, str) or not isinstance(text, str):
+            continue
+        title, text = " ".join(title.split())[:90], " ".join(text.split())
+        if title and MIN_TEXT <= len(text) <= MAX_TEXT and not BANNED.search(title + " " + text):
+            sections.append({"title": title, "text": text})
+    if len(sections) < 3:
+        return None
+    remedies = []
+    for item in raw.get("remedies") if isinstance(raw.get("remedies"), list) else []:
+        if isinstance(item, str):
+            item = " ".join(item.split())
+            if 15 <= len(item) <= 400 and not BANNED.search(item):
+                remedies.append(item)
+    return {"sections": sections, "remedies": remedies[:6]}
+
+
+def report(payload: object) -> dict:
+    """{'status': 'ok'|'off'|'unavailable', 'report': {...}|None}."""
+    kind, language, facts = check_request(payload)
+    if not enabled():
+        return {"status": "off", "report": None}
+    name = assistant.LANGUAGES[language]
+    prompt = KINDS[kind] + FORMAT.format(language=name, facts="\n".join(facts))
+    for _attempt in range(2):
+        text = assistant.complete(SYSTEM.format(language=name), prompt, json_output=True, max_tokens=6000, timeout=60.0)
+        found = validate(_parse(text)) if text else None
+        if found:
+            return {"status": "ok", "report": found}
+    return {"status": "unavailable", "report": None}

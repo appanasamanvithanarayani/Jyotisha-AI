@@ -42,7 +42,7 @@ CARDS = (
 TOPICS = {"love": "love and relationships", "career": "career and work", "money": "money and finances",
           "health": "health and wellbeing", "luck": "luck and opportunities", "family": "family and home"}
 POSITIONS = ("past", "present", "future")
-MIN_CHARS, MAX_CHARS = 60, 900
+MIN_CHARS, MAX_CHARS = 60, 1500
 CACHE_SIZE = 500
 SYSTEM = (
     "You are a warm, wise tarot reader in a popular Indian astrology app. Write in {language}, simply and kindly, "
@@ -53,8 +53,9 @@ SYSTEM = (
 )
 PROMPT = (
     "Topic: {topic}.\nCards:\n{cards}\nReturn a JSON object with exactly these keys, all in {language}: \"past\", "
-    "\"present\", \"future\" (each 35 to 70 words about that card for this topic), and \"advice\" (50 to 90 words: an "
-    "overall message and one simple, kind step to take)."
+    "\"present\", \"future\" (each 80 to 120 words about that card for this topic: what it shows, how it feels in "
+    "the reader's life, and what to do), and \"advice\" (80 to 130 words: an overall message, two or three simple, "
+    "kind steps to take, and one simple traditional remedy such as a prayer, a lamp or a small act of kindness)."
 )
 
 _cache: OrderedDict = OrderedDict()

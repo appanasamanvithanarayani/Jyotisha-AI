@@ -731,6 +731,14 @@
           item.append(el('span', null, copy.kootas[koota.key]), el('b', null, `${koota.points} / ${koota.max}`)); list.appendChild(item);
         }
         fold.appendChild(list); result.appendChild(fold);
+        if (paidAddonsActive()) {
+          const facts = [`Total Guna Milan: ${match.total} / ${match.max} (${match.verdict})`,
+            ...match.kootas.map(koota => `${koota.key} koota: ${koota.points} / ${koota.max}`),
+            `Nadi dosha: ${match.nadiDosha ? 'yes' : 'no'}`, `Bhakoot dosha: ${match.bhakootDosha ? 'yes' : 'no'}`,
+            ...(me !== null && them !== null ? [`Manglik (Kuja dosha): first person ${me ? 'yes' : 'no'}, second person ${them ? 'yes' : 'no'}`] : []),
+            `First person's Moon sign: ${chartUI.signName(first.positions.Moon.rashi_index, 'en')}`, `Second person's Moon sign: ${chartUI.signName(state.partnerChart.positions.Moon.rashi_index, 'en')}`];
+          result.appendChild(paidReportBlock('kundli_match_full', matchContext, facts, renderRelationship));
+        }
       } else {
         const offer = premiumOffer('kundli_match_full', matchContext, renderRelationship); if (offer) result.appendChild(offer);
         scheduleEngagementPopup('kundlimatch', {
@@ -923,14 +931,17 @@
     host.appendChild(el('p', 'muted-note', copy.doshaNote));
     const context = state.userDob || (state.resolved && state.resolved.date) || 'current-kundli';
     const remediesUnlocked = contentUnlocked('dosha_remedies', context);
-    if (remediesUnlocked) {
+    if (remediesUnlocked && paidAddonsActive()) {
       const remedies = el('section', 'premium-result');
-      remedies.append(el('h4', null, '🪔 Detailed remedies'), el('p', null, kuja && kuja.present
+      remedies.append(el('h4', null, '🪔 Detailed remedies'), paidReportBlock('dosha_remedies', context, chartFacts(), renderDoshas, () => {
+        const box = el('div'); box.append(el('p', null, kuja && kuja.present
         ? 'Keep Tuesdays calm and disciplined, avoid impulsive commitments, and discuss major relationship decisions patiently.'
         : 'Your chart does not show a strong Kuja warning. Maintain steady routines, thoughtful communication, and regular prayer or meditation.'),
       el('p', null, saturn && saturn.sade_sati && saturn.sade_sati.active
         ? 'For the current Saturn period, choose consistency over shortcuts, serve elders or people in need, and review finances every Saturday.'
         : 'For Saturn balance, keep promises, help someone in need on Saturdays, and build progress through small consistent actions.'));
+        return box;
+      }));
       host.appendChild(remedies);
     } else {
       const offer = premiumOffer('dosha_remedies', context, renderDoshas); if (offer) host.appendChild(offer);
@@ -942,15 +953,61 @@
     }
     if (contentUnlocked('kundli_complete', context) && paidAddonsActive()) {
       const complete = el('section', 'premium-result'); complete.appendChild(el('h4', null, '📜 Complete personal Kundli report'));
-      for (const topic of ['life', 'career', 'money', 'study', 'marriage', 'health']) {
-        try {
-          const lines = chartUI.readLife(state.chart, state.details, topic, state.lang, null);
-          const section = el('details', 'fold'); section.appendChild(el('summary', null, lines[0]));
-          lines.slice(1).forEach(line => section.appendChild(el('p', null, line))); complete.appendChild(section);
-        } catch (_error) { /* keep the remaining report sections */ }
-      }
+      complete.appendChild(paidReportBlock('kundli_complete', context, chartFacts(), renderDoshas, () => {
+        const box = el('div');
+        for (const topic of ['life', 'career', 'money', 'study', 'marriage', 'health']) {
+          try {
+            const lines = chartUI.readLife(state.chart, state.details, topic, state.lang, null);
+            const section = el('details', 'fold'); section.appendChild(el('summary', null, lines[0]));
+            lines.slice(1).forEach(line => section.appendChild(el('p', null, line))); box.appendChild(section);
+          } catch (_error) { /* keep the remaining report sections */ }
+        }
+        return box;
+      }));
       host.appendChild(complete);
     } else { const complete = premiumOffer('kundli_complete', context, renderDoshas); if (complete) host.appendChild(complete); }
+  }
+  // A detailed AI report that a purchase unlocks (complete Kundli, dosha remedies, full Kundli / sign match). Written
+  // once from the calculated facts (no name, place or photo) and kept on this phone, so it is never paid for twice.
+  const PAID_REPORT_COPY = {
+    en: { writing: '✨ Writing your detailed report…', failed: 'The detailed report could not be written just now.', retry: 'Try again', remedies: 'Remedies for you' },
+    te: { writing: '✨ మీ వివరమైన నివేదిక సిద్ధమవుతోంది…', failed: 'వివరమైన నివేదిక ఇప్పుడు రాయలేకపోయాం.', retry: 'మళ్లీ ప్రయత్నించండి', remedies: 'మీకు పరిహారాలు' },
+    hi: { writing: '✨ आपकी विस्तृत रिपोर्ट तैयार हो रही है…', failed: 'विस्तृत रिपोर्ट अभी नहीं बन सकी।', retry: 'फिर कोशिश करें', remedies: 'आपके लिए उपाय' },
+  };
+  const paidReportKey = (kind, context) => `jyotisha.report.v1:${kind}:${context}:${state.lang}`;
+  const paidReportBusy = {};
+  function paidReportBlock(kind, context, facts, rerender, fallback) {
+    const copy = PAID_REPORT_COPY[state.lang] || PAID_REPORT_COPY.en, key = paidReportKey(kind, context);
+    const host = el('section', 'paid-report');
+    let saved = null;
+    try { saved = JSON.parse(window.localStorage.getItem(key) || 'null'); } catch (_error) { saved = null; }
+    if (saved && Array.isArray(saved.sections)) {
+      for (const section of saved.sections) host.append(el('h4', null, section.title), el('p', null, section.text));
+      if (saved.remedies && saved.remedies.length) {
+        const list = el('ul', 'palm-remedies');
+        for (const item of saved.remedies) list.appendChild(el('li', null, item));
+        host.append(el('h4', null, `🪔 ${copy.remedies}`), list);
+      }
+      return host;
+    }
+    if (paidReportBusy[key] === 'failed') {
+      if (fallback) { const built = fallback(); if (built) return built; }
+      const retry = el('button', 'cute-btn soft', copy.retry); retry.type = 'button';
+      retry.addEventListener('click', () => { delete paidReportBusy[key]; rerender(); });
+      host.append(el('p', 'muted-note', copy.failed), retry);
+      return host;
+    }
+    host.appendChild(el('p', 'paid-report-wait', copy.writing));
+    if (!paidReportBusy[key]) {
+      paidReportBusy[key] = 'loading';
+      void post('/api/paid-report', { kind, language: state.lang, facts: facts.slice(0, 100) }).then(({ ok, body }) => {
+        if (ok && body && body.report && Array.isArray(body.report.sections)) {
+          try { window.localStorage.setItem(key, JSON.stringify(body.report)); } catch (_error) { /* shown now; written again next time */ }
+          delete paidReportBusy[key];
+        } else paidReportBusy[key] = 'failed';
+      }).catch(() => { paidReportBusy[key] = 'failed'; }).then(() => rerender());
+    }
+    return host;
   }
   // Home: a few clear choices; each card shows something about the user (their dasha, doshas, sign, the next festival).
   function nextFestivalText() {
@@ -2569,6 +2626,13 @@
       }
       box.appendChild(tabs);
       panels.forEach(panel => box.appendChild(panel));
+      if (!palmUnlocked && paidAddonsActive() && reading.remedies && reading.remedies.length) {
+        // A taste of the paid part: the first remedy, and how much more the detailed reading has.
+        const taste = el('section', 'palm-sec remedies taste');
+        taste.append(el('h4', null, `🪔 ${copy.remedies || TOOLS_COPY.en.palm.remedies}`), el('p', null, reading.remedies[0]),
+          el('small', 'muted-note', `🔒 +${reading.remedies.length - 1} · ${copy.mounts || TOOLS_COPY.en.palm.mounts}`));
+        panels[0].appendChild(taste);
+      }
       if (!palmUnlocked) {
         const offer = premiumOffer('palm_detailed', palmContext, renderPalm); if (offer) box.appendChild(offer);
         schedulePalmDetailPopup(palmContext);
@@ -3139,9 +3203,13 @@
       const verdict = copy.verdict[result.verdict];
       out.append(el('div', 'sm-percent', `${result.percent}%`), el('h4', null, verdict), el('p', null, copy.text[result.verdict]));
       const row = (label, points, max) => { const line = el('p', 'sm-row'); line.append(el('span', null, label), el('b', null, `${points} / ${max}`)); return line; };
-      if (fullUnlocked) {
-        out.append(row(copy.friendship, result.maitri, 5), row(copy.family, result.bhakoot, 7));
-        if (result.bhakootDosha) out.appendChild(el('p', 'num-note', copy.dosha));
+      out.append(row(copy.friendship, result.maitri, 5), row(copy.family, result.bhakoot, 7));   // free: the verdict and both scores
+      if (result.bhakootDosha) out.appendChild(el('p', 'num-note', copy.dosha));
+      if (fullUnlocked && paidAddonsActive()) {   // paid: the full explanation, tips and remedies
+        const facts = [`First Moon sign: ${chartUI.signName(sm.first, 'en')}`, `Second Moon sign: ${chartUI.signName(sm.second, 'en')}`,
+          `Compatibility: ${result.percent}% (${result.verdict})`, `Mind and friendship (Graha Maitri): ${result.maitri} / 5`,
+          `Family and prosperity (Bhakoot): ${result.bhakoot} / 7`, `Bhakoot dosha: ${result.bhakootDosha ? 'yes' : 'no'}`];
+        out.appendChild(paidReportBlock('sign_match_full', matchContext, facts, renderSignMatch));
       }
       box.appendChild(out);
       if (fullUnlocked) {
@@ -3287,7 +3355,9 @@
     const tarotUnlocked = contentUnlocked('tarot_detailed', tarotContext);
     ['past', 'present', 'future'].forEach((key, i) => {
       const card = cards[i], meaning = TAROT[card.id][card.reversed ? 2 : 1];
-      const text = tarotUnlocked && reading ? reading[key] : tarotUnlocked && reading === null ? copy.loading : `${tarotName(card.id)}: ${meaning}.`;
+      const firstSentences = reading && reading[key] ? reading[key].split(/(?<=[.!?।])\s+/).slice(0, 2).join(' ') : '';
+      const text = tarotUnlocked && reading ? reading[key] : tarotUnlocked && reading === null ? copy.loading
+        : `${tarotName(card.id)}: ${meaning}.${firstSentences ? ` ${firstSentences}` : ''}`;   // free: the meaning and a taste of the reading
       const sec = el('section', `tarot-sec${reading === null ? ' loading' : ''}`);
       sec.append(el('h4', null, `${copy.positions[i]} · ${tarotName(card.id)}${card.reversed ? ` (${copy.reversed})` : ''}`), el('p', null, text));
       box.appendChild(sec);
@@ -4435,7 +4505,7 @@
     const sign = i => chartUI.signName(i, 'en'), facts = [
       `Lagna: ${sign(chart.ascendant.rashi_index)}`, `Moon sign (Janma Rashi): ${sign(chart.positions.Moon.rashi_index)}`,
       `Birth Nakshatra: ${names.nakshatraName(birth.nakshatra_index, 'en')} pada ${birth.nakshatra_pada}`, `Birth Tithi: ${names.tithiName(birth.tithi_index, 'en')}`];
-    const planets = d ? d.planets : chart.positions;
+    const planets = (d && d.planets) || chart.positions;   // details without planets: the chart's own positions
     for (const [name, p] of Object.entries(planets)) facts.push(`${name}: ${sign(p.rashi_index)}, house ${p.whole_sign_bhava}${p.dignity ? ', ' + p.dignity : ''}${p.retrograde ? ', retrograde' : ''}`);
     const doshas = d && d.doshas;
     if (doshas && doshas.kuja) facts.push(`Kuja dosha (Manglik): ${doshas.kuja.present ? 'yes' : 'no'} (Mars house ${doshas.kuja.house_from_lagna} from Lagna, ${doshas.kuja.house_from_moon} from Moon${doshas.kuja.reduced ? '; reduced, Mars in own/exalted sign' : ''})`);

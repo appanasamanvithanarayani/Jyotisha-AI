@@ -1564,3 +1564,10 @@ html[data-text="large"] .art-card small{font-size:.7rem}
 .palm-drawing{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(20,8,30,.72);color:#fff;font-size:.85rem;font-weight:700;white-space:nowrap;animation:drawing-pulse 1.4s ease-in-out infinite}
 @keyframes drawing-pulse{0%,100%{opacity:.6}50%{opacity:1}}
 .palm-photo.has-rekha .palm-preview{max-height:380px}
+/* Paid AI reports */
+.paid-report h4{margin:14px 0 4px;font-size:1rem}
+.paid-report p{margin:0 0 6px;line-height:1.55}
+.paid-report-wait{font-weight:700;animation:drawing-pulse 1.4s ease-in-out infinite}
+/* Palm: a clearer padlock on the paid tab, and the remedy taste */
+#palmread .tabs-line button.locked{opacity:1;color:#f5c26b}
+.palm-sec.taste small{display:block;margin-top:6px;font-weight:700}
