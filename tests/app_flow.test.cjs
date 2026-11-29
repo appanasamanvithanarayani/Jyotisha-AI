@@ -148,6 +148,7 @@ function boot(setup = {}) {
     if (url === '/api/life-guide') { setup.lifeGuideCalls = (setup.lifeGuideCalls || 0) + 1; return reply(setup.lifeGuide ? { status: 'ok', reading: setup.lifeGuide, ...(setup.lifeGuidePersonal && JSON.parse(options.body).personal ? { personal: setup.lifeGuidePersonal } : {}) } : { status: 'ok' }); }
     if (url === '/api/moon-sign') return reply(setup.moonSign || { status: 'off', readings: null });
     if (url === '/api/tarot') return reply(setup.tarot || { status: 'off', reading: null });
+    if (url === '/api/paid-report') { (setup.paidReports || (setup.paidReports = [])).push(JSON.parse(options.body)); return reply(setup.paidReport || { status: 'off', report: null }); }
     if (url === '/api/palm-lines') return reply(setup.palmLines || { status: 'off', image: null });
     if (url === '/api/palm') { if (setup.palmDelay) await new Promise(resolve => setTimeout(resolve, setup.palmDelay)); return reply(setup.palm || { status: 'off', reading: null }); }
     if (url === '/api/partner-portrait') { (setup.partnerPortraitRequests || (setup.partnerPortraitRequests = [])).push(JSON.parse(options.body)); return reply(setup.partnerPortrait || { status: 'off', image: null }); }
@@ -1244,6 +1245,34 @@ test('the engagement pop-up also nudges toward the detailed Tarot reading while 
   await settle(); await settle();
   assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'tarot_detailed'));
   assert.ok(!app.element('tarot').children.some(item => item.className === 'premium-offer'), 'bought: the offer is gone and the full reading shows');
+});
+
+test('paid add-ons are clearly more than the free view: Sign match free shows the scores, paid adds the AI explanation and remedies', async () => {
+  const payments = { provider: 'google_play', products: { sign_match_full: { title: 'Full sign compatibility explanation', price_rs: 3 } } };
+  const play = { getProducts: async () => ({ products: [{ productId: 'sign_match_full', formattedPrice: '₹3.00' }] }), purchase: async () => ({ purchaseToken: 'token-signmatch-report' }), completePurchase: async () => true };
+  const paidReport = { status: 'ok', report: { sections: [{ title: 'Overall match', text: 'A warm pairing.' }, { title: 'Communication', text: 'Talk often.' }, { title: 'Family life', text: 'Shared values.' }], remedies: ['Light a lamp together on Fridays.'] } };
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  const setup = { storage, payments, capacitor: { Plugins: { PlayBilling: play } }, paidReport };
+  const app = boot(setup);
+  await settle(); await settle();
+  homeCard(app, 'Sign match').listeners.click();
+  const page = () => app.element('signmatch').children;
+  const tiles = () => page().find(item => item.className === 'moon-pick').children;
+  tiles()[0].listeners.click(); tiles()[7].listeners.click();
+  page().find(item => /palm-scan/.test(item.className)).listeners.click();
+  await settle();
+  const result = () => page().find(item => item.className === 'sm-result').children;
+  assert.ok(result().filter(item => item.className === 'sm-row').length === 2, 'free: verdict plus both scores (at least three lines)');
+  assert.ok(!result().some(item => item.className === 'paid-report'), 'free: no explanation yet');
+  const offer = page().find(item => item.className === 'premium-offer');
+  offer.children[offer.children.length - 1].listeners.click();
+  for (let n = 0; n < 4; n += 1) await settle();
+  const report = result().find(item => item.className === 'paid-report');
+  assert.ok(report, 'paid: the detailed explanation');
+  const texts = report.children.map(item => item.textContent);
+  for (const part of ['Overall match', 'A warm pairing.', 'Communication', 'Family life', '🪔 Remedies for you']) assert.ok(texts.includes(part), part);
+  assert.equal(report.children.at(-1).children[0].textContent, 'Light a lamp together on Fridays.');
+  assert.ok(app.requests.some(r => r.url === '/api/paid-report' && r.body.kind === 'sign_match_full' && r.body.facts.some(fact => /Aries/.test(fact))));
 });
 
 test('the engagement pop-up also nudges toward the full Sign match while someone is looking at their result', async () => {

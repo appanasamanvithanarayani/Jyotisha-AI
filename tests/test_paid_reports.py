@@ -1,0 +1,35 @@
+"""Paid AI reports: request checks, validation of the AI's sections and remedies (AI stubbed; no network)."""
+
+import json
+
+import pytest
+
+from jyotisha_ai import paid_reports
+from jyotisha_ai.webapp import _payments_config  # noqa: F401 - the module imports cleanly with the new route
+
+TEXT = "Your chart shows a steady, caring nature and a good sense of timing in work and family matters. " * 2
+GOOD = {"sections": [{"title": f"Section {n}", "text": TEXT} for n in range(6)],
+        "remedies": ["Light a lamp before Lord Hanuman on Tuesdays and recite the Hanuman Chalisa.", "Wear a costly gemstone.", "short"]}
+
+
+def test_request_checks():
+    for bad in ({"kind": "x", "language": "en", "facts": ["a"]}, {"kind": "sign_match_full", "language": "xx", "facts": ["a"]},
+                {"kind": "sign_match_full", "language": "en", "facts": []}, {"kind": "sign_match_full", "language": "en", "facts": ["a" * 800]}):
+        with pytest.raises(ValueError):
+            paid_reports.check_request(bad)
+    assert paid_reports.check_request({"kind": "dosha_remedies", "language": "te", "facts": ["Kuja dosha: present"]})[0] == "dosha_remedies"
+
+
+def test_sections_and_remedies_are_checked(monkeypatch):
+    calls = []
+    monkeypatch.setattr(paid_reports.assistant, "available", lambda: True)
+    monkeypatch.setattr(paid_reports.assistant, "complete", lambda system, prompt, **kw: calls.append((system, prompt)) or json.dumps(GOOD))
+    result = paid_reports.report({"kind": "kundli_complete", "language": "te", "facts": ["Lagna: Leo", "Moon: Pisces"]})
+    assert result["status"] == "ok" and len(result["report"]["sections"]) == 6
+    assert result["report"]["remedies"] == [GOOD["remedies"][0]]          # the gemstone and the too-short one are dropped
+    system, prompt = calls[0]
+    assert "Telugu" in system and "Lagna: Leo" in prompt and "career and work" in prompt
+    monkeypatch.setattr(paid_reports.assistant, "complete", lambda *a, **k: json.dumps({"sections": GOOD["sections"][:2]}))
+    assert paid_reports.report({"kind": "sign_match_full", "language": "en", "facts": ["Aries", "Leo"]}) == {"status": "unavailable", "report": None}
+    monkeypatch.setattr(paid_reports.assistant, "available", lambda: False)
+    assert paid_reports.report({"kind": "sign_match_full", "language": "en", "facts": ["Aries"]}) == {"status": "off", "report": None}
