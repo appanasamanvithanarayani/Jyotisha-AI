@@ -177,7 +177,7 @@ def draw_lines(payload: object) -> dict:
     if not enabled() or assistant.image_provider() != "bfl":
         return {"status": "off", "image": None}
     found = assistant.edit_image(LINES_PROMPT.format(hand=hand), (mime, data))
-    if not found:
-        return {"status": "unavailable", "image": None}
+    if not found:   # the provider's reason (e.g. which model refused) helps fix the setting; it has no user data
+        return {"status": "unavailable", "image": None, "detail": (assistant.LAST_ERROR["text"] or "")[:200]}
     out_mime, out_data = found
     return {"status": "ok", "image": f"data:{out_mime};base64,{out_data}"}
