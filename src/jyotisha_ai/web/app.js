@@ -247,7 +247,7 @@
         details: 'Planet-by-planet details', transitGood: 'Favourable', transitCare: 'Take care', jump: { transits: 'Planet transits', remedies: 'Remedies', full: 'Full Jathakam', ask: 'Ask AI' }, hint: 'Pick your rashi above to see today’s reading.',
         unlock: '▶ See today’s reading', unlockNote: 'Watch one short ad to open today’s Rashiphal for all signs.',
         weekTease: '✨ Curious what this whole week holds for you?', weekTeaseButton: 'See my 7-day forecast',
-        seeToday: 'See today’s Rashiphal ›', weekBtn: '📅 This week’s Rashiphal', monthBtn: '🗓️ This month’s Rashiphal', weekAsk: 'Would you like to see this week’s Rashiphal for {sign}?', yes: 'Yes', no: 'No',
+        seeToday: 'See today’s Rashiphal ›', planetsBtn: '🪐 Check your planet positions ›', weekBtn: '📅 This week’s Rashiphal', monthBtn: '🗓️ This month’s Rashiphal', weekAsk: 'Would you like to see this week’s Rashiphal for {sign}?', yes: 'Yes', no: 'No',
         unlockWeek: 'To view this week’s Rashiphal for {sign}, pay {price}.', unlockMonth: 'To view this month’s Rashiphal for {sign}, pay {price}.', payBtn: 'Pay {price}', back: '‹ All rashis', backToday: '‹ Today’s Rashiphal',
         luckyTitle: 'Lucky factors', luckyDay: 'Colour and direction: today, same for all rashis · Numbers: for your rashi', luckySign: 'Special for your rashi', colour: 'Colour', numbers: 'Numbers', direction: 'Direction',
         colours: { Sun: 'Orange, red', Moon: 'White, silver', Mars: 'Red, coral', Mercury: 'Green', Jupiter: 'Yellow, gold', Venus: 'White, pink', Saturn: 'Blue, black', Rahu: 'Grey', Ketu: 'Brown' },
@@ -350,7 +350,7 @@
         details: 'గ్రహాల వారీగా వివరాలు', transitGood: 'అనుకూలం', transitCare: 'జాగ్రత్త', jump: { transits: 'గ్రహ సంచారం', remedies: 'పరిహారాలు', full: 'పూర్తి జాతకం', ask: 'AIని అడగండి' }, hint: 'ఈ రోజు ఫలితాలు చూడటానికి పైన మీ రాశిని ఎంచుకోండి.',
         unlock: '▶ నేటి రాశిఫలం చూడండి', unlockNote: 'ఒక చిన్న యాడ్ చూస్తే ఈరోజు అన్ని రాశుల ఫలాలు తెరుచుకుంటాయి.',
         weekTease: '✨ ఈ వారం మీకు ఎలా ఉంటుందో తెలుసుకోవాలని ఉందా?', weekTeaseButton: 'నా 7-రోజుల ఫలితం చూడండి',
-        seeToday: 'నేటి రాశిఫలం చూడండి ›', weekBtn: '📅 ఈ వారం రాశిఫలం', monthBtn: '🗓️ ఈ నెల రాశిఫలం', weekAsk: '{sign} రాశికి ఈ వారం రాశిఫలం చూడాలనుకుంటున్నారా?', yes: 'అవును', no: 'వద్దు',
+        seeToday: 'నేటి రాశిఫలం చూడండి ›', planetsBtn: '🪐 మీ గ్రహ స్థితులు చూడండి ›', weekBtn: '📅 ఈ వారం రాశిఫలం', monthBtn: '🗓️ ఈ నెల రాశిఫలం', weekAsk: '{sign} రాశికి ఈ వారం రాశిఫలం చూడాలనుకుంటున్నారా?', yes: 'అవును', no: 'వద్దు',
         unlockWeek: '{sign} రాశికి ఈ వారం రాశిఫలం చూడటానికి {price} చెల్లించండి.', unlockMonth: '{sign} రాశికి ఈ నెల రాశిఫలం చూడటానికి {price} చెల్లించండి.', payBtn: '{price} చెల్లించండి', back: '‹ అన్ని రాశులు', backToday: '‹ నేటి రాశిఫలం',
         luckyTitle: 'అదృష్ట సూచక అంశాలు', luckyDay: 'రంగు, దిక్కు: ఈరోజు అన్ని రాశులకు ఒకటే · సంఖ్యలు: మీ రాశికి', luckySign: 'మీ రాశికి ప్రత్యేకం', colour: 'రంగు', numbers: 'సంఖ్యలు', direction: 'దిక్కు',
         colours: { Sun: 'కాషాయం, ఎరుపు', Moon: 'తెలుపు, వెండి', Mars: 'ఎరుపు, పగడపు రంగు', Mercury: 'ఆకుపచ్చ', Jupiter: 'పసుపు, బంగారు', Venus: 'తెలుపు, గులాబీ', Saturn: 'నీలం, నలుపు', Rahu: 'బూడిద రంగు', Ketu: 'గోధుమ రంగు' },
@@ -453,7 +453,7 @@
         details: 'ग्रह-वार विवरण', transitGood: 'अनुकूल', transitCare: 'सावधानी', jump: { transits: 'ग्रह गोचर', remedies: 'उपाय', full: 'पूरी कुंडली', ask: 'AI से पूछें' }, hint: 'आज का राशिफल देखने के लिए ऊपर अपनी राशि चुनें।',
         unlock: '▶ आज का राशिफल देखें', unlockNote: 'एक छोटा विज्ञापन देखें, आज सभी राशियों का राशिफल खुल जाएगा।',
         weekTease: '✨ जानना चाहते हैं कि यह हफ़्ता आपके लिए कैसा रहेगा?', weekTeaseButton: 'मेरा 7-दिन का फलादेश देखें',
-        seeToday: 'आज का राशिफल देखें ›', weekBtn: '📅 इस हफ़्ते का राशिफल', monthBtn: '🗓️ इस महीने का राशिफल', weekAsk: '{sign} राशि का इस हफ़्ते का राशिफल देखना चाहेंगे?', yes: 'हाँ', no: 'नहीं',
+        seeToday: 'आज का राशिफल देखें ›', planetsBtn: '🪐 अपनी ग्रह स्थिति देखें ›', weekBtn: '📅 इस हफ़्ते का राशिफल', monthBtn: '🗓️ इस महीने का राशिफल', weekAsk: '{sign} राशि का इस हफ़्ते का राशिफल देखना चाहेंगे?', yes: 'हाँ', no: 'नहीं',
         unlockWeek: '{sign} राशि का इस हफ़्ते का राशिफल देखने के लिए {price} का भुगतान करें।', unlockMonth: '{sign} राशि का इस महीने का राशिफल देखने के लिए {price} का भुगतान करें।', payBtn: '{price} का भुगतान करें', back: '‹ सभी राशियाँ', backToday: '‹ आज का राशिफल',
         luckyTitle: 'शुभ संकेत', luckyDay: 'रंग और दिशा: आज सभी राशियों के लिए एक · अंक: आपकी राशि के लिए', luckySign: 'आपकी राशि के लिए खास', colour: 'रंग', numbers: 'अंक', direction: 'दिशा',
         colours: { Sun: 'केसरिया, लाल', Moon: 'सफ़ेद, चाँदी', Mars: 'लाल, मूँगिया', Mercury: 'हरा', Jupiter: 'पीला, सुनहरा', Venus: 'सफ़ेद, गुलाबी', Saturn: 'नीला, काला', Rahu: 'स्लेटी', Ketu: 'भूरा' },
@@ -3346,8 +3346,8 @@
     // Quick links at the top, so people know the transits and remedies further down exist.
     const jumps = el('div', 'rashi-jumps');
     const jump = (label, action) => { const b = el('button', 'rashi-jump', label); b.type = 'button'; b.addEventListener('click', action); jumps.appendChild(b); };
-    if (detail && detail.rows && detail.rows.length) jump(`🪐 ${copy.jump.transits}`, () => jumpToRashiSection('transits'));
-    if (detail && detail.remedies && detail.remedies.length) jump(`🙏 ${copy.jump.remedies}`, () => jumpToRashiSection('remedies'));
+    if (detail && detail.rows && detail.rows.length) jump(`🪐 ${copy.jump.transits}`, () => openRashiPlanets('transits'));
+    if (detail && detail.remedies && detail.remedies.length) jump(`🙏 ${copy.jump.remedies}`, () => openRashiPlanets('remedies'));
     jump(`📜 ${copy.jump.full}`, openJathakam);
     jump(`✨ ${copy.jump.ask}`, askAboutDay);
     box.appendChild(jumps);
@@ -3393,7 +3393,12 @@
     full.addEventListener('click', openJathakam);
     actions.append(askButton, share, full);
     box.appendChild(actions);
-    box.appendChild(el('h4', 'rashi-details-head', copy.details));
+    // The planet-by-planet card lives on its own screen: one tap instead of a long scroll past the reading.
+    if (detail) {
+      const planets = el('button', 'palm-scan rashi-planets-btn', (rashiCopy().planetsBtn)); planets.type = 'button';
+      planets.addEventListener('click', () => openRashiPlanets());
+      box.appendChild(planets);
+    }
   }
   // Planet transits as cards (symbol, name, house, favourable or not, what it brings), favourable ones first.
   const PLANET_GLYPHS = Object.freeze({ Sun: '☉', Moon: '☽', Mars: '♂', Mercury: '☿', Jupiter: '♃', Venus: '♀', Saturn: '♄', Rahu: '☊', Ketu: '☋' });
@@ -3413,6 +3418,10 @@
       grid.appendChild(card);
     }
     return grid;
+  }
+  function openRashiPlanets(section) {
+    openRashiScreen('planets');
+    if (section) jumpToRashiSection(section);
   }
   function jumpToRashiSection(name) {
     const spot = state.rashiJump || {};
@@ -3498,7 +3507,9 @@
       const tone = more ? more.tone : item.tone;
       const card = el('details', `rashi-card ${tone}${item.rashi === mine ? ' mine' : ''}`);
       if (item.rashi === mine && !state.rashiPick) card.open = true;
-      if (state.rashiPick) renderRashiReading(item, more, day);
+      const planetScreen = state.rashiPick && state.rashiScreen === 'planets';
+      if (planetScreen) card.open = true;
+      else if (state.rashiPick) renderRashiReading(item, more, day);
       const head = el('summary', null);
       head.appendChild(el('strong', null, `${tinted(tone)} ${item.name}`));
       if (item.rashi === mine) head.appendChild(el('span', 'tag now', t('janmaRashi')));
@@ -3515,6 +3526,7 @@
         const remediesHead = remedyBlock(card, more.remedies);
         if (state.rashiPick) state.rashiJump = { card, transits: transitsHead, remedies: remediesHead };
       }
+      if (state.rashiPick && !planetScreen) { state.rashiExportCard = card; continue; }   // today: shared / printed, not shown
       $('rashi-list').appendChild(card);
     }
   }
@@ -3608,7 +3620,7 @@
   }
   function renderRashi() {
     $('rashi-list').replaceChildren();
-    state.rashiJump = null;
+    state.rashiJump = null; state.rashiExportCard = null;
     $('rashi-reading').replaceChildren();
     $('rashi-title').textContent = t('rashiphal');
     const copy = rashiCopy();
@@ -5182,13 +5194,15 @@
   }
   $('pdf-chat').addEventListener('click', () => printPdf(t('chartQuestion'), () => { const log = cloneForPrint(chatLog); log.className = 'chat-log print-chat'; return log; }, chatText));
   $('pdf-kundli').addEventListener('click', () => { if (state.chart) printPdf(t('eyebrowBirth'), () => cloneForPrint(buildJathakam()), kundliText); });
+  // Today's screen keeps the detailed card off-screen (it has its own screen), but sharing still sends it.
+  const rashiShareRoot = () => (state.rashiScreen === 'today' && state.rashiExportCard ? state.rashiExportCard : $('rashi-list'));
   $('pdf-rashi').addEventListener('click', () => {
     const heading = `${t('rashiphal')} · ${$('rashi-moon').textContent}`;
-    printPdf(heading, () => cloneForPrint($('rashi-list')), () => domToText($('rashi-list')));
+    printPdf(heading, () => cloneForPrint(rashiShareRoot()), () => domToText(rashiShareRoot()));
   });
   $('export-chat').addEventListener('click', () => { void shareText(`${t('chartQuestion')}`, chatText()); });
   $('export-kundli').addEventListener('click', () => { if (state.chart) void shareText(`${t('eyebrowBirth')}`, kundliText()); });
-  $('export-rashi').addEventListener('click', () => { void shareText(`${t('rashiphal')} · ${$('rashi-moon').textContent}`, domToText($('rashi-list'))); });
+  $('export-rashi').addEventListener('click', () => { void shareText(`${t('rashiphal')} · ${$('rashi-moon').textContent}`, domToText(rashiShareRoot())); });
 
   /* ----------------------------------------------------------------- start */
   // Installable app: the service worker keeps the shell available and shows a friendly page offline.
