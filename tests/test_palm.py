@@ -126,13 +126,17 @@ def test_the_paid_extras_mounts_and_remedies_are_kept_when_clean(ai, monkeypatch
 
 
 def test_short_versions_for_the_free_view_and_detailed_for_the_paid(ai, monkeypatch):
-    short = {key: "Short and sweet: a warm heart. You care deeply." for key in ("heart", "head", "life", "fate", "summary")}
+    short = {key: "A warm heart. You care deeply for the people around you. You open up slowly but stay loyal." for key in ("heart", "head", "life", "fate", "summary")}
     monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: json.dumps({**GOOD, "short": short}))
     found = palm.reading(REQUEST)["reading"]
     assert found["short"] == short and found["heart"] == TEXT.strip()
-    monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: json.dumps(GOOD))     # no short versions given
+    detailed = "First sentence about the line. Second sentence about it. Third sentence with advice. Fourth one, only in the paid view."
+    monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: json.dumps({**GOOD, "heart": detailed}))     # no short versions given
     found = palm.reading(REQUEST)["reading"]
-    assert found["short"]["heart"] == "Your line is long and clear, a sign of warmth and a caring heart that people trust easily."
+    assert found["short"]["heart"] == "First sentence about the line. Second sentence about it. Third sentence with advice."
+    two_lines = {**short, "heart": "Only two sentences here, which is too short. The free view needs three."}
+    monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: json.dumps({**GOOD, "heart": detailed, "short": two_lines}))
+    assert palm.reading(REQUEST)["reading"]["short"]["heart"].count(".") == 3   # fewer than three: the first three of the detailed text
 
 
 def test_lines_are_drawn_on_the_photo_by_black_forest_labs_only(monkeypatch):
