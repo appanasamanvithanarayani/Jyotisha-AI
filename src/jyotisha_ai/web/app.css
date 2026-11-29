@@ -1493,3 +1493,22 @@ html[data-text="large"]{font-size:19.5px}
 .art-card b{font-size:.9rem;overflow-wrap:anywhere;hyphens:auto}
 html[data-text="large"] .art-card b{font-size:.82rem}
 html[data-text="large"] .art-card small{font-size:.7rem}
+/* ---------- Panchang and Kundli: a first screen of buttons, each part on its own screen ---------- */
+.screen-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.screen-menu:empty{display:none}
+.menu-tile{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border-radius:16px;border:1px solid rgba(var(--mg-rgb),.38);
+  background:rgba(var(--mg-rgb),.10);color:inherit;font:inherit;text-align:start;cursor:pointer;transition:transform .12s}
+.menu-tile:active{transform:scale(.97)}
+.mt-icon{font-size:1.45rem;line-height:1}
+.menu-tile b{flex:1;font-size:.92rem;line-height:1.25}
+.mt-go{opacity:.6;font-size:1.2rem}
+#page-calendar[data-pscreen="main"] :is(#detail-title,#day-cards,#dp-full,#dp-note,#festcal-title,#festivals,#month-card){display:none}
+#page-calendar:not([data-pscreen="main"]) :is(.hero-card,#panchang-menu){display:none}
+#page-calendar[data-pscreen="times"] :is(.day-card.panchang,.day-card.events,#dp-full,#festcal-title,#festivals,#month-card){display:none}
+#page-calendar[data-pscreen="details"] :is(.day-card.good,.day-card.bad,#festcal-title,#festivals,#month-card,#share-day){display:none}
+#page-calendar[data-pscreen="festivals"] :is(#panchang-nav,#detail-title,#day-cards,#dp-full,#dp-note,#month-card,#share-day,#festcal-title){display:none}
+#page-calendar[data-pscreen="month"] :is(#panchang-nav,#detail-title,#day-cards,#dp-full,#dp-note,#festcal-title,#festivals,#share-day){display:none}
+#page-kundli[data-kscreen="form"] #chart{display:none!important}
+#page-kundli:is([data-kscreen="home"],[data-kscreen="view"]) #kundli{display:none}
+#page-kundli[data-kscreen="home"] :is(.kview,#kundli-views){display:none!important}
+#page-kundli[data-kscreen="view"] :is(#kundli-menu,#kundli-views,#chart-summary,#chart-stats,#chart-janma){display:none}

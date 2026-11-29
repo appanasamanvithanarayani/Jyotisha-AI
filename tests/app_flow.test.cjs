@@ -1293,6 +1293,63 @@ test('the engagement pop-up also nudges toward the 7-day AI action plan while so
   assert.ok(app.element('chat-log').children.some(item => item.className === 'premium-offer'), 'a new answer gets its own, freshly purchasable offer');
 });
 
+test('Panchang tab: today’s summary and four buttons first; each part opens on its own screen and Back returns', async () => {
+  const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }) });
+  await settle(); await settle();
+  app.element('today-strip').listeners.click();                                     // into the Panchang tab
+  const page = app.element('top').children.find(item => item.id === 'page-calendar');
+  assert.equal(page.getAttribute('data-pscreen'), 'main');
+  assert.equal(app.element('panchang-back').hidden, true);
+  const tiles = app.element('panchang-menu').children;
+  assert.deepEqual(tiles.map(tile => tile.children[1].textContent), ['Good & bad times', 'Timings & muhurtas', 'Upcoming festivals', 'Month calendar']);
+  tiles[1].listeners.click();
+  assert.equal(page.getAttribute('data-pscreen'), 'details');
+  assert.equal(app.element('detail-title').textContent, 'Timings & muhurtas');
+  assert.ok(app.element('day-cards').children.filter(card => /panchang|events/.test(card.className)).every(card => card.className.endsWith('panchang') || card.className.endsWith('events')),
+    'on its own screen the timings are open, not folded');
+  assert.equal(app.element('panchang-back').hidden, false);
+  assert.equal(app.element('panchang-back').textContent, '‹ Today’s Panchang');
+  assert.equal(app.context.window.__jyotishaBack(), true);                          // Back: to the first screen, not off the tab
+  assert.equal(page.getAttribute('data-pscreen'), 'main');
+  app.element('panchang-menu').children[3].listeners.click();
+  assert.equal(page.getAttribute('data-pscreen'), 'month');
+  app.element('panchang-back').onclick();
+  assert.equal(page.getAttribute('data-pscreen'), 'main');
+});
+
+test('Kundli tab: the form until there is a chart, then the chart’s summary and buttons; each part on its own screen', async () => {
+  const fresh = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }) });
+  await settle();
+  fresh.element('menu-btn').listeners.click();
+  fresh.element('side-list').children.find(item => item.children[1].textContent === 'Jathakam').listeners.click();
+  const freshPage = fresh.element('top').children.find(item => item.id === 'page-kundli');
+  assert.equal(freshPage.getAttribute('data-kscreen'), 'form');
+  assert.equal(fresh.element('kundli-back').hidden, true);
+
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
+  const app = boot({ storage, birth: syntheticBirth });
+  await settle(); await settle();
+  app.element('menu-btn').listeners.click();
+  app.element('side-list').children.find(item => item.children[1].textContent === 'Jathakam').listeners.click();
+  const page = app.element('top').children.find(item => item.id === 'page-kundli');
+  assert.equal(page.getAttribute('data-kscreen'), 'home');
+  const tiles = app.element('kundli-menu').children;
+  assert.deepEqual(tiles.map(tile => tile.children[1].textContent), ['Birth chart', 'Planet details', 'Dasha periods', 'Doshas', 'Panchang at birth', 'Change birth details']);
+  tiles[2].listeners.click();                                                       // Dasha on its own screen
+  assert.equal(page.getAttribute('data-kscreen'), 'view');
+  assert.equal(app.element('kundli-back').textContent, '‹ My Kundli');
+  assert.equal(app.context.window.__jyotishaBack(), true);
+  assert.equal(page.getAttribute('data-kscreen'), 'home');
+  app.element('kundli-menu').children[5].listeners.click();                         // change birth details: the form
+  assert.equal(page.getAttribute('data-kscreen'), 'form');
+  assert.equal(app.element('kundli-back').hidden, false);
+  app.element('kundli-back').onclick();
+  assert.equal(page.getAttribute('data-kscreen'), 'home');
+  homeCard(app, 'Doshas').listeners.click();                                        // a Home tile goes straight to that part
+  assert.equal(page.getAttribute('data-kscreen'), 'view');
+});
+
 test('Home has a Today’s Rashiphal card for your sign that opens today’s reading in one tap', async () => {
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.rashi.v1', '5');
