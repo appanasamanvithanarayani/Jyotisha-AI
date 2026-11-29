@@ -84,8 +84,12 @@ def test_teasers_need_a_clean_line_for_every_sign():
     one_bad = {**good, "3": ["Pay ₹9 to unlock your week now, it is the best week ever!", LINES[0]]}
     assert popup_teasers.validate(one_bad, report)["3"] == [LINES[0]] and "number or price" in " ".join(report)
     report = []
-    assert popup_teasers.validate({**good, "9": ["Wear this gemstone for a lucky week ahead, friend!"]}, report) is None
-    assert "banned word" in " ".join(report) and "only 11 of 12" in report[0]
+    one_sign_out = popup_teasers.validate({**good, "9": ["Wear this gemstone for a lucky week ahead, friend!"]}, report)
+    assert "9" not in one_sign_out and len(one_sign_out) == 11 and "banned word" in " ".join(report)   # app's own lines for that sign
+    report = []
+    assert popup_teasers.validate({str(n): good[str(n)] for n in range(1, 9)}, report) is None and "only 8 of 12" in report[0]
+    cancer = popup_teasers.validate({**good, "4": ["Cancer, your week has a soft glow. Want to see your best days and remedies?"]})
+    assert cancer["4"][0].startswith("Cancer,")   # the sign's name is not the banned illness word
 
 
 def test_teasers_endpoint_writes_once_per_day_and_language(monkeypatch, tmp_path):
