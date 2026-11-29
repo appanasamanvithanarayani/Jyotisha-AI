@@ -97,6 +97,8 @@ def validate(raw: object) -> dict | None:
         return None
     remedies = []
     for item in raw.get("remedies") if isinstance(raw.get("remedies"), list) else []:
+        if isinstance(item, dict):   # some replies give {"title": ..., "text": ...} instead of a plain line
+            item = ": ".join(str(value).strip() for value in item.values() if isinstance(value, str) and value.strip())
         if isinstance(item, str):
             item = " ".join(item.split())
             if 15 <= len(item) <= 400 and not BANNED.search(item):
