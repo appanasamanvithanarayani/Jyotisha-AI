@@ -247,7 +247,7 @@
         details: 'Planet-by-planet details', transitGood: 'Favourable', transitCare: 'Take care', jump: { transits: 'Planet transits', remedies: 'Remedies', full: 'Full Jathakam', ask: 'Ask AI' }, hint: 'Pick your rashi above to see today’s reading.',
         unlock: '▶ See today’s reading', unlockNote: 'Watch one short ad to open today’s Rashiphal for all signs.',
         weekTease: '✨ Curious what this whole week holds for you?', weekTeaseButton: 'See my 7-day forecast',
-        seeToday: 'See today’s Rashiphal ›', planetsBtn: '🪐 Check your planet positions ›', weekBtn: '📅 This week’s Rashiphal', monthBtn: '🗓️ This month’s Rashiphal', weekAsk: 'Would you like to see this week’s Rashiphal for {sign}?', yes: 'Yes', no: 'No',
+        seeToday: 'See today’s Rashiphal ›', planetsBtn: '🪐 Check your planet positions ›', moreLabel: '✨ Want to see further ahead?', weekShort: '📅 This week', monthShort: '🗓️ This month', weekBtn: '📅 This week’s Rashiphal', monthBtn: '🗓️ This month’s Rashiphal', weekAsk: 'Would you like to see this week’s Rashiphal for {sign}?', yes: 'Yes', no: 'No',
         unlockWeek: 'To view this week’s Rashiphal for {sign}, pay {price}.', unlockMonth: 'To view this month’s Rashiphal for {sign}, pay {price}.', payBtn: 'Pay {price}', back: '‹ All rashis', backToday: '‹ Today’s Rashiphal',
         luckyTitle: 'Lucky factors', luckyDay: 'Colour and direction: today, same for all rashis · Numbers: for your rashi', luckySign: 'Special for your rashi', colour: 'Colour', numbers: 'Numbers', direction: 'Direction',
         colours: { Sun: 'Orange, red', Moon: 'White, silver', Mars: 'Red, coral', Mercury: 'Green', Jupiter: 'Yellow, gold', Venus: 'White, pink', Saturn: 'Blue, black', Rahu: 'Grey', Ketu: 'Brown' },
@@ -350,7 +350,7 @@
         details: 'గ్రహాల వారీగా వివరాలు', transitGood: 'అనుకూలం', transitCare: 'జాగ్రత్త', jump: { transits: 'గ్రహ సంచారం', remedies: 'పరిహారాలు', full: 'పూర్తి జాతకం', ask: 'AIని అడగండి' }, hint: 'ఈ రోజు ఫలితాలు చూడటానికి పైన మీ రాశిని ఎంచుకోండి.',
         unlock: '▶ నేటి రాశిఫలం చూడండి', unlockNote: 'ఒక చిన్న యాడ్ చూస్తే ఈరోజు అన్ని రాశుల ఫలాలు తెరుచుకుంటాయి.',
         weekTease: '✨ ఈ వారం మీకు ఎలా ఉంటుందో తెలుసుకోవాలని ఉందా?', weekTeaseButton: 'నా 7-రోజుల ఫలితం చూడండి',
-        seeToday: 'నేటి రాశిఫలం చూడండి ›', planetsBtn: '🪐 మీ గ్రహ స్థితులు చూడండి ›', weekBtn: '📅 ఈ వారం రాశిఫలం', monthBtn: '🗓️ ఈ నెల రాశిఫలం', weekAsk: '{sign} రాశికి ఈ వారం రాశిఫలం చూడాలనుకుంటున్నారా?', yes: 'అవును', no: 'వద్దు',
+        seeToday: 'నేటి రాశిఫలం చూడండి ›', planetsBtn: '🪐 మీ గ్రహ స్థితులు చూడండి ›', moreLabel: '✨ ముందు రోజులు ఎలా ఉంటాయో చూడాలా?', weekShort: '📅 ఈ వారం', monthShort: '🗓️ ఈ నెల', weekBtn: '📅 ఈ వారం రాశిఫలం', monthBtn: '🗓️ ఈ నెల రాశిఫలం', weekAsk: '{sign} రాశికి ఈ వారం రాశిఫలం చూడాలనుకుంటున్నారా?', yes: 'అవును', no: 'వద్దు',
         unlockWeek: '{sign} రాశికి ఈ వారం రాశిఫలం చూడటానికి {price} చెల్లించండి.', unlockMonth: '{sign} రాశికి ఈ నెల రాశిఫలం చూడటానికి {price} చెల్లించండి.', payBtn: '{price} చెల్లించండి', back: '‹ అన్ని రాశులు', backToday: '‹ నేటి రాశిఫలం',
         luckyTitle: 'అదృష్ట సూచక అంశాలు', luckyDay: 'రంగు, దిక్కు: ఈరోజు అన్ని రాశులకు ఒకటే · సంఖ్యలు: మీ రాశికి', luckySign: 'మీ రాశికి ప్రత్యేకం', colour: 'రంగు', numbers: 'సంఖ్యలు', direction: 'దిక్కు',
         colours: { Sun: 'కాషాయం, ఎరుపు', Moon: 'తెలుపు, వెండి', Mars: 'ఎరుపు, పగడపు రంగు', Mercury: 'ఆకుపచ్చ', Jupiter: 'పసుపు, బంగారు', Venus: 'తెలుపు, గులాబీ', Saturn: 'నీలం, నలుపు', Rahu: 'బూడిద రంగు', Ketu: 'గోధుమ రంగు' },
@@ -453,7 +453,7 @@
         details: 'ग्रह-वार विवरण', transitGood: 'अनुकूल', transitCare: 'सावधानी', jump: { transits: 'ग्रह गोचर', remedies: 'उपाय', full: 'पूरी कुंडली', ask: 'AI से पूछें' }, hint: 'आज का राशिफल देखने के लिए ऊपर अपनी राशि चुनें।',
         unlock: '▶ आज का राशिफल देखें', unlockNote: 'एक छोटा विज्ञापन देखें, आज सभी राशियों का राशिफल खुल जाएगा।',
         weekTease: '✨ जानना चाहते हैं कि यह हफ़्ता आपके लिए कैसा रहेगा?', weekTeaseButton: 'मेरा 7-दिन का फलादेश देखें',
-        seeToday: 'आज का राशिफल देखें ›', planetsBtn: '🪐 अपनी ग्रह स्थिति देखें ›', weekBtn: '📅 इस हफ़्ते का राशिफल', monthBtn: '🗓️ इस महीने का राशिफल', weekAsk: '{sign} राशि का इस हफ़्ते का राशिफल देखना चाहेंगे?', yes: 'हाँ', no: 'नहीं',
+        seeToday: 'आज का राशिफल देखें ›', planetsBtn: '🪐 अपनी ग्रह स्थिति देखें ›', moreLabel: '✨ आगे का हाल जानना चाहते हैं?', weekShort: '📅 इस हफ़्ते', monthShort: '🗓️ इस महीने', weekBtn: '📅 इस हफ़्ते का राशिफल', monthBtn: '🗓️ इस महीने का राशिफल', weekAsk: '{sign} राशि का इस हफ़्ते का राशिफल देखना चाहेंगे?', yes: 'हाँ', no: 'नहीं',
         unlockWeek: '{sign} राशि का इस हफ़्ते का राशिफल देखने के लिए {price} का भुगतान करें।', unlockMonth: '{sign} राशि का इस महीने का राशिफल देखने के लिए {price} का भुगतान करें।', payBtn: '{price} का भुगतान करें', back: '‹ सभी राशियाँ', backToday: '‹ आज का राशिफल',
         luckyTitle: 'शुभ संकेत', luckyDay: 'रंग और दिशा: आज सभी राशियों के लिए एक · अंक: आपकी राशि के लिए', luckySign: 'आपकी राशि के लिए खास', colour: 'रंग', numbers: 'अंक', direction: 'दिशा',
         colours: { Sun: 'केसरिया, लाल', Moon: 'सफ़ेद, चाँदी', Mars: 'लाल, मूँगिया', Mercury: 'हरा', Jupiter: 'पीला, सुनहरा', Venus: 'सफ़ेद, गुलाबी', Saturn: 'नीला, काला', Rahu: 'स्लेटी', Ketu: 'भूरा' },
@@ -3395,7 +3395,7 @@
     box.appendChild(actions);
     // The planet-by-planet card lives on its own screen: one tap instead of a long scroll past the reading.
     if (detail) {
-      const planets = el('button', 'palm-scan rashi-planets-btn', (rashiCopy().planetsBtn)); planets.type = 'button';
+      const planets = el('button', 'cute-btn soft rashi-planets-btn', (rashiCopy().planetsBtn)); planets.type = 'button';
       planets.addEventListener('click', () => openRashiPlanets());
       box.appendChild(planets);
     }
@@ -3474,7 +3474,7 @@
     card.append(el('div', 'rashi-unlock-icon', RASHI_ICONS[state.rashiPick - 1]), el('h3', 'rashi-reading-title', sign),
       el('p', null, fill(kind === 'month' ? copy.unlockMonth : copy.unlockWeek, { sign, price })), el('small', 'muted-note', paidCopy(productId).note));
     const paidLabel = { te: 'ఇప్పటికే చెల్లించారు', hi: 'पहले ही भुगतान किया गया', en: 'already paid' }[state.lang] || 'already paid';
-    const pay = el('button', 'palm-scan rashi-pay', purchaseCredits(productId) ? `${paidCopy(productId).button} · ${paidLabel}` : fill(copy.payBtn, { price })); pay.type = 'button';
+    const pay = el('button', 'cute-btn rashi-pay', purchaseCredits(productId) ? `${paidCopy(productId).button} · ${paidLabel}` : fill(copy.payBtn, { price })); pay.type = 'button';
     pay.addEventListener('click', async () => {
       pay.disabled = true;
       const ok = await purchaseProduct(productId, rashiForecastContext(kind));
@@ -3485,13 +3485,15 @@
     $('rashi-reading').appendChild(card);
   }
   function rashiForecastButtons() {
-    const copy = rashiCopy(), row = el('div', 'rashi-more');
+    const copy = rashiCopy(), row = el('div', 'rashi-more'), buttons = el('div', 'rashi-more-row');
+    row.appendChild(el('p', 'rashi-more-label', copy.moreLabel));
+    row.appendChild(buttons);
     for (const kind of ['week', 'month']) {
       const productId = RASHI_PAID[kind], open = rashiForecastOpen(kind);
-      const button = el('button', `palm-scan rashi-more-btn${open ? '' : ' tease'}`, `${kind === 'month' ? copy.monthBtn : copy.weekBtn}${open ? '' : ` · ${productPrice(productId)}`}`); button.type = 'button';
+      const button = el('button', 'cute-btn rashi-more-btn', `${kind === 'month' ? copy.monthShort : copy.weekShort}${open ? '' : ` · ${productPrice(productId)}`}`); button.type = 'button';
       button.dataset.kind = kind;
       button.addEventListener('click', () => openRashiForecast(kind));
-      row.appendChild(button);
+      buttons.appendChild(button);
     }
     return row;
   }
@@ -3642,7 +3644,7 @@
       if (!state.rashiPick) return;
       // Free daily readings: once a day one short ad opens them (when rewarded ads are on), then straight through.
       const gated = rewardedFor('rashiphal') && !rashiUnlocked();
-      const see = el('button', `palm-scan rashi-see-today${gated ? ' reward-btn' : ''}`, gated ? (copy.unlock || copy.seeToday) : copy.seeToday); see.type = 'button';
+      const see = el('button', `cute-btn rashi-see-today${gated ? ' reward-btn' : ''}`, gated ? (copy.unlock || copy.seeToday) : copy.seeToday); see.type = 'button';
       see.addEventListener('click', async () => {
         if (gated) {
           if (!(await watchForResult())) return;
