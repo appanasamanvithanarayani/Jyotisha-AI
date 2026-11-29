@@ -8,7 +8,7 @@
   const matchUI = window.matchUI;
 
   const state = {
-    lang: 'en', city: '', onboarded: false, assistant: false, payments: null, rashiMode: 'day', contactEmail: '', week: null, weekLoading: null, weekCache: {}, useLocation: false, pendingLocation: false, todayIso: null, selectedDate: null,
+    lang: 'en', city: '', onboarded: false, assistant: false, payments: null, rashiMode: 'day', rashiScreen: 'pick', contactEmail: '', week: null, weekLoading: null, weekCache: {}, useLocation: false, pendingLocation: false, todayIso: null, selectedDate: null,
     view: { year: 0, month: 0 }, month: null, day: null, dayRequest: 0, monthRequest: 0,
     chart: null, details: null, resolved: null, partnerChart: null, partnerDetails: null, firstChart: null, firstDetails: null, matchWho: 'me', showLoveReading: false, loveMode: null, myRole: 'groom', kundliView: 'chart', festivals: null, festivalsAll: false, kundli: { style: 'south', division: 'd1' },
     partnerPortrait: { status: 'idle', image: null },
@@ -91,6 +91,7 @@
     } catch (_error) { /* history is optional */ }
   }
   window.__jyotishaBack = function () {
+    if (currentPage === 'rashi' && typeof rashiStepBack === 'function' && rashiStepBack()) return true;   // Rashiphal's own screens first
     if (!navStack.length) return false;
     showPage(navStack[navStack.length - 1], { back: true });
     return true;
@@ -105,8 +106,10 @@
     const chosen = Object.hasOwn(pages, name) ? name : 'home';
     if (how.back) { if (navStack.length) navStack.pop(); }
     else if (chosen !== currentPage) { if (currentPage !== null) navStack.push(currentPage); remember(chosen, currentPage === null || replaceNext); }
+    const enteringRashi = chosen === 'rashi' && currentPage !== 'rashi';
     currentPage = chosen;
     for (const [key, page] of Object.entries(pages)) page.hidden = key !== chosen;
+    if (enteringRashi && state.rashiScreen !== 'pick') { state.rashiScreen = 'pick'; state.rashiMode = 'day'; try { renderRashi(); } catch (_error) { /* not ready yet */ } }
     if (typeof hideMenu === 'function' && $('side-menu')) hideMenu();
     document.querySelectorAll('.bottom-nav a').forEach(link => {
       const active = link.getAttribute('href') === `#${chosen}`;
@@ -244,6 +247,8 @@
         details: 'Planet-by-planet details', transitGood: 'Favourable', transitCare: 'Take care', jump: { transits: 'Planet transits', remedies: 'Remedies', full: 'Full Jathakam', ask: 'Ask AI' }, hint: 'Pick your rashi above to see today’s reading.',
         unlock: '▶ See today’s reading', unlockNote: 'Watch one short ad to open today’s Rashiphal for all signs.',
         weekTease: '✨ Curious what this whole week holds for you?', weekTeaseButton: 'See my 7-day forecast',
+        seeToday: 'See today’s Rashiphal ›', weekBtn: '📅 This week’s Rashiphal', monthBtn: '🗓️ This month’s Rashiphal', weekAsk: 'Would you like to see this week’s Rashiphal for {sign}?', yes: 'Yes', no: 'No',
+        unlockWeek: 'To view this week’s Rashiphal for {sign}, pay {price}.', unlockMonth: 'To view this month’s Rashiphal for {sign}, pay {price}.', payBtn: 'Pay {price}', back: '‹ All rashis', backToday: '‹ Today’s Rashiphal',
         luckyTitle: 'Lucky factors', luckyDay: 'Colour and direction: today, same for all rashis · Numbers: for your rashi', luckySign: 'Special for your rashi', colour: 'Colour', numbers: 'Numbers', direction: 'Direction',
         colours: { Sun: 'Orange, red', Moon: 'White, silver', Mars: 'Red, coral', Mercury: 'Green', Jupiter: 'Yellow, gold', Venus: 'White, pink', Saturn: 'Blue, black', Rahu: 'Grey', Ketu: 'Brown' },
         directions: { Sun: 'East', Moon: 'North-west', Mars: 'South', Mercury: 'North', Jupiter: 'North-east', Venus: 'South-east', Saturn: 'West', Rahu: 'South-west', Ketu: 'North-west' } },
@@ -345,6 +350,8 @@
         details: 'గ్రహాల వారీగా వివరాలు', transitGood: 'అనుకూలం', transitCare: 'జాగ్రత్త', jump: { transits: 'గ్రహ సంచారం', remedies: 'పరిహారాలు', full: 'పూర్తి జాతకం', ask: 'AIని అడగండి' }, hint: 'ఈ రోజు ఫలితాలు చూడటానికి పైన మీ రాశిని ఎంచుకోండి.',
         unlock: '▶ నేటి రాశిఫలం చూడండి', unlockNote: 'ఒక చిన్న యాడ్ చూస్తే ఈరోజు అన్ని రాశుల ఫలాలు తెరుచుకుంటాయి.',
         weekTease: '✨ ఈ వారం మీకు ఎలా ఉంటుందో తెలుసుకోవాలని ఉందా?', weekTeaseButton: 'నా 7-రోజుల ఫలితం చూడండి',
+        seeToday: 'నేటి రాశిఫలం చూడండి ›', weekBtn: '📅 ఈ వారం రాశిఫలం', monthBtn: '🗓️ ఈ నెల రాశిఫలం', weekAsk: '{sign} రాశికి ఈ వారం రాశిఫలం చూడాలనుకుంటున్నారా?', yes: 'అవును', no: 'వద్దు',
+        unlockWeek: '{sign} రాశికి ఈ వారం రాశిఫలం చూడటానికి {price} చెల్లించండి.', unlockMonth: '{sign} రాశికి ఈ నెల రాశిఫలం చూడటానికి {price} చెల్లించండి.', payBtn: '{price} చెల్లించండి', back: '‹ అన్ని రాశులు', backToday: '‹ నేటి రాశిఫలం',
         luckyTitle: 'అదృష్ట సూచక అంశాలు', luckyDay: 'రంగు, దిక్కు: ఈరోజు అన్ని రాశులకు ఒకటే · సంఖ్యలు: మీ రాశికి', luckySign: 'మీ రాశికి ప్రత్యేకం', colour: 'రంగు', numbers: 'సంఖ్యలు', direction: 'దిక్కు',
         colours: { Sun: 'కాషాయం, ఎరుపు', Moon: 'తెలుపు, వెండి', Mars: 'ఎరుపు, పగడపు రంగు', Mercury: 'ఆకుపచ్చ', Jupiter: 'పసుపు, బంగారు', Venus: 'తెలుపు, గులాబీ', Saturn: 'నీలం, నలుపు', Rahu: 'బూడిద రంగు', Ketu: 'గోధుమ రంగు' },
         directions: { Sun: 'తూర్పు', Moon: 'వాయువ్యం', Mars: 'దక్షిణం', Mercury: 'ఉత్తరం', Jupiter: 'ఈశాన్యం', Venus: 'ఆగ్నేయం', Saturn: 'పశ్చిమం', Rahu: 'నైరుతి', Ketu: 'వాయువ్యం' } },
@@ -446,6 +453,8 @@
         details: 'ग्रह-वार विवरण', transitGood: 'अनुकूल', transitCare: 'सावधानी', jump: { transits: 'ग्रह गोचर', remedies: 'उपाय', full: 'पूरी कुंडली', ask: 'AI से पूछें' }, hint: 'आज का राशिफल देखने के लिए ऊपर अपनी राशि चुनें।',
         unlock: '▶ आज का राशिफल देखें', unlockNote: 'एक छोटा विज्ञापन देखें, आज सभी राशियों का राशिफल खुल जाएगा।',
         weekTease: '✨ जानना चाहते हैं कि यह हफ़्ता आपके लिए कैसा रहेगा?', weekTeaseButton: 'मेरा 7-दिन का फलादेश देखें',
+        seeToday: 'आज का राशिफल देखें ›', weekBtn: '📅 इस हफ़्ते का राशिफल', monthBtn: '🗓️ इस महीने का राशिफल', weekAsk: '{sign} राशि का इस हफ़्ते का राशिफल देखना चाहेंगे?', yes: 'हाँ', no: 'नहीं',
+        unlockWeek: '{sign} राशि का इस हफ़्ते का राशिफल देखने के लिए {price} का भुगतान करें।', unlockMonth: '{sign} राशि का इस महीने का राशिफल देखने के लिए {price} का भुगतान करें।', payBtn: '{price} का भुगतान करें', back: '‹ सभी राशियाँ', backToday: '‹ आज का राशिफल',
         luckyTitle: 'शुभ संकेत', luckyDay: 'रंग और दिशा: आज सभी राशियों के लिए एक · अंक: आपकी राशि के लिए', luckySign: 'आपकी राशि के लिए खास', colour: 'रंग', numbers: 'अंक', direction: 'दिशा',
         colours: { Sun: 'केसरिया, लाल', Moon: 'सफ़ेद, चाँदी', Mars: 'लाल, मूँगिया', Mercury: 'हरा', Jupiter: 'पीला, सुनहरा', Venus: 'सफ़ेद, गुलाबी', Saturn: 'नीला, काला', Rahu: 'स्लेटी', Ketu: 'भूरा' },
         directions: { Sun: 'पूर्व', Moon: 'वायव्य', Mars: 'दक्षिण', Mercury: 'उत्तर', Jupiter: 'ईशान', Venus: 'आग्नेय', Saturn: 'पश्चिम', Rahu: 'नैऋत्य', Ketu: 'वायव्य' } },
@@ -3292,7 +3301,6 @@
     state.rashiPick = rashi;
     try { window.localStorage.setItem(RASHI_KEY, String(rashi)); } catch (_error) { /* not remembered */ }
     renderRashi();
-    if (state.day && (!rewardedFor('rashiphal') || rashiUnlocked())) ratingCompleted('rashiphal');
   }
   function renderRashiPicker() {
     const copy = toolText().rashi, mine = state.chart ? state.chart.positions.Moon.rashi_index : 0;
@@ -3413,34 +3421,75 @@
     try { spot[name].scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_error) { /* older browsers */ }
   }
   const weekForecastContext = () => `${state.selectedDate}-${state.rashiPick || (state.chart && state.chart.positions.Moon.rashi_index) || 'all'}`;
-  function weekForecastTease() {
-    if (!paidAddonsActive() || contentUnlocked('rashiphal_forecast_7d', weekForecastContext())) return null;
-    const copy = toolText().rashi || TOOLS_COPY.en.rashi, card = el('section', 'premium-offer week-tease');
-    card.append(el('p', null, copy.weekTease || TOOLS_COPY.en.rashi.weekTease));
-    const button = el('button', 'palm-scan', `${copy.weekTeaseButton || TOOLS_COPY.en.rashi.weekTeaseButton} · ${productPrice('rashiphal_forecast_7d')}`);
-    button.type = 'button';
-    button.addEventListener('click', () => { state.rashiMode = 'week'; renderRashi(); });
-    card.appendChild(button);
-    return card;
+  const RASHI_PAID = Object.freeze({ week: 'rashiphal_forecast_7d', month: 'rashiphal_forecast_month' });
+  const monthForecastContext = () => `${state.view.year}-${String(state.view.month).padStart(2, '0')}-${state.rashiPick || 'all'}`;
+  const rashiForecastContext = kind => (kind === 'month' ? monthForecastContext() : weekForecastContext());
+  const productOffered = productId => !!(paidAddonsActive() && state.payments.products[productId]);
+  // A forecast is open when payments are off, the item is not on sale, or it was bought for this sign and week/month.
+  const rashiForecastOpen = kind => !productOffered(RASHI_PAID[kind]) || hasEntitlement(RASHI_PAID[kind], rashiForecastContext(kind));
+  const rashiCopy = () => ({ ...TOOLS_COPY.en.rashi, ...(toolText().rashi || {}) });
+  // Rashiphal is a few screens: the sign grid ('pick'), today's reading ('today'), the pay screen ('unlock-week' /
+  // 'unlock-month') and the forecasts themselves ('week' / 'month').
+  function openRashiScreen(screen) {
+    state.rashiScreen = screen;
+    state.rashiMode = screen === 'week' || screen === 'month' ? screen : 'day';
+    if (screen === 'month' && (!state.month || state.month.year !== state.view.year || state.month.month !== state.view.month)) void loadMonth();
+    renderRashi();
+    try { window.scrollTo(0, 0); } catch (_error) { /* optional */ }
+    if (screen === 'today') scheduleWeekForecastPopup();
   }
-  // Fires once a day, only while the user is actually sitting on their own sign's reading — not a static banner,
-  // but a nudge that shows up because they are engaged right now.
+  const openRashiForecast = kind => openRashiScreen(rashiForecastOpen(kind) ? kind : `unlock-${kind}`);
+  function rashiStepBack() {
+    if (state.rashiScreen === 'pick' || !state.rashiScreen) return false;
+    const finishedToday = state.rashiScreen === 'today';
+    openRashiScreen(finishedToday ? 'pick' : 'today');
+    // Asked to rate only once they are done reading today's, so it never lands on top of the "this week?" question.
+    if (finishedToday && state.day) ratingCompleted('rashiphal');
+    return true;
+  }
+  // Four seconds into today's reading, a centred "see this week's too?" question. Yes goes to the pay screen.
   function scheduleWeekForecastPopup() {
     scheduleEngagementPopup('week', {
-      productId: 'rashiphal_forecast_7d',
-      // Re-checked at fire time: by now the user may have left Rashiphal, switched to Week themselves, or bought it.
-      stillRelevant: () => currentPage === 'rashi' && state.rashiMode === 'day' && !!state.rashiPick && !contentUnlocked('rashiphal_forecast_7d', weekForecastContext()),
-      text: () => (toolText().rashi || TOOLS_COPY.en.rashi).weekTease || TOOLS_COPY.en.rashi.weekTease,
-      buttonText: () => (toolText().rashi || TOOLS_COPY.en.rashi).weekTeaseButton || TOOLS_COPY.en.rashi.weekTeaseButton,
-      onAction: () => { state.rashiMode = 'week'; renderRashi(); },
+      productId: RASHI_PAID.week, confirm: true, cooldownMs: 0,
+      // Re-checked at fire time: by now the user may have left the screen or already bought the week.
+      stillRelevant: () => currentPage === 'rashi' && state.rashiScreen === 'today' && !!state.rashiPick && !rashiForecastOpen('week'),
+      text: () => fill(rashiCopy().weekAsk, { sign: signName(state.rashiPick) }),
+      yesText: () => rashiCopy().yes, noText: () => rashiCopy().no,
+      onAction: () => openRashiScreen('unlock-week'),
     });
+  }
+  function renderRashiUnlock(kind) {
+    const copy = rashiCopy(), productId = RASHI_PAID[kind], sign = signName(state.rashiPick), price = productPrice(productId);
+    $('rashi-moon').textContent = kind === 'month' ? copy.monthBtn : copy.weekBtn;
+    const card = el('section', 'premium-offer rashi-unlock');
+    card.append(el('div', 'rashi-unlock-icon', RASHI_ICONS[state.rashiPick - 1]), el('h3', 'rashi-reading-title', sign),
+      el('p', null, fill(kind === 'month' ? copy.unlockMonth : copy.unlockWeek, { sign, price })), el('small', 'muted-note', paidCopy(productId).note));
+    const paidLabel = { te: 'ఇప్పటికే చెల్లించారు', hi: 'पहले ही भुगतान किया गया', en: 'already paid' }[state.lang] || 'already paid';
+    const pay = el('button', 'palm-scan rashi-pay', purchaseCredits(productId) ? `${paidCopy(productId).button} · ${paidLabel}` : fill(copy.payBtn, { price })); pay.type = 'button';
+    pay.addEventListener('click', async () => {
+      pay.disabled = true;
+      const ok = await purchaseProduct(productId, rashiForecastContext(kind));
+      pay.disabled = false;
+      if (ok) { clearPurchaseResume(productId); openRashiScreen(kind); }
+    });
+    card.appendChild(pay);
+    $('rashi-reading').appendChild(card);
+  }
+  function rashiForecastButtons() {
+    const copy = rashiCopy(), row = el('div', 'rashi-more');
+    for (const kind of ['week', 'month']) {
+      const productId = RASHI_PAID[kind], open = rashiForecastOpen(kind);
+      const button = el('button', `palm-scan rashi-more-btn${open ? '' : ' tease'}`, `${kind === 'month' ? copy.monthBtn : copy.weekBtn}${open ? '' : ` · ${productPrice(productId)}`}`); button.type = 'button';
+      button.dataset.kind = kind;
+      button.addEventListener('click', () => openRashiForecast(kind));
+      row.appendChild(button);
+    }
+    return row;
   }
   function renderRashiDay() {
     const day = state.day;
     if (!day) { $('rashi-moon').textContent = t('dpUnavailable'); return; }
     $('rashi-moon').textContent = `${calendarUI.formatDate(state.lang, day.date, 'full')} · ${t('moonsign')}: ${signName(day.moon_rashi[0].index)}`;
-    const tease = weekForecastTease(); if (tease) $('rashi-list').appendChild(tease);
-    if (state.rashiPick) scheduleWeekForecastPopup();   // they picked a sign: they are actually reading, not just browsing
     const mine = state.chart ? state.chart.positions.Moon.rashi_index : 0;
     const detail = chartUI.gocharaOutlook(day, state.lang), moonCards = chartUI.rashiOutlook(day, state.lang);
     for (const item of moonCards) {
@@ -3490,12 +3539,7 @@
   }
   function renderRashiWeek() {
     const key = `${state.city}|${state.selectedDate}`;
-    const forecastContext = weekForecastContext();
-    if (!contentUnlocked('rashiphal_forecast_7d', forecastContext)) {
-      $('rashi-moon').textContent = t('viewWeek');
-      const offer = premiumOffer('rashiphal_forecast_7d', forecastContext, renderRashi); if (offer) $('rashi-list').appendChild(offer);
-      return;
-    }
+    if (!rashiForecastOpen('week')) { renderRashiUnlock('week'); return; }
     if (!state.week || state.week.key !== key) { $('rashi-moon').textContent = t('dpLoading'); void loadWeek(); return; }
     const days = state.week.days;
     if (!days.length) { $('rashi-moon').textContent = t('dpUnavailable'); return; }
@@ -3526,6 +3570,7 @@
     }
   }
   function renderRashiMonth() {
+    if (!rashiForecastOpen('month')) { renderRashiUnlock('month'); return; }
     const month = state.month;
     if (!month || month.year !== state.view.year || month.month !== state.view.month) { $('rashi-moon').textContent = t('dpLoading'); return; }
     const days = month.days.filter(row => row.moon_rashi_index && row.planet_rashis).map(row => ({ date: row.date, moon_rashi: [{ index: row.moon_rashi_index }], planet_rashis: row.planet_rashis }));
@@ -3565,39 +3610,52 @@
     $('rashi-list').replaceChildren();
     state.rashiJump = null;
     $('rashi-reading').replaceChildren();
-    renderRashiPicker();
     $('rashi-title').textContent = t('rashiphal');
-    const weekTeasing = paidAddonsActive() && !contentUnlocked('rashiphal_forecast_7d', weekForecastContext());
-    document.querySelectorAll('#rashi-mode button').forEach(button => {
-      button.classList.toggle('on', button.dataset.rmode === state.rashiMode);
-      if (button.dataset.rmode === 'week') button.classList.toggle('tease', weekTeasing);
-    });
-    const unit = state.rashiMode === 'week' ? t('viewWeek') : state.rashiMode === 'month' ? t('viewMonth') : '';
-    $('rashi-prev').textContent = unit ? `‹ ${unit}` : t('previousDay');
-    $('rashi-next').textContent = unit ? `${unit} ›` : t('nextDay');
-    // Once a day one ad opens the free readings. The weekly forecast is a paid item instead: it goes straight to its
-    // purchase offer (or the bought forecast), never "watch an ad, then pay as well".
-    const paidWeek = state.rashiMode === 'week' && paidAddonsActive();
-    if (state.rashiPick && !paidWeek && rewardedFor('rashiphal') && !rashiUnlocked()) {
-      const copy = toolText().rashi, box = $('rashi-reading');
-      $('rashi-moon').textContent = state.day ? calendarUI.formatDate(state.lang, state.day.date, 'full') : '';
-      const see = el('button', 'palm-scan reward-btn', copy.unlock || TOOLS_COPY.en.rashi.unlock); see.type = 'button';
+    const copy = rashiCopy();
+    if (!state.rashiPick && state.chart) state.rashiPick = state.chart.positions.Moon.rashi_index;
+    if (!state.rashiPick) state.rashiScreen = 'pick';
+    const screen = state.rashiScreen || 'pick', picking = screen === 'pick';
+    for (const id of ['rashi-intro', 'rashi-picker', 'rashi-find-row']) $(id).hidden = !picking;
+    $('rashi-mode').hidden = true; $('rashi-daybar').hidden = true;
+    $('rashi-export').hidden = picking || screen.startsWith('unlock');
+    const back = $('rashi-back');
+    back.hidden = picking;
+    back.textContent = screen === 'today' ? copy.back : copy.backToday;
+    back.onclick = () => rashiStepBack();
+    const box = $('rashi-reading');
+    const dateText = state.day ? calendarUI.formatDate(state.lang, state.day.date, 'full') : '';
+    if (picking) {
+      renderRashiPicker();
+      $('rashi-moon').textContent = dateText;
+      if (!state.rashiPick) return;
+      // Free daily readings: once a day one short ad opens them (when rewarded ads are on), then straight through.
+      const gated = rewardedFor('rashiphal') && !rashiUnlocked();
+      const see = el('button', `palm-scan rashi-see-today${gated ? ' reward-btn' : ''}`, gated ? (copy.unlock || copy.seeToday) : copy.seeToday); see.type = 'button';
       see.addEventListener('click', async () => {
-        if (!(await watchForResult())) return;
-        try { window.localStorage.setItem(RASHI_UNLOCK_KEY, localIso(new Date())); } catch (_error) { /* not remembered: asks again next time */ }
-        renderRashi();
-        if (state.day) ratingCompleted('rashiphal');
+        if (gated) {
+          if (!(await watchForResult())) return;
+          try { window.localStorage.setItem(RASHI_UNLOCK_KEY, localIso(new Date())); } catch (_error) { /* not remembered: asks again next time */ }
+        }
+        openRashiScreen('today');
       });
-      box.replaceChildren(el('h3', 'rashi-reading-title', `${RASHI_ICONS[state.rashiPick - 1]} ${signName(state.rashiPick)}`), el('p', 'rashi-hint', copy.unlockNote || TOOLS_COPY.en.rashi.unlockNote), see);
+      box.append(el('h3', 'rashi-reading-title', `${RASHI_ICONS[state.rashiPick - 1]} ${signName(state.rashiPick)}`));
+      if (gated) box.append(el('p', 'rashi-hint', copy.unlockNote));
+      box.append(see);
       return;
     }
-    if (!state.rashiPick) {   // nothing picked yet: just the sign grid and a hint
-      $('rashi-moon').textContent = state.day ? calendarUI.formatDate(state.lang, state.day.date, 'full') : '';
+    if (screen === 'unlock-week' || screen === 'unlock-month') {
+      const kind = screen.slice(7);
+      if (rashiForecastOpen(kind)) { state.rashiScreen = kind; state.rashiMode = kind; renderRashi(); return; }
+      renderRashiUnlock(kind);
       return;
     }
-    if (state.rashiMode === 'week') renderRashiWeek(); else if (state.rashiMode === 'month') renderRashiMonth(); else renderRashiDay();
+    if (screen === 'week') { state.rashiMode = 'week'; renderRashiWeek(); return; }
+    if (screen === 'month') { state.rashiMode = 'month'; renderRashiMonth(); return; }
+    state.rashiMode = 'day';
+    renderRashiDay();
+    $('rashi-list').appendChild(rashiForecastButtons());
   }
-  document.querySelectorAll('#rashi-mode button').forEach(button => button.addEventListener('click', () => { state.rashiMode = button.dataset.rmode; renderRashi(); }));
+  document.querySelectorAll('#rashi-mode button').forEach(button => button.addEventListener('click', () => { openRashiScreen(button.dataset.rmode === 'day' ? 'today' : button.dataset.rmode); }));
   const rashiStep = days => { if (state.rashiMode === 'month') moveMonth(days); else selectDate(shiftIso(state.selectedDate || localIso(new Date()), state.rashiMode === 'week' ? days * 7 : days)); };
   $('rashi-prev').addEventListener('click', () => rashiStep(-1));
   $('rashi-next').addEventListener('click', () => rashiStep(1));
@@ -4266,6 +4324,17 @@
     delete engagementPopupTimers[id];
     if (!paidAddonsActive() || !config.stillRelevant()) return;
     engagementPopupLastShown[id] = Date.now();
+    if (config.confirm) {   // a centred Yes / No question instead of the corner nudge
+      const overlay = el('div', 'update-popup engagement-confirm'), card = el('div', 'update-popup-card');
+      const gone = () => { try { document.body.removeChild(overlay); } catch (_error) { /* already gone */ } };
+      const no = el('button', 'link-btn', config.noText()); no.type = 'button'; no.addEventListener('click', gone);
+      const yes = el('button', 'btn', `${config.yesText()} · ${productPrice(config.productId)}`); yes.type = 'button';
+      yes.addEventListener('click', () => { gone(); config.onAction(); });
+      const actions = el('div', 'update-popup-actions'); actions.append(no, yes);
+      card.append(el('p', 'update-popup-body', config.text()), actions); overlay.appendChild(card);
+      document.body.appendChild(overlay);
+      return;
+    }
     const popup = el('div', 'curiosity-popup');
     const dismiss = () => { try { document.body.removeChild(popup); } catch (_error) { /* already gone */ } };
     const close = el('button', 'curiosity-popup-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'close');
@@ -4277,7 +4346,8 @@
     setTimeout(dismiss, 12000);
   }
   function scheduleEngagementPopup(id, config) {
-    if (engagementPopupTimers[id] || Date.now() - (engagementPopupLastShown[id] || 0) < ENGAGEMENT_POPUP_COOLDOWN_MS) return;
+    const cooldown = config.cooldownMs === undefined ? ENGAGEMENT_POPUP_COOLDOWN_MS : config.cooldownMs;
+    if (engagementPopupTimers[id] || Date.now() - (engagementPopupLastShown[id] || 0) < cooldown) return;
     engagementPopupTimers[id] = setTimeout(() => showEngagementPopup(id, config), ENGAGEMENT_POPUP_DELAY_MS);
   }
   async function loadPlayProducts() {
@@ -4297,8 +4367,8 @@
     // never a photo, never typed-in partner details beyond what is already saved.
     if (productId === 'palm_detailed' && palmState.reading) {
       resume.palm = { hand: palmState.hand, reading: palmState.reading, status: palmState.status };
-    } else if (productId === 'rashiphal_forecast_7d') {
-      resume.rashi = { selectedDate: state.selectedDate, rashiPick: state.rashiPick || null };
+    } else if (productId === 'rashiphal_forecast_7d' || productId === 'rashiphal_forecast_month') {
+      resume.rashi = { selectedDate: state.selectedDate, rashiPick: state.rashiPick || null, view: { year: state.view.year, month: state.view.month } };
     } else if (productId === 'tarot_detailed' && tarot.chosen && tarot.chosen.length === 3) {
       resume.tarot = { topic: tarot.topic, spread: tarot.spread, chosen: tarot.chosen, reading: tarot.reading === undefined ? null : tarot.reading };
     } else if (productId === 'sign_match_full' && sm.first && sm.second) {
@@ -4325,11 +4395,12 @@
       palmState.reading = resume.palm.reading; palmState.status = resume.palm.status || 'ok';
       palmState.step = 'result'; palmState.tab = 0; palmState.preview = null;
       showPage('palm'); renderPalm();
-    } else if (productId === 'rashiphal_forecast_7d' && resume.rashi) {
-      state.rashiMode = 'week';
+    } else if ((productId === 'rashiphal_forecast_7d' || productId === 'rashiphal_forecast_month') && resume.rashi) {
+      const kind = productId === 'rashiphal_forecast_month' ? 'month' : 'week', view = resume.rashi.view;
       if (/^\d{4}-\d{2}-\d{2}$/.test(resume.rashi.selectedDate || '')) state.selectedDate = resume.rashi.selectedDate;
       if (Number.isInteger(resume.rashi.rashiPick) && resume.rashi.rashiPick >= 1 && resume.rashi.rashiPick <= 12) state.rashiPick = resume.rashi.rashiPick;
-      showPage('rashi'); renderRashi();
+      if (view && Number.isInteger(view.year) && Number.isInteger(view.month) && view.month >= 1 && view.month <= 12) state.view = { year: view.year, month: view.month };
+      showPage('rashi'); openRashiScreen(kind);
     } else if (productId === 'tarot_detailed' && resume.tarot && Array.isArray(resume.tarot.spread) && Array.isArray(resume.tarot.chosen) && resume.tarot.chosen.length === 3) {
       tarot.topic = resume.tarot.topic; tarot.spread = resume.tarot.spread; tarot.chosen = resume.tarot.chosen; tarot.reading = resume.tarot.reading;
       tarot.step = 'result';

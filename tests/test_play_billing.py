@@ -14,7 +14,7 @@ def test_google_auth_transport_supports_https() -> None:
 def test_catalog_contains_the_approved_products_and_prices() -> None:
     assert {key: row["price_rs"] for key, row in play_billing.PRODUCTS.items()} == {
         "dosha_remedies": 9, "kundli_complete": 19, "ai_questions_5": 9, "ai_action_plan_7d": 9,
-        "rashiphal_forecast_7d": 9, "tarot_detailed": 5, "palm_detailed": 5,
+        "rashiphal_forecast_7d": 9, "rashiphal_forecast_month": 19, "tarot_detailed": 5, "palm_detailed": 5,
         "sign_match_full": 3, "partner_portrait": 3, "kundli_match_full": 9,
     }
 
