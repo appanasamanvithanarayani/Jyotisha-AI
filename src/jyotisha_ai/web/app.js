@@ -65,7 +65,7 @@
   }
   pages.home.append($('day-panchang'), $('legal'));
   pages.calendar.append($('panchang-block'), $('festcal-title'), $('festivals'), $('month-card'));   // the Panchang tab: today in full, festivals, the month
-  pages.kundli.append($('kundli'), $('chart'));
+  pages.kundli.append($('kundli-back'), $('kundli'), $('chart'));
   pages.relationship.appendChild($('relationship'));
   pages.chat.appendChild($('chat'));
   pages.rashi.appendChild($('rashi'));
@@ -92,6 +92,8 @@
   }
   window.__jyotishaBack = function () {
     if (currentPage === 'rashi' && typeof rashiStepBack === 'function' && rashiStepBack()) return true;   // Rashiphal's own screens first
+    if (currentPage === 'calendar' && state.panchangScreen && state.panchangScreen !== 'main') { panchangScreen('main'); return true; }
+    if (currentPage === 'kundli' && kundliStepBack()) return true;
     if (!navStack.length) return false;
     showPage(navStack[navStack.length - 1], { back: true });
     return true;
@@ -107,9 +109,13 @@
     if (how.back) { if (navStack.length) navStack.pop(); }
     else if (chosen !== currentPage) { if (currentPage !== null) navStack.push(currentPage); remember(chosen, currentPage === null || replaceNext); }
     const enteringRashi = chosen === 'rashi' && currentPage !== 'rashi';
+    const enteringPanchang = chosen === 'calendar' && currentPage !== 'calendar', enteringKundli = chosen === 'kundli' && currentPage !== 'kundli';
     currentPage = chosen;
     for (const [key, page] of Object.entries(pages)) page.hidden = key !== chosen;
     if (enteringRashi && state.rashiScreen !== 'pick') { state.rashiScreen = 'pick'; state.rashiMode = 'day'; try { renderRashi(); } catch (_error) { /* not ready yet */ } }
+    // Panchang and Kundli also open on their first screen (the buttons), never mid-way through a sub-screen.
+    if (enteringPanchang && !how.back) { try { panchangScreen('main', true); } catch (_error) { /* not ready yet */ } }
+    if (enteringKundli && !how.back) { try { kundliScreen(state.chart ? 'home' : 'form', true); } catch (_error) { /* not ready yet */ } }
     if (typeof hideMenu === 'function' && $('side-menu')) hideMenu();
     document.querySelectorAll('.bottom-nav a').forEach(link => {
       const active = link.getAttribute('href') === `#${chosen}`;
@@ -317,6 +323,7 @@
           'Independent and thoughtful, you are a friendly mind who cares about people.', 'Dreamy and kind, you are compassionate, creative and naturally spiritual.'] },
       sections: { chart: 'Your chart', palm: 'Palm, tarot & numbers', love: 'Love & match', time: 'Time & festivals', today: 'For you today', fun: 'Palm, tarot & fun', family: 'Marriage & Kundli' }, daily: 'Daily',
       homeRashi: { title: 'Today’s Rashiphal', pick: 'Choose your rashi to see today’s reading', read: 'Read ›', choose: 'Choose ›' },
+      screens: { times: 'Good & bad times', details: 'Timings & muhurtas', month: 'Month calendar', todayPanchang: 'Today’s Panchang', myKundli: 'My Kundli', editBirth: 'Change birth details', chart: 'Birth chart', planets: 'Planet details', dasha: 'Dasha periods', doshas: 'Doshas', panchang: 'Panchang at birth' },
       doshaTease: '✨ Curious about remedies for the doshas in your chart?', doshaTeaseButton: 'See my detailed remedies',
       planTease: '✨ Curious what a 7-day plan for this would look like?', planTeaseButton: 'Get my 7-day action plan',
       greet: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', night: 'Good night', hello: 'Namaste 🙏' },
@@ -426,6 +433,7 @@
           'స్వతంత్రులు, ఆలోచనాపరులు; స్నేహపూర్వకంగా, సమాజం గురించి ఆలోచిస్తారు.', 'కలలు కనే మనసు, దయ; కరుణ, సృజనాత్మకత, ఆధ్యాత్మికత సహజం.'] },
       sections: { chart: 'మీ జాతకం', palm: 'హస్త రేఖలు, టారో & సంఖ్యలు', love: 'ప్రేమ & పొంతన', time: 'కాలం & పండుగలు', today: 'ఈరోజు మీ కోసం', fun: 'హస్తరేఖ, టారో & సరదా', family: 'పెళ్లి & జాతకం' }, daily: 'రోజువారీ',
       homeRashi: { title: 'నేటి రాశిఫలం', pick: 'నేటి ఫలితం కోసం మీ రాశిని ఎంచుకోండి', read: 'చదవండి ›', choose: 'ఎంచుకోండి ›' },
+      screens: { times: 'శుభ & అశుభ సమయాలు', details: 'సమయాలు & ముహూర్తాలు', month: 'నెల క్యాలెండర్', todayPanchang: 'నేటి పంచాంగం', myKundli: 'నా జాతకం', editBirth: 'జనన వివరాలు మార్చండి', chart: 'జన్మ చక్రం', planets: 'గ్రహ వివరాలు', dasha: 'దశలు', doshas: 'దోషాలు', panchang: 'జనన పంచాంగం' },
       doshaTease: '✨ మీ జాతకంలోని దోషాలకు పరిహారాలు తెలుసుకోవాలా?', doshaTeaseButton: 'నా వివరమైన పరిహారాలు చూడండి',
       planTease: '✨ దీనికి 7-రోజుల ప్రణాళిక ఎలా ఉంటుందో తెలుసుకోవాలా?', planTeaseButton: 'నా 7-రోజుల ప్రణాళిక పొందండి',
       greet: { morning: 'శుభోదయం', afternoon: 'శుభ మధ్యాహ్నం', evening: 'శుభ సాయంత్రం', night: 'శుభ రాత్రి', hello: 'నమస్తే 🙏' },
@@ -535,6 +543,7 @@
           'स्वतंत्र और विचारशील; मिलनसार, लोगों की परवाह करते हैं।', 'स्वप्निल और दयालु; करुणामय, रचनात्मक और स्वभाव से आध्यात्मिक।'] },
       sections: { chart: 'आपकी कुंडली', palm: 'हस्त रेखा, टैरो और अंक', love: 'प्रेम और मिलान', time: 'समय और त्योहार', today: 'आज आपके लिए', fun: 'हस्तरेखा, टैरो और मज़ा', family: 'विवाह और कुंडली' }, daily: 'रोज़ाना',
       homeRashi: { title: 'आज का राशिफल', pick: 'आज का फल देखने के लिए अपनी राशि चुनें', read: 'पढ़ें ›', choose: 'चुनें ›' },
+      screens: { times: 'शुभ और अशुभ समय', details: 'समय और मुहूर्त', month: 'महीने का कैलेंडर', todayPanchang: 'आज का पंचांग', myKundli: 'मेरी कुंडली', editBirth: 'जन्म विवरण बदलें', chart: 'जन्म चक्र', planets: 'ग्रह विवरण', dasha: 'दशा', doshas: 'दोष', panchang: 'जन्म का पंचांग' },
       doshaTease: '✨ अपनी कुंडली के दोषों के उपाय जानना चाहते हैं?', doshaTeaseButton: 'मेरे विस्तृत उपाय देखें',
       planTease: '✨ जानना चाहते हैं इसके लिए 7-दिन की योजना कैसी होगी?', planTeaseButton: 'मेरी 7-दिन की योजना पाएँ',
       greet: { morning: 'सुप्रभात', afternoon: 'शुभ दोपहर', evening: 'शुभ संध्या', night: 'शुभ रात्रि', hello: 'नमस्ते 🙏' },
@@ -800,6 +809,58 @@
     finally { $('relationship-submit').disabled = false; }
   });
 
+  /* ---- Panchang and Kundli tabs: a short first screen of buttons; each part opens on its own screen (like Rashiphal) ---- */
+  const screenCopy = () => ({ ...TOOLS_COPY.en.screens, ...(toolText().screens || {}) });
+  function menuTiles(items) {
+    return items.map(([key, icon, label, go]) => {
+      const tile = el('button', 'menu-tile'); tile.type = 'button'; tile.dataset.key = key;
+      tile.append(el('span', 'mt-icon', icon), el('b', null, label), el('span', 'mt-go', '›'));
+      tile.addEventListener('click', go);
+      return tile;
+    });
+  }
+  // Panchang: 'main' (date row, today's summary, the buttons), 'times', 'details', 'festivals', 'month'.
+  function panchangScreen(screen, quiet = false) {
+    state.panchangScreen = screen;
+    pages.calendar.setAttribute('data-pscreen', screen);
+    const copy = screenCopy(), back = $('panchang-back');
+    back.hidden = screen === 'main';
+    back.textContent = `‹ ${copy.todayPanchang}`;
+    back.onclick = () => panchangScreen('main');
+    const labels = { times: copy.times, details: copy.details, festivals: toolText().festTitle, month: copy.month };
+    $('panchang-menu').replaceChildren(...menuTiles([
+      ['times', '⏰', labels.times, () => panchangScreen('times')],
+      ['details', '📜', labels.details, () => panchangScreen('details')],
+      ['festivals', '🪔', labels.festivals, () => panchangScreen('festivals')],
+      ['month', '🗓️', labels.month, () => panchangScreen('month')]]));
+    $('detail-title').textContent = labels[screen] || toolText().detailTitle;
+    if (state.day && (screen === 'details' || screen === 'times')) renderDayCards(state.day);   // the details screen shows its cards open
+    if (!quiet) { try { window.scrollTo(0, 0); } catch (_error) { /* optional */ } }
+  }
+  // Kundli: 'form' (birth details), 'home' (the chart's summary and the buttons), 'view' (one part of the chart).
+  function kundliScreen(screen, quiet = false) {
+    if (!state.chart) screen = 'form';
+    state.kundliScreen = screen;
+    pages.kundli.setAttribute('data-kscreen', screen);
+    const copy = screenCopy(), views = copy, back = $('kundli-back');
+    back.hidden = screen === 'home' || !state.chart;
+    back.textContent = `‹ ${copy.myKundli}`;
+    back.onclick = () => kundliScreen('home');
+    $('kundli-menu').replaceChildren(...menuTiles([
+      ['chart', '🪐', views.chart, () => openKundliView('chart')],
+      ['planets', '📋', views.planets, () => openKundliView('planets')],
+      ['dasha', '⏳', views.dasha, () => openKundliView('dasha')],
+      ['doshas', '🧿', views.doshas, () => openKundliView('doshas')],
+      ['panchang', '🌅', views.panchang, () => openKundliView('panchang')],
+      ['edit', '✏️', copy.editBirth, () => kundliScreen('form')]]));
+    if (!quiet) { try { window.scrollTo(0, 0); } catch (_error) { /* optional */ } }
+  }
+  function openKundliView(view) { showKundliView(view); kundliScreen('view'); }
+  function kundliStepBack() {
+    if (!state.chart || state.kundliScreen === 'home' || !state.kundliScreen) return false;
+    kundliScreen('home');
+    return true;
+  }
   /* ---- Kundli: one view at a time (chart, planets, dasha, doshas, birth Panchang) ---- */
   const KUNDLI_VIEWS = ['chart', 'planets', 'dasha', 'doshas', 'panchang'];
   function showKundliView(name) {
@@ -900,24 +961,20 @@
   function openTool(page, view) {
     if (page === 'relationship') { state.loveMode = 'match'; renderRelationship(); }
     showPage(page);
-    if (view) {
-      showKundliView(view);
-      // With a chart already made, jump straight to the chosen view instead of the birth form.
-      if (state.chart) { try { $('kundli-views').scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); } catch (_error) { /* scrolling is optional */ } }
-    }
+    if (view) openKundliView(view);   // with a chart, straight to that screen; without one, the birth form
   }
-  function toPanchang() { showPage('calendar'); try { window.scrollTo(0, 0); } catch (_error) { /* optional */ } }
+  function toPanchang() { showPage('calendar'); panchangScreen('main'); }
   function openJathakam() {
     showPage('kundli');
-    if (state.chart) { showKundliView('chart'); try { $('chart').scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); } catch (_error) { /* optional */ } }
-    else { try { document.querySelector('[name="dob"]').focus(); } catch (_error) { /* optional */ } }
+    kundliScreen(state.chart ? 'home' : 'form');
+    if (!state.chart) { try { document.querySelector('[name="dob"]').focus(); } catch (_error) { /* optional */ } }
   }
   function renderTools() {
     const text = toolText(), copy = text.tools, live = liveSubtitles();
     $('detail-title').textContent = text.detailTitle;
     $('festivals-title').textContent = text.festTitle;
     const open = (page, view) => () => openTool(page, view);
-    const toFestivals = () => { showPage('calendar'); try { $('festcal-title').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } catch (_error) { /* optional */ } };
+    const toFestivals = () => { showPage('calendar'); panchangScreen('festivals'); };
     const needs = key => live[key] || (state.chart ? copy[key][1] : text.needKundli);
     // Big illustrated cards in sections, like a magazine: picture on top, name and a live line at the bottom.
     const art = window.JyotishaArt || null;
@@ -954,6 +1011,8 @@
         card('doshas', copy.doshas[0], needs('doshas'), open('kundli', 'doshas'), { premium: premium && !!state.chart }),
         card('dasha', copy.dasha[0], needs('dasha'), open('kundli', 'dasha'), { premium: premium && !!state.chart })]));
     renderHomeRashi();
+    panchangScreen(state.panchangScreen || 'main', true);   // relabel the Panchang and Kundli buttons in the new language
+    kundliScreen(state.kundliScreen || (state.chart ? 'home' : 'form'), true);
     renderGreeting();
     renderJathakamCard();
     renderHomeAi();
@@ -3829,11 +3888,11 @@
       [t('tithi'), segments(day.tithi, index => names.tithiName(index, state.lang))],
       [t('nakshatra'), segments(day.nakshatra, index => names.nakshatraName(index, state.lang))],
       [t('yoga'), segments(day.yoga, index => names.yogaName(index, state.lang))],
-    ], true);
+    ], state.panchangScreen !== 'details');
     if (lunar) { const [head, list] = [...panchang.children]; panchang.replaceChildren(head, el('p', 'lunar', lunar), list); }
     const events = day.event_muhurtas || {};
     const eventRows = ['marriage', 'gruhapravesam', 'vehicle'].map(name => [copy[name], (events[name] || []).map(([start, end]) => range(start, end))]);
-    const muhurtas = card('events', copy.events, eventRows, true);
+    const muhurtas = card('events', copy.events, eventRows, state.panchangScreen !== 'details');
     if (!eventRows.some(([, values]) => values.length)) muhurtas.appendChild(el('p', 'empty', copy.none));
     muhurtas.appendChild(el('p', 'muted-note', copy.eventNote));
     const bad = card('bad', copy.bad, [
@@ -4020,8 +4079,8 @@
   // From the Calendar tab: show that day's full Panchang on Home.
   function openDay(iso) {
     selectDate(iso);
-    showPage('home');
-    try { $('detail-title').scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); } catch (_error) { /* scrolling is optional */ }
+    showPage('calendar');
+    panchangScreen('main');
   }
   function selectDate(iso) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
@@ -4235,7 +4294,7 @@
         useOwnRashi();
         setChatEnabled(true); intake.step = null; resetChat(t('chartReady'));
         showPage('kundli');
-        const target = $('chart'); if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        kundliScreen('home');   // the new chart's summary and its buttons
         ratingCompleted('kundli');
       }
     } catch (_error) { $('result').textContent = t('serviceUnavailable'); }
@@ -4914,6 +4973,7 @@
       for (const [name, value] of Object.entries(inputs)) { const field = document.querySelector(`[name="${name}"]`); if (field) field.value = value; }
     } catch (_error) { /* the form is a convenience only */ }
     renderChart(); $('chart').hidden = false;
+    if (state.kundliScreen === 'form') kundliScreen('home', true);
     useOwnRashi();
     void scheduleNotifications();
   }

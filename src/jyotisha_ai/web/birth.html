@@ -57,6 +57,7 @@
     <section id="my-jathakam" class="card jk-home" aria-live="polite"></section>
     <section id="services" class="more-section" aria-labelledby="services-title"><h2 id="services-title" class="sr-only" data-i18n="servicesTitle">More to explore</h2><div id="tool-grid" class="tool-grid"></div></section>
     <div id="panchang-block">
+    <button id="panchang-back" type="button" class="link-btn rashi-back" hidden></button>
     <div id="panchang-nav" class="panchang-nav"><div class="day-bar"><button id="dp-prev" type="button" data-i18n-aria="previousDay" aria-label="Previous day">‹</button><button id="dp-today" type="button" data-i18n="today">Today</button><button id="dp-next" type="button" data-i18n-aria="nextDay" aria-label="Next day">›</button></div>
     <label class="date-pick"><span class="sr-only" data-i18n="calendarDate">Calendar date</span><input id="dp-date" type="date" min="1970-01-01" max="2100-12-31"></label></div>
     <div class="hero-card">
@@ -71,6 +72,7 @@
       <div id="dp-sun-strip" class="sun-strip"></div>
       <div id="dp-key" class="key-chips"></div>
     </div>
+    <div id="panchang-menu" class="screen-menu"></div>
     <h2 id="detail-title" class="home-h"></h2>
     <p id="dp-status" role="status" aria-live="polite"></p>
     <div id="day-cards" class="day-cards" aria-live="polite"></div>
@@ -131,6 +133,7 @@
     <p id="relationship-note" class="muted-note"></p>
   </section>
   <p id="legal" class="legal"><a href="/privacy" data-i18n="privacyLink">Privacy and terms</a> · <a href="/refund">Refunds and cancellations</a></p>
+  <button id="kundli-back" type="button" class="link-btn rashi-back" hidden></button>
   <section id="kundli" class="card" aria-labelledby="kundli-title">
     <span class="eyebrow" data-i18n="eyebrowBirth">Birth chart</span><h2 id="kundli-title" data-i18n="chartTitle">Create your Kundli</h2>
     <p class="section-intro" data-i18n="chartIntro">Enter date, place, and local time of birth.</p>
@@ -151,6 +154,7 @@
     <p id="chart-summary" class="section-intro"></p>
     <div id="chart-stats" class="k-stats"></div>
     <p id="chart-janma" class="section-intro"></p>
+    <div id="kundli-menu" class="screen-menu"></div>
     <p class="export-row"><button id="export-kundli" type="button" class="chip-btn" data-i18n="exportLabel">Export / Share</button> <button id="pdf-kundli" type="button" class="chip-btn solid">PDF</button></p>
     <div id="kundli-views" class="seg kview-nav" role="tablist"></div>
     <div class="kview" data-kview="chart">
