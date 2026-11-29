@@ -2320,12 +2320,47 @@
       reader.readAsDataURL(file);
     });
   }
+  // The user's own hand must never change: from Black Forest's picture only the coloured line strokes are taken and
+  // painted onto the original photo, pixel by pixel. A pixel counts as "line" when it is clearly pink, blue, green or
+  // yellow (not a skin, red or brown tone) and differs a lot from the photo there. If anything fails: the plain photo.
+  function isLinePixel(drawn, photo, i) {
+    const r = drawn[i], g = drawn[i + 1], b = drawn[i + 2], max = Math.max(r, g, b), min = Math.min(r, g, b);
+    if (max < 80 || (max - min) / max < 0.28) return false;
+    const delta = max - min;
+    let hue = max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+    hue = (hue * 60 + 360) % 360;
+    if (hue < 42 || hue > 350) return false;   // skin, red and brown tones are never taken from the edited picture
+    return Math.abs(r - photo[i]) + Math.abs(g - photo[i + 1]) + Math.abs(b - photo[i + 2]) > 70;
+  }
+  function loadImage(src) {
+    return new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = src; });
+  }
+  async function linesOnOwnPhoto(photoSrc, drawnSrc) {
+    try {
+      const [photo, drawn] = await Promise.all([loadImage(photoSrc), loadImage(drawnSrc)]);
+      const width = photo.naturalWidth || photo.width, height = photo.naturalHeight || photo.height;
+      if (!width || !height) return null;
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(drawn, 0, 0, width, height);
+      const edited = ctx.getImageData(0, 0, width, height).data;
+      ctx.drawImage(photo, 0, 0, width, height);
+      const own = ctx.getImageData(0, 0, width, height);
+      const pixels = own.data;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (isLinePixel(edited, pixels, i)) { pixels[i] = edited[i]; pixels[i + 1] = edited[i + 1]; pixels[i + 2] = edited[i + 2]; }
+      }
+      ctx.putImageData(own, 0, 0);
+      return canvas.toDataURL('image/jpeg', 0.92);
+    } catch (_error) { return null; }
+  }
   // The lines are drawn (Black Forest Labs) at the same time as the reading is written, so nobody waits twice.
   async function drawPalmLines(image) {
     palmState.linesImage = null; palmState.linesStatus = 'loading';
     try {
       const { ok, body } = await post('/api/palm-lines', { hand: palmState.hand, language: state.lang, image });
-      palmState.linesImage = ok && body && body.status === 'ok' && typeof body.image === 'string' && body.image.startsWith('data:image/') ? body.image : null;
+      const drawn = ok && body && body.status === 'ok' && typeof body.image === 'string' && body.image.startsWith('data:image/') ? body.image : null;
+      palmState.linesImage = drawn ? await linesOnOwnPhoto(image, drawn) : null;
       palmState.linesStatus = palmState.linesImage ? 'ok' : 'off';
     } catch (_error) { palmState.linesStatus = 'off'; }
     if (palmState.preview === image && palmState.step === 'result' && currentPage === 'palm') renderPalm();

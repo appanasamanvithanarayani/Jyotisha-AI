@@ -19,11 +19,12 @@ LINES = ("heart", "head", "life", "fate")
 MIN_CHARS, MAX_CHARS = 50, 1400
 SHORT_MIN, SHORT_MAX = 20, 500
 LINES_PROMPT = (
-    "This is a photo of a person's open {hand} palm. Draw the main palm lines exactly on top of the real creases of "
-    "THIS hand as thin, smooth, softly glowing coloured lines: the heart line in pink, the head line in blue, the life "
-    "line in green, and the fate line in yellow (only if a fate line is visible). Follow each crease as it really runs. "
-    "Keep everything else in the photo exactly the same: the same hand, skin, fingers, nails, background, framing, "
-    "colours and lighting. Do not add text, labels, symbols, jewellery or anything else."
+    "Edit this photo of a person's open {hand} palm by ONLY adding thin, bright coloured lines on top of the real "
+    "creases that are already visible: the heart line in bright pink, the head line in bright blue, the life line in "
+    "bright green, and the fate line in bright yellow (only if a fate line is visible). Trace each crease exactly where "
+    "it runs in this photo. Do not redraw, smooth, retouch, restyle, reshape or re-generate the hand: the hand, skin, "
+    "fingers, nails, background, framing, size, colours and lighting must stay pixel-for-pixel the same as the "
+    "original photo. Do not add text, labels, symbols, jewellery or anything else."
 )
 SYSTEM = (
     "You are a warm, experienced palm reader (hast rekha) in a popular Indian astrology app. You look at a photo of the "
