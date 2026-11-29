@@ -118,4 +118,5 @@ def test_teasers_endpoint_writes_once_per_day_and_language(monkeypatch, tmp_path
 def test_ordinary_english_words_are_not_mistaken_for_prices():
     lines = {str(n): ["Which days are yours this week? The stars and their remedies are waiting for you."] for n in range(1, 13)}
     assert popup_teasers.validate(lines) is not None
-    assert popup_teasers.validate({**lines, "2": ["Only Rs nine to see what the stars hold for you this week!"]}) is None
+    priced = popup_teasers.validate({**lines, "2": ["Only Rs nine to see what the stars hold for you this week!"]})
+    assert "2" not in priced and len(priced) == 11   # a real price mention is still dropped
