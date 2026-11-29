@@ -1126,7 +1126,7 @@ test('four seconds into today’s Rashiphal a centred Yes / No pop-up offers thi
   const [, text, actions] = popup.children[0].children;
   assert.match(text.textContent, /Aries/);
   assert.ok(app.requests.some(r => r.url === '/api/rashiphal-teasers'));
-  assert.deepEqual(actions.children.map(b => b.textContent), ['No', 'Yes · ₹9.00']);
+  assert.deepEqual(actions.children.map(b => b.textContent), ['No', 'Yes']);
   actions.children[0].listeners.click();
   assert.ok(!confirm(), 'No just closes it');
   assert.equal(app.element('rashi-list').children.at(-1).className, 'rashi-more', 'and stays on today');
@@ -1185,7 +1185,8 @@ test('the same engagement pop-up pattern nudges toward the paid detailed Palm re
   const popup = app.context.document.body.children.find(item => /engagement-confirm/.test(item.className || ''));
   assert.ok(popup, 'after a few seconds of reading the palm result, the pop-up appears');
   assert.match(popup.children[0].children[1].textContent, /lines|palm/i);   // one of the rotating lines for this add-on
-  popup.children[0].children[2].children[1].listeners.click();   // Yes: buys the add-on directly
+  popup.children[0].children[2].children[1].listeners.click();   // Yes: to the offer, no money talk in the pop-up
+  { const offer = app.element('palmread').children.find(item => item.className === 'premium-offer'); assert.ok(offer, 'Yes brought the user to the offer'); offer.children[offer.children.length - 1].listeners.click(); }   // the price and Pay are there
   await settle(); await settle();
   assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'palm_detailed'));
   assert.ok(!app.element('palmread').children.some(item => item.className === 'premium-offer'), 'bought: the offer is gone and the full reading shows');
@@ -1209,6 +1210,7 @@ test('the engagement pop-up also nudges toward the detailed Tarot reading while 
   assert.ok(popup, 'after a few seconds of looking at the draw, the pop-up appears');
   assert.match(popup.children[0].children[1].textContent, /cards|spread/i);   // one of the rotating lines for this add-on
   popup.children[0].children[2].children[1].listeners.click();   // Yes
+  { const offer = app.element('tarot').children.find(item => item.className === 'premium-offer'); assert.ok(offer, 'Yes brought the user to the offer'); offer.children[offer.children.length - 1].listeners.click(); }   // the price and Pay are there
   await settle(); await settle();
   assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'tarot_detailed'));
   assert.ok(!app.element('tarot').children.some(item => item.className === 'premium-offer'), 'bought: the offer is gone and the full reading shows');
@@ -1234,6 +1236,7 @@ test('the engagement pop-up also nudges toward the full Sign match while someone
   assert.ok(popup, 'after a few seconds of looking at the result, the pop-up appears');
   assert.match(popup.children[0].children[1].textContent, /signs|pair/i);   // one of the rotating lines for this add-on
   popup.children[0].children[2].children[1].listeners.click();   // Yes
+  { const offer = page().find(item => item.className === 'premium-offer'); assert.ok(offer, 'Yes brought the user to the offer'); offer.children[offer.children.length - 1].listeners.click(); }   // the price and Pay are there
   await settle(); await settle();
   assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'sign_match_full'));
   assert.ok(!page().some(item => item.className === 'premium-offer'), 'bought: the offer is gone and the full score shows');
@@ -1259,6 +1262,7 @@ test('the engagement pop-up also nudges toward detailed dosha remedies while som
   assert.ok(popup, 'after a few seconds on the Doshas tab, the pop-up appears');
   assert.match(popup.children[0].children[1].textContent, /dosha/i);   // one of the rotating lines for this add-on
   popup.children[0].children[2].children[1].listeners.click();   // Yes
+  { const offer = remediesOffer(); assert.ok(offer, 'Yes brought the user to the offer'); offer.children[offer.children.length - 1].listeners.click(); }   // the price and Pay are there
   await settle(); await settle();
   assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'dosha_remedies'));
   assert.ok(!remediesOffer(), 'bought: the remedies offer is gone');
@@ -1286,6 +1290,7 @@ test('the engagement pop-up also nudges toward the 7-day AI action plan while so
   assert.ok(popup, 'after a few seconds in chat, the pop-up appears');
   assert.match(popup.children[0].children[1].textContent, /plan|steps/i);   // one of the rotating lines for this add-on
   popup.children[0].children[2].children[1].listeners.click();   // Yes
+  { const offer = app.element('chat-log').children.find(item => item.className === 'premium-offer'); assert.ok(offer, 'Yes brought the user to the offer'); offer.children[offer.children.length - 1].listeners.click(); }   // the price and Pay are there
   await settle(); await settle();
   assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'ai_action_plan_7d'));
   assert.ok(app.element('chat-log').children.some(item => item.className === 'chat-message assistant' && item.children[0] && item.children[0].textContent === '✨ 7-day action plan'), 'bought: the plan was requested and shown');
@@ -1301,7 +1306,10 @@ test('every paid add-on gets the centred Yes / No pop-up with today’s AI line:
     purchase: async input => ({ purchaseToken: 'tok-kundli-complete', products: [input.productId] }), completePurchase: async input => input };
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
-  const app = boot({ storage, birth: syntheticBirth, payments, capacitor: { Plugins: { PlayBilling: play } }, popupTeasers: { status: 'ok', teasers: { kundli_complete: lines } } });
+  const doshas = { kuja: { present: false, from_lagna: false, from_moon: false, house_from_lagna: 2, house_from_moon: 5, reduced: false },
+    saturn: { sade_sati: { active: false, phase: 0, current: null, next: null }, ashtama_shani: { active: false, current: null, next: null }, ardhashtama_shani: { active: false, current: null, next: null } } };
+  const birth = { ...syntheticBirth, details: { ...(syntheticBirth.details || {}), doshas } };
+  const app = boot({ storage, birth, payments, capacitor: { Plugins: { PlayBilling: play } }, popupTeasers: { status: 'ok', teasers: { kundli_complete: lines } } });
   await settle(); await settle();
   app.element('menu-btn').listeners.click();
   app.element('side-list').children.find(item => item.children[1].textContent === 'Jathakam').listeners.click();
@@ -1312,11 +1320,14 @@ test('every paid add-on gets the centred Yes / No pop-up with today’s AI line:
   assert.ok(popup, 'four seconds on My Kundli: the report pop-up');
   const [, text, actions] = popup.children[0].children;
   assert.ok(lines.includes(text.textContent), 'the line is one of today’s AI lines for this add-on');
-  assert.deepEqual(actions.children.map(b => b.textContent), ['No', 'Yes · ₹19.00']);
-  actions.children[1].listeners.click();
+  assert.deepEqual(actions.children.map(b => b.textContent), ['No', 'Yes']);
+  actions.children[1].listeners.click();                                           // Yes: to the report's offer on the Doshas screen
+  assert.equal(app.element('top').children.find(item => item.id === 'page-kundli').getAttribute('data-kscreen'), 'view');
+  assert.ok(!app.requests.some(r => r.url === '/api/play-purchase/verify'), 'no payment just from the pop-up');
+  const offer = app.element('dosha-body').children.filter(item => item.className === 'premium-offer').at(-1);
+  offer.children[offer.children.length - 1].listeners.click();                     // Pay on the offer itself
   for (let n = 0; n < 5; n += 1) await settle();
   assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'kundli_complete'));
-  assert.equal(app.element('top').children.find(item => item.id === 'page-kundli').getAttribute('data-kscreen'), 'view', 'bought: straight to the report');
 });
 
 test('Panchang tab: today’s summary and four buttons first; each part opens on its own screen and Back returns', async () => {
@@ -1956,6 +1967,9 @@ test('Razorpay Checkout asks for the UPI app list only inside the Android app, w
   };
   assert.equal((await open(true)).webview_intent, true, 'in the Android app: show GPay, PhonePe, Paytm and other UPI apps');
   assert.equal((await open(false)).webview_intent, undefined, 'in a normal browser Razorpay handles UPI by itself');
+  const shown = (await open(false)).config.display;                                // one plain list, no "Recommended" picks
+  assert.equal(shown.preferences.show_default_blocks, false);
+  assert.deepEqual(shown.blocks.all.instruments.map(item => item.method), ['upi', 'card', 'netbanking', 'wallet']);
 });
 
 test('"▶ See my reading": once payments are configured, a chooser offers "pay instead" alongside the free ad, and a real order is verified before unlocking', async () => {
