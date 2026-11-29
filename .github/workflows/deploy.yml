@@ -1,0 +1,74 @@
+name: Deploy to droplet
+
+# Every merge to main that touches the server or web app redeploys the DigitalOcean droplet, then checks the live
+# site is serving the new service-worker version. Needs one repository secret: DROPLET_SSH_KEY (a private key whose
+# public half is in the droplet's ~/.ssh/authorized_keys). Host, user and folder can be overridden with secrets.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "deploy/**"
+      - "pyproject.toml"
+      - "Dockerfile"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-droplet
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HOST: ${{ secrets.DROPLET_HOST || '139.59.66.1' }}
+      USER: ${{ secrets.DROPLET_USER || 'root' }}
+      APP_DIR: ${{ secrets.DROPLET_APP_DIR || '/root/Jyotisha-AI' }}
+      SITE: https://jyotisha.karthiktraders.store
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the deploy key is set
+        env:
+          KEY: ${{ secrets.DROPLET_SSH_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Add the DROPLET_SSH_KEY repository secret (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Set up SSH
+        env:
+          KEY: ${{ secrets.DROPLET_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -T 20 -H "$HOST" >> ~/.ssh/known_hosts
+
+      - name: Pull and rebuild on the droplet
+        run: |
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$USER@$HOST" "APP_DIR='$APP_DIR' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$APP_DIR"
+          git fetch origin main
+          git checkout main
+          git pull --ff-only origin main
+          docker compose -f deploy/digitalocean/docker-compose.yml --env-file .env up -d --build
+          docker image prune -f >/dev/null || true
+          git log --oneline -1
+          REMOTE
+
+      - name: Check the live site serves this version
+        run: |
+          expected=$(grep -o "jyotisha-v[0-9]*" src/jyotisha_ai/web/sw.js | head -1)
+          echo "Expecting $expected"
+          for attempt in $(seq 1 30); do
+            live=$(curl -fsS "$SITE/sw.js?ts=$(date +%s)" | grep -o "jyotisha-v[0-9]*" | head -1 || true)
+            echo "Attempt $attempt: live=$live"
+            if [ "$live" = "$expected" ]; then echo "Deployed $expected"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::Live site still serves '$live', expected '$expected'."
+          exit 1
