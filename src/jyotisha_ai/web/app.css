@@ -1,7 +1,7 @@
 /* Jyotirmaya AstroChat — night-sky and gold theme. Pure CSS (the page CSP blocks external fonts and images). */
 :root{
   --night:#150d2e;--night2:#2a1768;--plum:#6a2a8a;--gold:#f2c14e;--gold2:#e8a33d;--saffron:#ff7a29;--rose:#c2415b;
-  --cream:#fff8ec;--cream2:#fdeed2;--ink:#2a1d3f;--muted:#7a6b8c;--line:#efdcb8;--card:#ffffff;
+  --cream:#fff8ec;--cream2:#fdeed2;--ink:#2a1d3f;--muted:#66577a;--line:#efdcb8;--card:#ffffff;
   --good:#1f9d8a;--good2:#17806f;--bad:#d6453d;--bad2:#b2352f;--violet:#6d4fd1;
   --p-sun:#f08a24;--p-moon:#5b8bd9;--p-mars:#d6453d;--p-mercury:#2f9e6b;--p-jupiter:#d9a21b;--p-venus:#d1558f;--p-saturn:#5a4fcf;--p-rahu:#6b5b73;--p-ketu:#8a6d4b;
   --shadow:0 10px 30px rgba(42,23,104,.12);--radius:22px;
@@ -619,7 +619,7 @@ main,.app-page,.card{min-width:0}
 
 /* Dark mode: soft charcoal (not pure black) with gentle text, easy on the eyes at night. */
 :root[data-mode="dark"]{color-scheme:dark;
-  --surface:#23262d;--heading:#ece8f2;--ink:#e3e0ea;--muted:#a7a3b4;--line:#3a3e48;--cream:#2a2d34;--cream2:#30333b;--card:#23262d;
+  --surface:#23262d;--heading:#ece8f2;--ink:#e3e0ea;--muted:#c0bccb;--line:#3a3e48;--cream:#2a2d34;--cream2:#30333b;--card:#23262d;
   --page-a:#17191e;--page-b:#1c1f25;--nav-bg:rgba(35,38,45,.96);--nav-line:#3a3e48;--nav-shadow:0 10px 30px rgba(0,0,0,.45);--accent-soft:#3a3226}
 :root[data-mode="dark"][data-accent="teal"]{--accent-soft:#1f3532}
 :root[data-mode="dark"][data-accent="rose"]{--accent-soft:#3a2530}
@@ -875,7 +875,7 @@ main,.app-page,.card{min-width:0}
 
 /* ================= Mystic look (default): deep plum, pink glow, gold ornaments ================= */
 :root[data-skin="mystic"]{color-scheme:dark;
-  --surface:#22102e;--heading:#fbeefa;--ink:#f1e4f0;--muted:#c3a7c6;--line:#4a2650;--cream:#2b1438;--cream2:#331a40;--card:#22102e;
+  --surface:#22102e;--heading:#fbeefa;--ink:#f1e4f0;--muted:#dcc6de;--line:#4a2650;--cream:#2b1438;--cream2:#331a40;--card:#22102e;
   --page-a:#12061a;--page-b:#1d0a27;--nav-bg:rgba(30,12,40,.96);--nav-line:#5a2c5e;--nav-shadow:0 10px 30px rgba(0,0,0,.55);
   --gold:#e6c27a;--gold2:#c99a52;--orn:#b98a5c;
   --accent-a:#ff5ec4;--accent-b:#c42aa6;--accent-text:#fff;--accent-soft:#3a1640}
@@ -1485,3 +1485,11 @@ body.page-feature .masthead{display:none}
 /* Side menu: main items, then a smaller group for app settings */
 .side-item.minor{font-size:.88rem;opacity:.85;min-height:40px}
 .side-item:not(.minor)+.side-item.minor{margin-top:10px;border-top:1px solid rgba(var(--mg-rgb),.25);padding-top:12px}
+/* ---------- Readable for every age: a slightly larger base size, and a Large option in Appearance ---------- */
+html{font-size:17px}
+html[data-text="large"]{font-size:19.5px}
+.text-size button{font-weight:800}
+.art-card b,.art-card small{padding:0 8px}
+.art-card b{font-size:.9rem;overflow-wrap:anywhere;hyphens:auto}
+html[data-text="large"] .art-card b{font-size:.82rem}
+html[data-text="large"] .art-card small{font-size:.7rem}
