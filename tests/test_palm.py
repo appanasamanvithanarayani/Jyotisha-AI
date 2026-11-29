@@ -52,9 +52,9 @@ def test_the_photo_goes_to_the_ai_and_the_reading_comes_back_in_the_language(ai,
 def test_line_points_are_kept_when_well_formed_and_dropped_line_by_line_otherwise(ai, monkeypatch):
     points = {
         "heart": [[0.2, 0.3], [0.5, 0.28], [0.8, 0.32]],              # good: kept
-        "head": [[0.2, 0.5]],                                          # too short (needs 2..8): dropped
+        "head": [[0.2, 0.5]],                                          # too short (needs 2..10): dropped
         "life": [[0.3, 0.9], [1.4, 0.5]],                               # out of 0..1 range: dropped
-        "fate": [[0.5, 0.2], [0.5, 0.6], [0.5, 1.0], [0.5, 1.0], [0.5, 1.0], [0.5, 1.0], [0.5, 1.0], [0.5, 1.0], [0.5, 1.0]],  # too many: dropped
+        "fate": [[0.5, 0.2], [0.5, 0.6]] + [[0.5, 1.0]] * 9,              # too many (more than 10): dropped
     }
     monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: json.dumps({**GOOD, "points": points}))
     result = palm.reading(REQUEST)
@@ -111,3 +111,15 @@ def test_an_english_reply_to_a_telugu_reading_is_asked_again_in_telugu(ai, monke
 def test_in_language():
     assert palm.assistant.in_language("మీ హృదయ రేఖ", "te") and not palm.assistant.in_language("Your heart line", "te")
     assert palm.assistant.in_language("Your heart line", "en") and palm.assistant.in_language("आपकी रेखा", "hi")
+
+
+def test_the_paid_extras_mounts_and_remedies_are_kept_when_clean(ai, monkeypatch):
+    remedies = ["Light a lamp for Lord Shiva on Mondays and sit quietly for a few minutes.", "Wear something white on Mondays.", "short",
+                "Give water to birds every morning; small kindness steadies the heart line's restlessness.", "Buy a costly gemstone for luck.", "Extra fifth remedy that is long enough."]
+    monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: json.dumps({**GOOD, "mounts": TEXT, "remedies": remedies}))
+    found = palm.reading(REQUEST)["reading"]
+    assert found["mounts"] == TEXT.strip()
+    assert found["remedies"] == [remedies[0], remedies[1], remedies[3], remedies[5]]   # too short and the gemstone dropped, at most 4
+    monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: json.dumps({**GOOD, "mounts": 7, "remedies": "not a list"}))
+    found = palm.reading(REQUEST)["reading"]
+    assert "mounts" not in found and "remedies" not in found        # odd extras never fail the reading itself

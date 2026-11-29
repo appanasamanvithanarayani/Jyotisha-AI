@@ -303,6 +303,7 @@
         ready: 'Your palm photo is ready.', see: '▶ See my reading', again: 'Scan again', askAi: 'Ask AI about my palm', share: 'Share', privacy: 'Your photo is used only for this reading and is not saved.',
         askQ: 'My palm reading says: “{summary}” What should I focus on now?',
         rekhaNote: 'These lines are the AI’s best guess from your photo, shown as a guide — not an exact trace.',
+        remediesTab: 'Remedies', mounts: 'Mounts of your palm', remedies: 'Remedies for you',
         tease: '✨ Curious what your Heart and Fate lines reveal?', teaseButton: 'See my full palm reading' },
       tarot: { card: ['Tarot', 'Ask the cards about love, career, money…'], title: 'Tarot', ask: 'What do you want to ask the cards?',
         topics: { love: 'Love', career: 'Career', money: 'Money', health: 'Health', luck: 'Luck', family: 'Family' },
@@ -413,6 +414,7 @@
         ready: 'మీ అరచేయి ఫోటో సిద్ధం.', see: '▶ నా రీడింగ్ చూడండి', again: 'మళ్ళీ స్కాన్', askAi: 'నా అరచేయి గురించి AIని అడగండి', share: 'షేర్', privacy: 'మీ ఫోటో ఈ ఒక్క పఠనానికే వాడబడుతుంది, సేవ్ చేయబడదు.',
         askQ: 'నా హస్త రేఖా పఠనం ఇలా చెప్పింది: “{summary}” ఇప్పుడు నేను దేనిపై దృష్టి పెట్టాలి?',
         rekhaNote: 'ఈ గీతలు మీ ఫోటో నుండి AI అంచనా వేసినవి, మార్గదర్శనం కోసం మాత్రమే — ఖచ్చితమైన రేఖలు కావు.',
+        remediesTab: 'పరిహారాలు', mounts: 'అరచేతి పర్వతాలు', remedies: 'మీకు పరిహారాలు',
         tease: '✨ మీ హృదయ మరియు అదృష్ట రేఖలు ఏమి చెబుతున్నాయో తెలుసుకోవాలా?', teaseButton: 'నా పూర్తి హస్త రేఖా ఫలితం చూడండి' },
       tarot: { card: ['టారో', 'ప్రేమ, ఉద్యోగం, డబ్బు గురించి కార్డులను అడగండి'], title: 'టారో', ask: 'కార్డులను ఏమి అడగాలనుకుంటున్నారు?',
         topics: { love: 'ప్రేమ', career: 'ఉద్యోగం', money: 'డబ్బు', health: 'ఆరోగ్యం', luck: 'అదృష్టం', family: 'కుటుంబం' },
@@ -523,6 +525,7 @@
         ready: 'आपकी हथेली की फ़ोटो तैयार है।', see: '▶ मेरी रीडिंग देखें', again: 'फिर स्कैन करें', askAi: 'मेरी हथेली के बारे में AI से पूछें', share: 'शेयर', privacy: 'आपकी फ़ोटो सिर्फ़ इसी पठन के लिए है और सेव नहीं होती।',
         askQ: 'मेरी हस्त रेखा पठन कहती है: “{summary}” अब मुझे किस पर ध्यान देना चाहिए?',
         rekhaNote: 'ये रेखाएँ आपकी फोटो से AI के अनुमान पर आधारित हैं, केवल मार्गदर्शन के लिए — सटीक रेखाएँ नहीं।',
+        remediesTab: 'उपाय', mounts: 'हथेली के पर्वत', remedies: 'आपके लिए उपाय',
         tease: '✨ जानना चाहते हैं आपकी हृदय और भाग्य रेखा क्या कहती है?', teaseButton: 'मेरी पूरी हस्तरेखा देखें' },
       tarot: { card: ['टैरो', 'प्रेम, करियर, पैसे के बारे में कार्ड से पूछें'], title: 'टैरो', ask: 'आप कार्ड से क्या पूछना चाहते हैं?',
         topics: { love: 'प्रेम', career: 'करियर', money: 'पैसा', health: 'सेहत', luck: 'भाग्य', family: 'परिवार' },
@@ -2293,8 +2296,14 @@
     for (const line of ['life', 'fate', 'head', 'heart']) {   // draw order only; stable regardless of key order from the AI
       const path = points[line];
       if (!path || path.length < 2) continue;
-      const d = path.map((p, i) => `${i ? 'L' : 'M'}${(p[0] * width).toFixed(1)} ${(p[1] * height).toFixed(1)}`).join(' ');
-      svg.appendChild(svgEl('path', { d, class: `rekha-line rekha-${line}`, stroke: REKHA_COLORS[line], 'stroke-width': 3, 'pathLength': 1 }));
+      // A smooth curve through the points (each corner rounded via the midpoints), drawn twice: a soft wide glow, then the line.
+      const xy = path.map(p => [p[0] * width, p[1] * height]), at = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+      let d = `M${at(xy[0])}`;
+      for (let i = 1; i < xy.length - 1; i += 1) d += ` Q${at(xy[i])} ${at([(xy[i][0] + xy[i + 1][0]) / 2, (xy[i][1] + xy[i + 1][1]) / 2])}`;
+      d += ` L${at(xy[xy.length - 1])}`;
+      const thick = Math.max(3, Math.round(Math.min(width, height) / 160));
+      svg.appendChild(svgEl('path', { d, class: 'rekha-glow', stroke: REKHA_COLORS[line], 'stroke-width': thick * 3 }));
+      svg.appendChild(svgEl('path', { d, class: `rekha-line rekha-${line}`, stroke: REKHA_COLORS[line], 'stroke-width': thick, 'pathLength': 1 }));
     }
   }
   // The photo plus, when the AI traced any lines, a same-size SVG over it; 'contain' (not the plain preview's 'cover')
@@ -2493,20 +2502,31 @@
       const tabNames = copy.tabs || TOOLS_COPY.en.palm.tabs;
       const palmContext = `${localIso(new Date())}-${palmState.hand}`;
       const palmUnlocked = contentUnlocked('palm_detailed', palmContext);
-      const groups = palmUnlocked ? [['life', 'summary'], ['heart'], ['head', 'fate']] : [['life', 'summary']];
-      const icons = { heart: '❤️', head: '🧠', life: '🌱', fate: '⭐', summary: '✨' };
+      const extras = ['mounts', 'remedies'].filter(key => reading[key]);
+      const groups = palmUnlocked ? [['life', 'summary'], ['heart'], ['head', 'fate'], ...(extras.length ? [extras] : [])] : [['life', 'summary']];
+      const icons = { heart: '❤️', head: '🧠', life: '🌱', fate: '⭐', summary: '✨', mounts: '⛰️', remedies: '🪔' };
+      const heading = key => (key === 'mounts' || key === 'remedies' ? copy[key] || TOOLS_COPY.en.palm[key] : copy.lines[key]);
       const tabs = el('div', 'tabs-line'); tabs.setAttribute('role', 'tablist');
       const panels = groups.map((keys, index) => {
         const panel = el('div', 'palm-panel'); panel.hidden = index !== palmState.tab;
         for (const key of keys) {
-          const sec = el('section', `palm-sec${key === 'summary' ? ' summary' : ''}`);
-          sec.append(el('h4', null, `${icons[key]} ${copy.lines[key]}`), el('p', null, reading[key]));
+          const sec = el('section', `palm-sec${key === 'summary' ? ' summary' : ''}${key === 'remedies' ? ' remedies' : ''}`);
+          sec.appendChild(el('h4', null, `${icons[key]} ${heading(key)}`));
+          if (Array.isArray(reading[key])) {
+            const list = el('ul', 'palm-remedies');
+            for (const item of reading[key]) list.appendChild(el('li', null, item));
+            sec.appendChild(list);
+            lines.push(`${icons[key]} ${heading(key)}\n${reading[key].map(item => `• ${item}`).join('\n')}`);
+          } else {
+            sec.appendChild(el('p', null, reading[key]));
+            lines.push(`${icons[key]} ${heading(key)}\n${reading[key]}`);
+          }
           panel.appendChild(sec);
-          lines.push(`${icons[key]} ${copy.lines[key]}\n${reading[key]}`);
         }
         return panel;
       });
-      tabNames.slice(0, groups.length).forEach((name, index) => {
+      const allTabs = [...tabNames, copy.remediesTab || TOOLS_COPY.en.palm.remediesTab];
+      allTabs.slice(0, groups.length).forEach((name, index) => {
         const button = el('button', index === palmState.tab ? 'on' : '', name); button.type = 'button';
         button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', index === palmState.tab ? 'true' : 'false');
         button.addEventListener('click', () => {
@@ -2516,6 +2536,14 @@
         });
         tabs.appendChild(button);
       });
+      // Before paying, the paid tabs are there but locked: it is plain to see what the detailed reading adds.
+      if (!palmUnlocked && paidAddonsActive()) {
+        for (const name of allTabs.slice(1)) {
+          const locked = el('button', 'locked', name); locked.type = 'button';   // .locked draws the padlock
+          locked.addEventListener('click', () => revealOffer('palm_detailed'));
+          tabs.appendChild(locked);
+        }
+      }
       box.appendChild(tabs);
       panels.forEach(panel => box.appendChild(panel));
       if (!palmUnlocked) {
@@ -4584,7 +4612,9 @@
     // it is away. Keep only what is needed to show the paid result without asking the user to redo anything —
     // never a photo, never typed-in partner details beyond what is already saved.
     if (productId === 'palm_detailed' && palmState.reading) {
-      resume.palm = { hand: palmState.hand, reading: palmState.reading, status: palmState.status };
+      // The photo too (only on this phone, only until the paid reading reopens), so its traced lines are not lost.
+      resume.palm = { hand: palmState.hand, reading: palmState.reading, status: palmState.status,
+        preview: typeof palmState.preview === 'string' && palmState.preview.length < 900000 ? palmState.preview : null };
     } else if (productId === 'rashiphal_forecast_7d' || productId === 'rashiphal_forecast_month') {
       resume.rashi = { selectedDate: state.selectedDate, rashiPick: state.rashiPick || null, view: { year: state.view.year, month: state.view.month } };
     } else if (productId === 'tarot_detailed' && tarot.chosen && tarot.chosen.length === 3) {
@@ -4611,7 +4641,8 @@
     if (productId === 'palm_detailed' && resume.palm && resume.palm.reading) {
       palmState.hand = resume.palm.hand === 'left' ? 'left' : 'right';
       palmState.reading = resume.palm.reading; palmState.status = resume.palm.status || 'ok';
-      palmState.step = 'result'; palmState.tab = 0; palmState.preview = null;
+      palmState.step = 'result'; palmState.tab = 0;
+      palmState.preview = typeof resume.palm.preview === 'string' && resume.palm.preview.startsWith('data:image/') ? resume.palm.preview : null;
       showPage('palm'); renderPalm();
     } else if ((productId === 'rashiphal_forecast_7d' || productId === 'rashiphal_forecast_month') && resume.rashi) {
       const kind = productId === 'rashiphal_forecast_month' ? 'month' : 'week', view = resume.rashi.view;
@@ -4813,6 +4844,7 @@
       const ok = await purchaseProduct(productId, contextId);
       button.disabled = false;
       if (ok) { if (onUnlock) onUnlock(); clearPurchaseResume(productId); }
+      else if (productId === 'palm_detailed') clearPurchaseResume(productId);   // cancelled: do not keep the palm photo on the phone
     });
     card.appendChild(button); return card;
   }

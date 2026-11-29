@@ -1167,6 +1167,34 @@ test('the week pop-up uses today’s AI-written lines for the sign, a different 
   assert.notEqual(seen[0], seen[1], 'never the same line twice in a row');
 });
 
+test('Palm: before paying the extra tabs are visibly locked; after paying Love, Career and Remedies (mounts + remedies) open', async () => {
+  const reading = { heart: 'H.', head: 'He.', life: 'L.', fate: 'F.', summary: 'S.', mounts: 'Your Venus mount is full.',
+    remedies: ['Light a lamp on Mondays.', 'Give water to birds each morning.'], points: { heart: [[0.2, 0.3], [0.5, 0.28], [0.8, 0.32]] } };
+  const payments = { provider: 'google_play', products: { palm_detailed: { title: 'Detailed palm guidance', price_rs: 5 } } };
+  const play = { getProducts: async () => ({ products: [{ productId: 'palm_detailed', formattedPrice: '₹5.00' }] }), purchase: async () => ({ purchaseToken: 'token-palm-tabs' }), completePurchase: async () => true };
+  const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }), payments, capacitor: { Plugins: { PlayBilling: play } }, palm: { status: 'ok', reading } });
+  await settle(); await settle();
+  const inputs = fakeCamera(app);
+  homeCard(app, 'Palm reading').listeners.click();
+  app.element('palmread').children.find(item => item.className === 'palm-scan').listeners.click();
+  inputs[0].files = [{ name: 'palm.jpg' }];
+  await inputs[0].listeners.change(); await settle(); await settle();
+  const tabs = () => app.element('palmread').children.find(item => item.className === 'tabs-line').children;
+  assert.deepEqual(tabs().map(tab => tab.textContent), ['Palm', 'Love', 'Career', 'Remedies'], 'the paid parts are there, locked');
+  assert.deepEqual(tabs().map(tab => tab.className), ['on', 'locked', 'locked', 'locked']);
+  tabs()[3].listeners.click();                                                     // a locked tab takes you to the offer
+  const offer = app.element('palmread').children.find(item => item.className === 'premium-offer');
+  offer.children[offer.children.length - 1].listeners.click();
+  await settle(); await settle();
+  assert.deepEqual(tabs().map(tab => tab.textContent), ['Palm', 'Love', 'Career', 'Remedies'], 'paid: all four open');
+  const panels = app.element('palmread').children.filter(item => item.className === 'palm-panel');
+  const last = panels[3].children;
+  assert.match(last[0].children[0].textContent, /Mounts of your palm/);
+  assert.equal(last[0].children[1].textContent, 'Your Venus mount is full.');
+  assert.match(last[1].children[0].textContent, /Remedies for you/);
+  assert.deepEqual(last[1].children[1].children.map(item => item.textContent), ['Light a lamp on Mondays.', 'Give water to birds each morning.']);
+});
+
 test('the same engagement pop-up pattern nudges toward the paid detailed Palm reading while someone is reading their result', async () => {
   const reading = { heart: 'H.', head: 'He.', life: 'L.', fate: 'F.', summary: 'S.' };
   const payments = { provider: 'google_play', products: { palm_detailed: { title: 'Detailed palm guidance', price_rs: 5 } } };

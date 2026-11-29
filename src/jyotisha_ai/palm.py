@@ -29,13 +29,18 @@ PROMPT = (
     "{{\"palm\": false}}. If it does, reply with a JSON object with \"palm\": true and these keys, each 40 to 90 words in "
     "{language}: \"heart\" (heart line: love and emotions), \"head\" (head line: thinking and decisions), \"life\" (life "
     "line: energy and vitality; never about how long one lives), \"fate\" (fate line: work and life path; if faint or "
-    "absent, say so gently), \"summary\" (60 to 110 words: overall nature and one kind piece of advice). "
+    "absent, say so gently), \"summary\" (60 to 110 words: overall nature and one kind piece of advice), "
+    "\"mounts\" (50 to 100 words: the mounts you can see, such as Venus, Jupiter, Saturn, Sun, Mercury and Moon, and what "
+    "their fullness traditionally suggests), \"remedies\" (a list of 3 or 4 simple traditional remedies or daily "
+    "practices, each 12 to 35 words, chosen for what you see in THIS palm: a prayer or mantra, a day of the week, a "
+    "colour, a small habit or act of kindness; never gemstones, paid rituals or anything costly). "
     "Also add a \"points\" object with one key per line you can actually trace on THIS photo (\"heart\", \"head\", "
     "\"life\", \"fate\"; leave out any line that is too faint or not visible, rather than guess blindly). Each value is "
-    "a list of 3 to 6 [x, y] pairs that trace that line's path across the palm in order from where it starts to where "
+    "a list of 5 to 8 [x, y] pairs that trace that line's path across the palm in order from where it starts to where "
     "it ends, as fractions of the photo (x: 0 at the photo's left edge to 1 at its right edge; y: 0 at the top to 1 at "
     "the bottom). Give your honest best visual estimate of where that line runs in this exact photo; it will be drawn "
-    "over the photo as an approximate guide, not a certified trace, so only include a line you can really see. "
+    "over the photo as an approximate guide, not a certified trace. Always trace the heart, head and life lines (every "
+    "open palm shows them); add the fate line only if you can see it. "
     "Write every value in {language}, in the {language} script; do not write the values in English."
 )
 # Sent on a second try when the first reply came back in English instead of the user's language.
@@ -81,7 +86,7 @@ def _line_points(raw: dict) -> dict[str, list[list[float]]]:
     cleaned: dict[str, list[list[float]]] = {}
     for line in LINES:
         path = points.get(line)
-        if not isinstance(path, list) or not 2 <= len(path) <= 8:
+        if not isinstance(path, list) or not 2 <= len(path) <= 10:
             continue
         good = []
         for point in path:
@@ -111,6 +116,18 @@ def validate(raw: object) -> dict | None:
             return None
         reading[key] = text
     reading["points"] = _line_points(raw)
+    # The paid extras: kept only when clean, so an odd extra never fails the whole reading.
+    mounts = raw.get("mounts")
+    if isinstance(mounts, str):
+        mounts = " ".join(mounts.split())
+        if MIN_CHARS <= len(mounts) <= MAX_CHARS and not BANNED.search(mounts):
+            reading["mounts"] = mounts
+    remedies = raw.get("remedies")
+    if isinstance(remedies, list):
+        clean = [" ".join(item.split()) for item in remedies if isinstance(item, str)]
+        clean = [item for item in clean if 15 <= len(item) <= 300 and not BANNED.search(item)][:4]
+        if clean:
+            reading["remedies"] = clean
     return reading
 
 
