@@ -288,7 +288,7 @@
         year: 'Your year {year}: number {n}', lucky: 'Lucky for you', luckyNumbers: 'Numbers', luckyDays: 'Days', luckyColours: 'Colours',
         askAi: 'Ask AI about my numbers', askQ: 'My numerology Moolank is {m} and Bhagyank is {b}. What do these numbers say about my career and relationships?', share: 'Share',
         note: 'Numerology is a traditional system for reflection, not a certainty.' },
-      menu: { title: 'Menu', open: 'Open menu', close: 'Close menu', home: 'Home', panchang: 'Today’s Panchang', appearance: 'Appearance', privacy: 'Privacy and terms', back: 'Back', shareReading: 'Share', shareApp: 'Share app', rateApp: 'Rate app', funFact: 'FUN FACT', listen: 'Listen', chips: { palm: 'Read my palm', tarot: 'Pick tarot cards', lifeguide: 'My Life Guide', numbers: 'My numbers', signmatch: 'Match two signs' }, shareLine: 'Your Vedic astrologer in your pocket: Panchang, Kundli, Rashiphal, Palm and Tarot in your language.' },
+      menu: { title: 'Menu', open: 'Open menu', close: 'Close menu', home: 'Home', panchang: 'Today’s Panchang', panchangFest: 'Panchang & festivals', appearance: 'Appearance', privacy: 'Privacy and terms', back: 'Back', shareReading: 'Share', shareApp: 'Share app', rateApp: 'Rate app', funFact: 'FUN FACT', listen: 'Listen', chips: { palm: 'Read my palm', tarot: 'Pick tarot cards', lifeguide: 'My Life Guide', numbers: 'My numbers', signmatch: 'Match two signs' }, shareLine: 'Your Vedic astrologer in your pocket: Panchang, Kundli, Rashiphal, Palm and Tarot in your language.' },
       palm: { card: ['Palm reading', 'Scan your palm with the camera'], title: 'Palm Analysis', step: 'Step 1 · Pick a hand', left: 'Left palm', right: 'Right palm',
         tipsTitle: 'Tips for a clear scan', tips: ['Use soft, bright light', 'Hold your palm flat, fingers spread', 'Keep your full hand inside the frame'],
         scan: 'Scan', reading: 'Reading your palm…', notPalm: 'We could not see a palm clearly. Try again in bright light with your whole palm in the photo.',
@@ -397,7 +397,7 @@
         year: 'మీ {year} సంవత్సరం: సంఖ్య {n}', lucky: 'మీకు అదృష్టం', luckyNumbers: 'సంఖ్యలు', luckyDays: 'రోజులు', luckyColours: 'రంగులు',
         askAi: 'నా సంఖ్యల గురించి AIని అడగండి', askQ: 'నా మూలాంకం {m}, భాగ్యాంకం {b}. ఈ సంఖ్యలు నా ఉద్యోగం, బంధాల గురించి ఏం చెబుతున్నాయి?', share: 'షేర్ చేయండి',
         note: 'సంఖ్యా శాస్త్రం ఆలోచనకు ఒక సంప్రదాయ మార్గం మాత్రమే, ఖచ్చితమైనది కాదు.' },
-      menu: { title: 'మెనూ', open: 'మెనూ తెరవండి', close: 'మెనూ మూసివేయండి', home: 'హోమ్', panchang: 'నేటి పంచాంగం', appearance: 'రూపం', privacy: 'గోప్యత, నిబంధనలు', back: 'వెనుకకు', shareReading: 'షేర్', shareApp: 'యాప్ షేర్ చేయండి', rateApp: 'యాప్‌కు రేటింగ్ ఇవ్వండి', funFact: 'తెలుసా?', listen: 'వినండి', chips: { palm: 'నా అరచేతి రేఖలు', tarot: 'టారో కార్డులు', lifeguide: 'నా లైఫ్ గైడ్', numbers: 'నా సంఖ్యలు', signmatch: 'రాశి పొంతన' }, shareLine: 'మీ జేబులో మీ వైదిక జ్యోతిష్కుడు: పంచాంగం, జాతకం, రాశి ఫలాలు, హస్త రేఖలు, టారో మీ భాషలో.' },
+      menu: { title: 'మెనూ', open: 'మెనూ తెరవండి', close: 'మెనూ మూసివేయండి', home: 'హోమ్', panchang: 'నేటి పంచాంగం', panchangFest: 'పంచాంగం & పండుగలు', appearance: 'రూపం', privacy: 'గోప్యత, నిబంధనలు', back: 'వెనుకకు', shareReading: 'షేర్', shareApp: 'యాప్ షేర్ చేయండి', rateApp: 'యాప్‌కు రేటింగ్ ఇవ్వండి', funFact: 'తెలుసా?', listen: 'వినండి', chips: { palm: 'నా అరచేతి రేఖలు', tarot: 'టారో కార్డులు', lifeguide: 'నా లైఫ్ గైడ్', numbers: 'నా సంఖ్యలు', signmatch: 'రాశి పొంతన' }, shareLine: 'మీ జేబులో మీ వైదిక జ్యోతిష్కుడు: పంచాంగం, జాతకం, రాశి ఫలాలు, హస్త రేఖలు, టారో మీ భాషలో.' },
       palm: { card: ['హస్త రేఖలు', 'కెమెరాతో మీ అరచేతిని స్కాన్ చేయండి'], title: 'హస్త రేఖా విశ్లేషణ', step: 'దశ 1 · చేయి ఎంచుకోండి', left: 'ఎడమ అరచేయి', right: 'కుడి అరచేయి',
         tipsTitle: 'స్పష్టమైన స్కాన్ కోసం', tips: ['మంచి వెలుతురులో తీయండి', 'అరచేయి చదునుగా, వేళ్లు విడదీసి ఉంచండి', 'పూర్తి చేయి ఫ్రేమ్‌లో ఉండాలి'],
         scan: 'స్కాన్', reading: 'మీ అరచేతిని చదువుతున్నాం…', notPalm: 'అరచేయి స్పష్టంగా కనిపించలేదు. మంచి వెలుతురులో పూర్తి అరచేయి కనిపించేలా మళ్ళీ ప్రయత్నించండి.',
@@ -506,7 +506,7 @@
         year: 'आपका {year} साल: अंक {n}', lucky: 'आपके लिए शुभ', luckyNumbers: 'अंक', luckyDays: 'दिन', luckyColours: 'रंग',
         askAi: 'मेरे अंकों के बारे में AI से पूछें', askQ: 'मेरा मूलांक {m} और भाग्यांक {b} है। ये अंक मेरे करियर और रिश्तों के बारे में क्या कहते हैं?', share: 'शेयर करें',
         note: 'अंक ज्योतिष सोचने का एक पारंपरिक तरीका है, निश्चितता नहीं।' },
-      menu: { title: 'मेनू', open: 'मेनू खोलें', close: 'मेनू बंद करें', home: 'होम', panchang: 'आज का पंचांग', appearance: 'रूप', privacy: 'गोपनीयता और शर्तें', back: 'वापस', shareReading: 'शेयर', shareApp: 'ऐप शेयर करें', rateApp: 'ऐप को रेट करें', funFact: 'क्या आप जानते हैं?', listen: 'सुनें', chips: { palm: 'मेरी हथेली पढ़ें', tarot: 'टैरो कार्ड चुनें', lifeguide: 'मेरी लाइफ़ गाइड', numbers: 'मेरे अंक', signmatch: 'राशि मिलान' }, shareLine: 'आपकी जेब में आपका वैदिक ज्योतिषी: पंचांग, कुंडली, राशिफल, हस्त रेखा और टैरो आपकी भाषा में।' },
+      menu: { title: 'मेनू', open: 'मेनू खोलें', close: 'मेनू बंद करें', home: 'होम', panchang: 'आज का पंचांग', panchangFest: 'पंचांग और त्योहार', appearance: 'रूप', privacy: 'गोपनीयता और शर्तें', back: 'वापस', shareReading: 'शेयर', shareApp: 'ऐप शेयर करें', rateApp: 'ऐप को रेट करें', funFact: 'क्या आप जानते हैं?', listen: 'सुनें', chips: { palm: 'मेरी हथेली पढ़ें', tarot: 'टैरो कार्ड चुनें', lifeguide: 'मेरी लाइफ़ गाइड', numbers: 'मेरे अंक', signmatch: 'राशि मिलान' }, shareLine: 'आपकी जेब में आपका वैदिक ज्योतिषी: पंचांग, कुंडली, राशिफल, हस्त रेखा और टैरो आपकी भाषा में।' },
       palm: { card: ['हस्त रेखा', 'कैमरे से अपनी हथेली स्कैन करें'], title: 'हस्त रेखा विश्लेषण', step: 'चरण 1 · हाथ चुनें', left: 'बाईं हथेली', right: 'दाईं हथेली',
         tipsTitle: 'साफ़ स्कैन के लिए', tips: ['अच्छी रोशनी में लें', 'हथेली सीधी, उँगलियाँ फैलाकर रखें', 'पूरा हाथ फ्रेम में रखें'],
         scan: 'स्कैन', reading: 'आपकी हथेली पढ़ रहे हैं…', notPalm: 'हथेली साफ़ नहीं दिखी। अच्छी रोशनी में पूरी हथेली दिखाते हुए फिर कोशिश करें।',
@@ -2545,26 +2545,21 @@
   let menuHistory = false;   // the open menu added a history step (so the phone's Back closes it)
   function menuItems() {
     const text = toolText(), copy = text.tools, menu = text.menu || TOOLS_COPY.en.menu;
+    // Short on purpose: the main things people come for, then the app settings (smaller). Every other feature is a
+    // tile on Home, one tap away, so the menu does not repeat all of them.
     return [
       ['home', '🏠', menu.home, () => showPage('home')],
+      ['calendar', '📅', menu.panchangFest || TOOLS_COPY.en.menu.panchangFest, toPanchang],
+      ['rashi', '🔮', copy.rashi[0], () => showPage('rashi')],
       ['chat', '💬', copy.chat[0], () => showPage('chat')],
       ['kundli', '📜', copy.jathakam[0], openJathakam],
-      ['lifeguide', '⚖️', lgCopy().card[0], openLifeGuide],
-      ['rashi', '🔮', copy.rashi[0], () => showPage('rashi')],
-      ['moon', '🌙', moonCopy().card[0], openMoonSign],
+      ['relationship', '💞', copy.match[0], () => openTool('relationship')],
       ['palm', '✋', palmCopy().card[0], openPalm],
       ['tarot', '🃏', tarotCopy().card[0], openTarot],
-      ['numbers', '🔢', numCopy().card[0], openNumerology],
-      ['relationship', '💞', copy.match[0], () => openTool('relationship')],
-      ['signmatch', '💑', smCopy().card[0], openSignMatch],
-      ['doshas', '🧿', copy.doshas[0], () => openTool('kundli', 'doshas')],
-      ['dasha', '⏳', copy.dasha[0], () => openTool('kundli', 'dasha')],
-      ['calendar', '🪔', copy.festivals[0], () => showPage('calendar')],
-      ['panchang', '🌅', menu.panchang, toPanchang],
-      ['look', '🎨', menu.appearance, () => { renderLookPanel(); $('theme-panel').hidden = false; }],
-      ['share', '📤', menu.shareApp || TOOLS_COPY.en.menu.shareApp, shareApp],
-      ['rate', '⭐', menu.rateApp || TOOLS_COPY.en.menu.rateApp, rateApp],
-      ['privacy', '🔒', menu.privacy, () => { try { window.location.href = '/privacy'; } catch (_error) { /* optional */ } }],
+      ['look', '🎨', menu.appearance, () => { renderLookPanel(); $('theme-panel').hidden = false; }, 'minor'],
+      ['share', '📤', menu.shareApp || TOOLS_COPY.en.menu.shareApp, shareApp, 'minor'],
+      ['rate', '⭐', menu.rateApp || TOOLS_COPY.en.menu.rateApp, rateApp, 'minor'],
+      ['privacy', '🔒', menu.privacy, () => { try { window.location.href = '/privacy'; } catch (_error) { /* optional */ } }, 'minor'],
     ];
   }
   const PLAY_URL = 'https://play.google.com/store/apps/details?id=store.karthiktraders.jyotisha';
@@ -2646,8 +2641,8 @@
     $('side-title').textContent = menu.title;
     $('menu-btn').setAttribute('aria-label', menu.open);
     $('side-close').setAttribute('aria-label', menu.close);
-    $('side-list').replaceChildren(...menuItems().map(([key, icon, label, go]) => {
-      const item = el('button', `side-item${key === currentPage ? ' on' : ''}`); item.type = 'button';
+    $('side-list').replaceChildren(...menuItems().map(([key, icon, label, go, kind]) => {
+      const item = el('button', `side-item${kind ? ` ${kind}` : ''}${key === currentPage ? ' on' : ''}`); item.type = 'button';
       item.append(el('span', 'side-icon', icon), el('span', null, label));
       item.addEventListener('click', () => chooseFromMenu(go));
       return item;
