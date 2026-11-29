@@ -1416,13 +1416,24 @@ body.page-feature .masthead{display:none}
 /* Rashiphal screens: back link, today's header, forecast buttons, pay screen */
 .rashi-back{display:inline-block;margin:0 0 8px;font-weight:600}
 #rashi .rashi-reading-title{text-align:start}
-.rashi-more{display:grid;gap:10px;margin:16px 0 4px}
-.rashi-more-btn{width:100%}
-.rashi-more-btn.tease::after{content:" ✨"}
-.rashi-see-today{width:100%;margin-top:10px}
 .rashi-unlock{text-align:center;padding:22px 18px}
 .rashi-unlock-icon{font-size:3rem;line-height:1;margin-bottom:6px}
 .rashi-unlock p{font-size:1rem;margin:10px 0}
-.rashi-unlock .rashi-pay{width:100%;margin-top:12px}
 #rashi .rashi-unlock .rashi-reading-title{text-align:center;margin:0}
-.rashi-planets-btn{width:100%;margin-top:14px}
+/* Small pill buttons: sized to their text, never full-width or sticky like the big .palm-scan call-to-action */
+.cute-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 16px;border:0;border-radius:999px;
+  font:inherit;font-size:.88rem;font-weight:700;line-height:1.2;color:#fff;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(90deg,var(--mg-a),var(--mg-b));box-shadow:0 4px 12px rgba(var(--mg-rgb),.28);transition:transform .12s ease}
+.cute-btn:active{transform:scale(.96)}
+.cute-btn[disabled]{opacity:.6;box-shadow:none}
+.cute-btn.soft{background:rgba(var(--mg-rgb),.12);color:inherit;box-shadow:inset 0 0 0 1px rgba(var(--mg-rgb),.45)}
+.rashi-see-today{display:flex;margin:12px auto 0}
+.rashi-planets-btn{display:flex;margin:14px auto 0}
+.rashi-more{margin:14px 0 4px;text-align:center}
+.rashi-more-label{margin:0 0 8px;font-size:.88rem;opacity:.85}
+.rashi-more-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.rashi-unlock .rashi-pay{display:flex;margin:14px auto 0;padding:9px 26px;font-size:.95rem}
+.rashi-unlock small{display:block}
+/* Ask AI about my day: a neat pill under the reading, not a full-width slab */
+.rashi-actions .rashi-ask{align-self:center;min-height:38px;padding:8px 18px;border-radius:999px;font-size:.88rem;font-weight:700}
+:root[data-skin="mystic"] .rashi-actions .rashi-ask{box-shadow:0 4px 12px rgba(var(--mg-rgb),.28)}
