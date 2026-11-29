@@ -49,6 +49,7 @@
       "changeLanguageAria": "Change language",
       "home": "Home",
       "navCalendar": "Festivals",
+      "navPanchang": "Panchang",
       "festCalTitle": "Festivals & Calendar",
       "kundli": "Kundli",
       "ask": "Ask",

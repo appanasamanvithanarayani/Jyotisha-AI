@@ -49,6 +49,7 @@
       "changeLanguageAria": "भाषा बदला",
       "home": "मुख्यपृष्ठ",
       "navCalendar": "सण",
+      "navPanchang": "पंचांग",
       "festCalTitle": "सण आणि दिनदर्शिका",
       "kundli": "कुंडली",
       "ask": "विचारा",

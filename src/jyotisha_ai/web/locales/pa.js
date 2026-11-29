@@ -49,6 +49,7 @@
       "changeLanguageAria": "ਭਾਸ਼ਾ ਬਦਲੋ",
       "home": "ਮੁੱਖ ਪੰਨਾ",
       "navCalendar": "ਤਿਉਹਾਰ",
+      "navPanchang": "ਪੰਚਾਂਗ",
       "festCalTitle": "ਤਿਉਹਾਰ ਅਤੇ ਕੈਲੰਡਰ",
       "kundli": "ਕੁੰਡਲੀ",
       "ask": "ਪੁੱਛੋ",

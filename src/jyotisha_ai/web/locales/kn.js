@@ -49,6 +49,7 @@
       "changeLanguageAria": "ಭಾಷೆ ಬದಲಿಸಿ",
       "home": "ಮುಖಪುಟ",
       "navCalendar": "ಹಬ್ಬಗಳು",
+      "navPanchang": "ಪಂಚಾಂಗ",
       "festCalTitle": "ಹಬ್ಬಗಳು & ಕ್ಯಾಲೆಂಡರ್",
       "kundli": "ಜಾತಕ",
       "ask": "ಕೇಳಿ",

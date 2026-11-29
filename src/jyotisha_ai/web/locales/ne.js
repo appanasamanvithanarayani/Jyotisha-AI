@@ -49,6 +49,7 @@
       "changeLanguageAria": "भाषा परिवर्तन गर्नुहोस्",
       "home": "गृहपृष्ठ",
       "navCalendar": "चाडपर्व",
+      "navPanchang": "पञ्चाङ्ग",
       "festCalTitle": "चाडपर्व र पात्रो",
       "kundli": "कुण्डली",
       "ask": "सोध्नुहोस्",

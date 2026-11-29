@@ -238,7 +238,7 @@ details.fold>div,details.fold>table{margin-bottom:12px}
 .relationship-score progress{width:100%;height:12px;accent-color:var(--saffron)}
 .relationship-score small{color:var(--muted)}
 #relationship-note{line-height:1.5}
-.bottom-nav{position:fixed;z-index:40;bottom:calc(12px + var(--ad-height,0px));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 20px));display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;
+.bottom-nav{position:fixed;z-index:40;bottom:calc(12px + var(--ad-height,0px));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 20px));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;
   border-radius:24px;background:var(--nav-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--nav-shadow);border:1px solid var(--nav-line)}
 .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 2px;border-radius:18px;color:#cdbfeb;text-decoration:none;font-size:clamp(.6rem,2.5vw,.7rem);font-weight:750;transition:all .2s}
 .bottom-nav a span:not([aria-hidden="true"]){max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1443,3 +1443,26 @@ body.page-feature .masthead{display:none}
 .engagement-confirm .update-popup-body{margin:0 0 16px;font-size:.95rem;font-weight:600;color:var(--ink)}
 .engagement-actions{justify-content:center!important;gap:10px!important}
 .engagement-actions .cute-btn{min-width:84px}
+/* ---------- Home for every age: a 3-column grid of tiles, all visible, picture on top and the full name below ---------- */
+.art-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:visible;margin:0;padding:0}
+.art-card,.art-card.wide{display:flex;flex-direction:column;flex:none;height:auto;aspect-ratio:auto;grid-column:auto;border-radius:18px;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.art-card::after{display:none}
+.art-pic{position:relative;inset:auto;height:76px;overflow:hidden;font-size:2.2rem;line-height:76px}
+.art-card b,.art-card small{position:static;padding:0 9px}
+.art-card b{margin-top:8px;font-size:.95rem;line-height:1.2;text-shadow:none}
+.art-card small{margin:3px 0 10px;font-size:.76rem;line-height:1.3;color:#eadcf2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.art-badge{top:6px;bottom:auto;inset-inline-start:6px;font-size:.62rem;padding:1px 7px}
+:root:not([data-skin="mystic"]) .art-card small{color:var(--muted)}
+:root:not([data-skin="mystic"]) .art-card b{color:var(--ink)}
+.art-h{font-size:1rem;letter-spacing:.04em}
+@media (min-width:560px){.art-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Today's Rashiphal on Home: icon, your sign, one button */
+.home-rashi{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:18px;border:1px solid rgba(var(--mg-rgb),.45);
+  background:linear-gradient(120deg,rgba(var(--mg-rgb),.22),rgba(var(--mg-rgb),.06));color:inherit;font:inherit;text-align:start;cursor:pointer}
+.home-rashi[hidden]{display:none}
+.hr-icon{font-size:2rem;line-height:1}
+.hr-text{display:grid;flex:1;min-width:0}
+.hr-text small{font-size:.8rem;opacity:.85}
+.hr-text b{font-size:1.1rem;line-height:1.25}
+.hr-go{flex:none}
+.jk-home .jk-cta{display:flex;width:auto;min-height:40px;margin:12px auto 0;padding:9px 22px;border-radius:999px;font-size:.92rem}

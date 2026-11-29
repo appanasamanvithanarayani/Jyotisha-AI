@@ -49,6 +49,7 @@
       "changeLanguageAria": "ভাষা বদলান",
       "home": "হোম",
       "navCalendar": "উৎসব",
+      "navPanchang": "পঞ্জিকা",
       "festCalTitle": "উৎসব ও ক্যালেন্ডার",
       "kundli": "কুণ্ডলী",
       "ask": "জিজ্ঞাসা",

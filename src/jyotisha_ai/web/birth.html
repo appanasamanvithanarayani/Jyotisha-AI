@@ -46,6 +46,7 @@
   <section id="day-panchang" aria-labelledby="dp-title">
     <div id="home-greet" class="home-greet"><small id="greet-time"></small><b id="greet-name"></b></div>
     <button id="today-strip" type="button" class="today-strip" hidden></button>
+    <button id="home-rashi" type="button" class="home-rashi" hidden></button>
     <div id="home-chat" class="card ai-card">
       <div id="ai-art" class="ai-art" aria-hidden="true"></div><span id="ai-eyebrow" class="ai-eyebrow"></span><div class="ai-head"><span class="ai-orb" aria-hidden="true">✨</span><div><h2 data-i18n="aiChatTitle">Chat with AI about your life</h2><p class="section-intro" data-i18n="aiChatSub">Tap a question and get an answer from your own chart.</p></div></div>
       <p id="home-today" class="ai-today" hidden></p>
@@ -55,6 +56,7 @@
     <div id="notify-card" class="notify-card" hidden></div>
     <section id="my-jathakam" class="card jk-home" aria-live="polite"></section>
     <section id="services" class="more-section" aria-labelledby="services-title"><h2 id="services-title" class="sr-only" data-i18n="servicesTitle">More to explore</h2><div id="tool-grid" class="tool-grid"></div></section>
+    <div id="panchang-block">
     <div class="hero-card">
       <div class="hero-top"><span id="dp-moon" class="moon-icon" aria-hidden="true">🌙</span><div><h2 id="dp-title" class="eyebrow" data-i18n="dpTitle">Daily Panchang</h2><p id="dp-date-title" class="hero-date"></p><p id="dp-subtitle" class="hero-sub"></p></div></div>
       <div id="dp-events" class="event-chips"></div>
@@ -78,6 +80,7 @@
     <div id="dp-tables"></div>
     </details>
     <p id="dp-note" class="note"></p>
+    </div>
     <h2 id="festcal-title" class="page-title" data-i18n="festCalTitle">Festivals &amp; Calendar</h2>
     <section id="festivals" class="card fest-card" aria-labelledby="festivals-title">
       <h2 id="festivals-title" class="home-h"></h2>
@@ -211,7 +214,7 @@
     <form id="chat-form" class="chat-controls"><label><span data-i18n="question">Question</span><input id="chat-question" type="text" maxlength="300" autocomplete="off" required></label><button id="chat-send" type="submit" data-i18n="send">Ask</button></form>
   </section>
   </main>
-  <nav class="bottom-nav" aria-label="App navigation"><a href="#home" class="active"><span aria-hidden="true">🏠</span><span data-i18n="home">Home</span></a><a href="#calendar"><span aria-hidden="true">🪔</span><span data-i18n="navCalendar">Festivals</span></a><a href="#kundli"><span aria-hidden="true">🪐</span><span data-i18n="kundli">Kundli</span></a><a href="#relationship"><span aria-hidden="true">♡</span><span id="relationship-nav">Love</span></a><a href="#chat"><span aria-hidden="true">💬</span><span data-i18n="ask">Ask</span></a><a href="#rashi"><span aria-hidden="true">🔮</span><span data-i18n="rashiphal">Rashiphal</span></a></nav>
+  <nav class="bottom-nav" aria-label="App navigation"><a href="#home" class="active"><span aria-hidden="true">🏠</span><span data-i18n="home">Home</span></a><a href="#calendar"><span aria-hidden="true">📅</span><span data-i18n="navPanchang">Panchang</span></a><a href="#rashi"><span aria-hidden="true">🔮</span><span data-i18n="rashiphal">Rashiphal</span></a><a href="#chat"><span aria-hidden="true">💬</span><span data-i18n="ask">Ask</span></a><a href="#kundli"><span aria-hidden="true">🪐</span><span data-i18n="kundli">Kundli</span></a><span id="relationship-nav" hidden></span></nav>
   <script src="/locales.js"></script>
   <script src="/texts.js"></script>
   <script src="/chart-ui.js"></script>

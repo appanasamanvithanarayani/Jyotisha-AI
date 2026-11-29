@@ -49,6 +49,7 @@
       "changeLanguageAria": "زبان تبدیل کریں",
       "home": "ہوم",
       "navCalendar": "تہوار",
+      "navPanchang": "پنچانگ",
       "festCalTitle": "تہوار اور کیلنڈر",
       "kundli": "زائچہ",
       "ask": "پوچھیں",

@@ -49,6 +49,7 @@
       "changeLanguageAria": "भास बदलात",
       "home": "मुखपृष्ठ",
       "navCalendar": "परब",
+      "navPanchang": "पंचांग",
       "festCalTitle": "परब आनी दिनदर्शिका",
       "kundli": "कुंडली",
       "ask": "विचारात",

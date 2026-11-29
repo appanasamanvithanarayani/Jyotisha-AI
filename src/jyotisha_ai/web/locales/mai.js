@@ -49,6 +49,7 @@
       "changeLanguageAria": "भाषा बदलू",
       "home": "मुख्य पृष्ठ",
       "navCalendar": "पाबनि",
+      "navPanchang": "पंचांग",
       "festCalTitle": "पाबनि आ पंचांग",
       "kundli": "कुंडली",
       "ask": "पुछू",
