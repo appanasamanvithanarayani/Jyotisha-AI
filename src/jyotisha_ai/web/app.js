@@ -230,7 +230,7 @@
       liveDosha: 'Kuja dosha: {k} · Sade Sati: {s}', yes: 'Yes', no: 'No',
       jkAsk: 'Want to know your Jathakam?', jkSub: 'Your free Kundli — Lagna, Rashi, Nakshatra, planets, dasha and doshas — in 30 seconds.',
       jkCreate: 'Create my Kundli →', jkMine: 'My Jathakam', jkView: 'View full Kundli →', jkDasha: 'Dasha now',
-      look: { title: 'Appearance', mode: 'Mode', mystic: 'Mystic', light: 'Light', dark: 'Dark', auto: 'Auto', colour: 'Colour', done: 'Done',
+      look: { title: 'Appearance', mode: 'Mode', mystic: 'Mystic', light: 'Light', dark: 'Dark', auto: 'Auto', colour: 'Colour', done: 'Done', textSize: 'Text size', normal: 'Normal', large: 'Large',
         saffron: 'Saffron', teal: 'Teal', rose: 'Rose', blue: 'Blue', button: 'Change appearance' },
       notify: { title: 'Daily notifications', invite: 'Get today’s Panchang and how your day looks, every morning.', on: 'Turn on', later: 'Not now',
         time: 'Time', off: 'Turn off', enabled: 'On — every day at {time}', disabled: 'Off', denied: 'Notifications are blocked. Allow them for Jyotirmaya in your phone’s Settings, then try again.',
@@ -339,7 +339,7 @@
       liveDosha: 'కుజ దోషం: {k} · ఏలినాటి శని: {s}', yes: 'ఉంది', no: 'లేదు',
       jkAsk: 'మీ జాతకం తెలుసుకోవాలని ఉందా?', jkSub: 'మీ ఉచిత జాతకం — లగ్నం, రాశి, నక్షత్రం, గ్రహాలు, దశ, దోషాలు — 30 సెకన్లలో.',
       jkCreate: 'నా జాతకం చూపించు →', jkMine: 'నా జాతకం', jkView: 'పూర్తి జాతకం చూడండి →', jkDasha: 'ప్రస్తుత దశ',
-      look: { title: 'రూపం', mode: 'మోడ్', mystic: 'మిస్టిక్', light: 'లైట్', dark: 'డార్క్', auto: 'ఆటో', colour: 'రంగు', done: 'సరే',
+      look: { title: 'రూపం', mode: 'మోడ్', mystic: 'మిస్టిక్', light: 'లైట్', dark: 'డార్క్', auto: 'ఆటో', colour: 'రంగు', done: 'సరే', textSize: 'అక్షరాల పరిమాణం', normal: 'సాధారణం', large: 'పెద్దవి',
         saffron: 'కాషాయం', teal: 'పచ్చ', rose: 'గులాబీ', blue: 'నీలం', button: 'రూపం మార్చండి' },
       notify: { title: 'రోజువారీ నోటిఫికేషన్లు', invite: 'ప్రతి ఉదయం ఈ రోజు పంచాంగం, మీ రోజు ఎలా ఉంటుందో పొందండి.', on: 'ఆన్ చేయండి', later: 'తర్వాత',
         time: 'సమయం', off: 'ఆఫ్ చేయండి', enabled: 'ఆన్ — ప్రతి రోజు {time}కి', disabled: 'ఆఫ్', denied: 'నోటిఫికేషన్లు బ్లాక్ అయ్యాయి. ఫోన్ సెట్టింగ్స్‌లో Jyotirmayaకి అనుమతి ఇచ్చి మళ్ళీ ప్రయత్నించండి.',
@@ -448,7 +448,7 @@
       liveDosha: 'मांगलिक: {k} · साढ़ेसाती: {s}', yes: 'हाँ', no: 'नहीं',
       jkAsk: 'अपनी कुंडली जानना चाहते हैं?', jkSub: 'आपकी मुफ़्त कुंडली — लग्न, राशि, नक्षत्र, ग्रह, दशा और दोष — 30 सेकंड में।',
       jkCreate: 'मेरी कुंडली बनाएँ →', jkMine: 'मेरी कुंडली', jkView: 'पूरी कुंडली देखें →', jkDasha: 'वर्तमान दशा',
-      look: { title: 'रूप', mode: 'मोड', mystic: 'मिस्टिक', light: 'लाइट', dark: 'डार्क', auto: 'ऑटो', colour: 'रंग', done: 'ठीक है',
+      look: { title: 'रूप', mode: 'मोड', mystic: 'मिस्टिक', light: 'लाइट', dark: 'डार्क', auto: 'ऑटो', colour: 'रंग', done: 'ठीक है', textSize: 'अक्षरों का आकार', normal: 'सामान्य', large: 'बड़ा',
         saffron: 'केसरिया', teal: 'हरा-नीला', rose: 'गुलाबी', blue: 'नीला', button: 'रूप बदलें' },
       notify: { title: 'रोज़ाना सूचनाएँ', invite: 'हर सुबह आज का पंचांग और आपका दिन कैसा रहेगा, पाएँ।', on: 'चालू करें', later: 'अभी नहीं',
         time: 'समय', off: 'बंद करें', enabled: 'चालू — हर दिन {time} बजे', disabled: 'बंद', denied: 'सूचनाएँ बंद हैं। फ़ोन की सेटिंग्स में Jyotirmaya को अनुमति दें, फिर दोबारा कोशिश करें।',
@@ -1105,8 +1105,9 @@
   function loadLook() {
     try {
       const saved = JSON.parse(window.localStorage.getItem(LOOK_KEY)) || {};
-      return { mode: MODES.includes(saved.mode) ? saved.mode : 'mystic', accent: Object.hasOwn(ACCENTS, saved.accent) ? saved.accent : 'saffron' };
-    } catch (_error) { return { mode: 'mystic', accent: 'saffron' }; }
+      return { mode: MODES.includes(saved.mode) ? saved.mode : 'mystic', accent: Object.hasOwn(ACCENTS, saved.accent) ? saved.accent : 'saffron',
+        text: saved.text === 'large' ? 'large' : 'normal' };
+    } catch (_error) { return { mode: 'mystic', accent: 'saffron', text: 'normal' }; }
   }
   const look = loadLook();
   const systemDark = () => { try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (_error) { return false; } };
@@ -1118,6 +1119,7 @@
       root.setAttribute('data-mode', dark ? 'dark' : 'light');
       root.setAttribute('data-accent', mystic ? 'mystic' : look.accent);
       root.setAttribute('data-skin', mystic ? 'mystic' : 'plain');
+      root.setAttribute('data-text', look.text);   // Large text: the whole app scales up (for readers who want it bigger)
     }
     const barColor = mystic ? '#1a0b24' : dark ? '#1c1f25' : '#fff7e8';
     try { const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', barColor); } catch (_error) { /* optional */ }
@@ -1151,7 +1153,14 @@
     }
     const done = el('button', 'theme-done', copy.done); done.type = 'button';
     done.addEventListener('click', () => { panel.hidden = true; });
-    panel.append(title, el('span', 'label', copy.mode), modes);
+    const sizes = el('div', 'seg text-size'); sizes.setAttribute('role', 'group');
+    for (const size of ['normal', 'large']) {
+      const button = el('button', size === look.text ? 'on' : '', `${size === 'large' ? 'A+' : 'A'} ${copy[size] || TOOLS_COPY.en.look[size]}`); button.type = 'button';
+      button.setAttribute('aria-pressed', size === look.text ? 'true' : 'false');
+      button.addEventListener('click', () => { look.text = size; applyLook(); renderLookPanel(); });
+      sizes.appendChild(button);
+    }
+    panel.append(title, el('span', 'label', copy.textSize || TOOLS_COPY.en.look.textSize), sizes, el('span', 'label', copy.mode), modes);
     if (look.mode !== 'mystic') panel.append(el('span', 'label', copy.colour), swatches);   // the mystic look has its own colours
     // Notifications work on their own; their schedule is not shown to users.
     panel.appendChild(done);

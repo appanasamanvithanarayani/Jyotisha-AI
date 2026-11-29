@@ -1337,15 +1337,22 @@ test('appearance: the mystic plum look by default; light/dark and an accent colo
   app.element('theme-btn').listeners.click();
   const panel = app.element('theme-panel');
   assert.equal(panel.hidden, false);
-  const [title, , modes] = panel.children;
+  const [title, sizeLabel, sizes, , modes] = panel.children;
   assert.match(title.textContent, /Appearance/);
+  assert.equal(sizeLabel.textContent, 'Text size');
+  assert.deepEqual(sizes.children.map(b => b.textContent), ['A Normal', 'A+ Large']);
+  assert.equal(root.getAttribute('data-text'), 'normal');
+  sizes.children[1].listeners.click();                 // Large text for readers who want it bigger
+  assert.equal(root.getAttribute('data-text'), 'large');
+  assert.equal(JSON.parse(storage.getItem('jyotisha.appearance.v2')).text, 'large');
+  app.element('theme-panel').children[2].children[0].listeners.click();   // back to Normal
   assert.deepEqual(modes.children.map(b => b.textContent), ['🔮 Mystic', '☀️ Light', '🌙 Dark', '📱 Auto']);
-  modes.children[2].listeners.click();                 // Dark
+  app.element('theme-panel').children[4].children[2].listeners.click();   // Dark
   assert.equal(root.getAttribute('data-mode'), 'dark'); assert.equal(root.getAttribute('data-skin'), 'plain');
-  app.element('theme-panel').children[4].children[2].listeners.click();   // Rose (colours show outside the mystic look)
+  app.element('theme-panel').children[6].children[2].listeners.click();   // Rose (colours show outside the mystic look)
   assert.equal(root.getAttribute('data-accent'), 'rose');
-  assert.deepEqual(JSON.parse(storage.getItem('jyotisha.appearance.v2')), { mode: 'dark', accent: 'rose' });
-  app.element('theme-panel').children[2].children[1].listeners.click();   // Light
+  assert.deepEqual(JSON.parse(storage.getItem('jyotisha.appearance.v2')), { mode: 'dark', accent: 'rose', text: 'normal' });
+  app.element('theme-panel').children[4].children[1].listeners.click();   // Light
   assert.equal(root.getAttribute('data-mode'), 'light');
 });
 
@@ -2717,9 +2724,9 @@ test('the phone’s status and navigation bars follow the app’s look in the An
   await settle();
   assert.deepEqual({ ...calls.at(-1) }, { color: '#1a0b24', light: false });          // the mystic plum, light icons
   app.element('theme-btn').listeners.click();
-  app.element('theme-panel').children[2].children[1].listeners.click();               // Light
+  app.element('theme-panel').children[4].children[1].listeners.click();               // Light
   assert.deepEqual({ ...calls.at(-1) }, { color: '#fff7e8', light: true });           // cream, dark icons
-  app.element('theme-panel').children[2].children[2].listeners.click();               // Dark
+  app.element('theme-panel').children[4].children[2].listeners.click();               // Dark
   assert.deepEqual({ ...calls.at(-1) }, { color: '#1c1f25', light: false });
 });
 
