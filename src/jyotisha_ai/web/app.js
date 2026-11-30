@@ -116,6 +116,7 @@
     // Panchang and Kundli also open on their first screen (the buttons), never mid-way through a sub-screen.
     if (enteringPanchang && !how.back) { try { panchangScreen('main', true); } catch (_error) { /* not ready yet */ } }
     if (enteringKundli && !how.back) { try { kundliScreen(state.chart ? 'home' : 'form', true); } catch (_error) { /* not ready yet */ } }
+    if (enteringKundli && how.back) { try { scheduleKundliReportPopup(); } catch (_error) { /* not ready yet */ } }
     if (typeof hideMenu === 'function' && $('side-menu')) hideMenu();
     document.querySelectorAll('.bottom-nav a').forEach(link => {
       const active = link.getAttribute('href') === `#${chosen}`;
@@ -878,7 +879,7 @@
       ['report', '📄', paidAddonsActive() && !contentUnlocked('kundli_complete', kundliReportContext()) && productPrice('kundli_complete')
         ? `${copy.report} · ${productPrice('kundli_complete')}` : copy.report, () => openKundliView('report')],
       ['edit', '✏️', copy.editBirth, () => kundliScreen('form')]]));
-    if (screen === 'home' && currentPage === 'kundli') scheduleKundliReportPopup();
+    if (screen !== 'form' && currentPage === 'kundli') scheduleKundliReportPopup();
     if (!quiet) { try { window.scrollTo(0, 0); } catch (_error) { /* optional */ } }
   }
   function openKundliView(view) { showKundliView(view); kundliScreen('view'); if (view === 'report') renderKundliReport(); }
@@ -941,14 +942,30 @@
     });
     host.append(download, report);
   }
-  // The complete Kundli report, offered while someone is looking at their own chart's summary.
-  function scheduleKundliReportPopup() {
+  // Whenever someone opens Kundli (its buttons or any part of the chart), a few seconds later a curious pop-up invites
+  // them to the detailed Kundli report, or, once that is bought, to the dosha remedies. Not on the screens that already
+  // show that offer, and not before a chart exists.
+  const KUNDLI_POPUP_COOLDOWN_MS = 20000;
+  function kundliPopupProduct() {
     const context = kundliReportContext();
-    if (!state.chart || contentUnlocked('kundli_complete', context)) return;
+    if (!contentUnlocked('kundli_complete', context)) return { productId: 'kundli_complete', view: 'report', context };
+    if (!contentUnlocked('dosha_remedies', context)) return { productId: 'dosha_remedies', view: 'doshas', context };
+    return null;
+  }
+  function scheduleKundliReportPopup() {
+    if (!state.chart || currentPage !== 'kundli' || !kundliPopupProduct()) return;
+    const offerShown = () => {
+      const pick = kundliPopupProduct();
+      return !pick || state.kundliScreen === 'form' || (state.kundliScreen === 'view' && state.kundliView === pick.view);
+    };
     scheduleEngagementPopup('kundlicomplete', {
-      productId: 'kundli_complete',
-      stillRelevant: () => currentPage === 'kundli' && state.kundliScreen === 'home' && !contentUnlocked('kundli_complete', context),
-      onAction: () => { openKundliView('report'); setTimeout(() => revealOffer('kundli_complete'), 350); },
+      cooldownMs: KUNDLI_POPUP_COOLDOWN_MS,
+      text: () => { const pick = kundliPopupProduct(); return pick ? productAsk(pick.productId) : ''; },
+      stillRelevant: () => currentPage === 'kundli' && !!state.chart && !offerShown(),
+      onAction: () => {
+        const pick = kundliPopupProduct(); if (!pick) return;
+        openKundliView(pick.view); setTimeout(() => revealOffer(pick.productId), 350);
+      },
     });
   }
   function kundliStepBack() {

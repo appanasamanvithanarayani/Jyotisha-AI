@@ -1359,6 +1359,27 @@ test('the engagement pop-up also nudges toward the 7-day AI action plan while so
   assert.ok(app.element('chat-log').children.some(item => item.className === 'premium-offer'), 'a new answer gets its own, freshly purchasable offer');
 });
 
+test('whenever Kundli is opened, even straight into the chart, a curious pop-up comes after a few seconds', async () => {
+  const lines = ['🔮 Curious what your chart says about the years ahead?'];
+  const payments = { provider: 'google_play', products: { kundli_complete: { title: 'Detailed Kundli report (PDF)', price_rs: 9 } } };
+  const play = { getProducts: async () => ({ products: [{ productId: 'kundli_complete', formattedPrice: '₹9.00' }] }), restorePurchases: async () => ({ purchases: [] }) };
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
+  const app = boot({ storage, birth: syntheticBirth, payments, capacitor: { Plugins: { PlayBilling: play } }, popupTeasers: { status: 'ok', teasers: { kundli_complete: lines } } });
+  await settle(); await settle();
+  app.element('menu-btn').listeners.click();
+  app.element('side-list').children.find(item => item.children[1].textContent === 'Jathakam').listeners.click();
+  await settle();
+  app.element('kundli-menu').children[0].listeners.click();                       // straight into the chart
+  await new Promise(resolve => setTimeout(resolve, 4100));
+  const popup = app.context.document.body.children.find(item => /engagement-confirm/.test(item.className || ''));
+  assert.ok(popup, 'the pop-up still comes while looking at the chart');
+  assert.equal(popup.children[0].children[1].textContent, lines[0]);
+  popup.children[0].children[2].children[1].listeners.click();                    // Yes: to the report screen's offer
+  assert.equal(app.element('top').children.find(item => item.id === 'page-kundli').getAttribute('data-kscreen'), 'view');
+  assert.ok(app.element('kundli-report').children.some(item => item.className === 'premium-offer'));
+});
+
 test('every paid add-on gets the centred Yes / No pop-up with today’s AI line: the complete Kundli report on My Kundli', async () => {
   const lines = ['📜 Your chart has a whole story about career and love. Read the complete report?', '✨ Ready for the full picture of your Kundli? It is waiting for you.'];
   const payments = { provider: 'google_play', products: { kundli_complete: { title: 'Detailed Kundli report (PDF)', price_rs: 9 } } };
