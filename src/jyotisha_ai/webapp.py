@@ -1328,7 +1328,8 @@ class LocalHandler(BaseHTTPRequestHandler):
                 key = payment_result.get("feature") or payment_result.get("product_id")
                 if payment_result.get("status") == "ok":
                     store.analytics.payment_event(self._visitor(), key, "successful",
-                                                  payments.price_paise_for(key), payload.get("payment_id", ""))
+                                                  payments.price_paise_for(key), payload.get("payment_id", ""),
+                                                  "razorpay")
                 elif isinstance(payload, dict):
                     failed_key = payload.get("feature") or payload.get("product_id")
                     if failed_key in store.PAYMENT_FEATURES:
@@ -1345,6 +1346,7 @@ class LocalHandler(BaseHTTPRequestHandler):
                             self._visitor(), product_id, "successful",
                             play_billing.PRODUCTS[product_id]["price_rs"] * 100,
                             payload.get("purchase_token", ""),
+                            "google_play",
                         )
                     elif payment_result.get("status") != "off":
                         store.analytics.payment_event(self._visitor(), product_id, "failed")

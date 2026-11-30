@@ -1365,6 +1365,7 @@ def test_payment_endpoints_create_a_real_order_and_verify_the_signature(local_se
     assert metrics["orders"] == 1 and metrics["successful"] == 1 and metrics["failed"] == 1
     assert metrics["revenue_paise"] == 900 and metrics["features"]["unlock"]["successful"] == 1
     assert len(metrics["transactions"]) == 1 and metrics["transactions"][0]["feature"] == "unlock"
+    assert metrics["transactions"][0]["provider"] == "razorpay"
     assert metrics["transactions"][0]["user_id"] == "Unavailable"
 
 
@@ -1391,3 +1392,4 @@ def test_payment_endpoints_also_sell_a_named_product_through_razorpay_when_play_
     metrics = webapp.store.analytics.snapshot()["payment_periods"]["7"]
     assert metrics["orders"] == 1 and metrics["successful"] == 1
     assert metrics["revenue_paise"] == 500 and metrics["features"]["palm_detailed"]["successful"] == 1
+    assert metrics["transactions"][0]["provider"] == "razorpay"

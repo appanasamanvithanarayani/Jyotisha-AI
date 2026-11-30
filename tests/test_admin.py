@@ -181,8 +181,8 @@ def test_anonymous_analytics_counts_new_returning_users_and_generation_types():
     store.analytics.ad_event("random-device-token-a-12345", "rewarded", "dismissed")
     store.analytics.ad_event("random-device-token-b-67890", "interstitial", "failed")
     store.analytics.payment_event("random-device-token-a-12345", "unlock", "orders", 900)
-    assert store.analytics.payment_event("random-device-token-a-12345", "unlock", "successful", 900, "pay_private_123")
-    assert not store.analytics.payment_event("random-device-token-a-12345", "unlock", "successful", 900, "pay_private_123")
+    assert store.analytics.payment_event("random-device-token-a-12345", "unlock", "successful", 900, "pay_private_123", "razorpay")
+    assert not store.analytics.payment_event("random-device-token-a-12345", "unlock", "successful", 900, "pay_private_123", "razorpay")
     store.analytics.payment_event("random-device-token-b-67890", "chat_bonus", "failed")
     store.analytics.installed("random-device-token-a-12345", "android")
     store.analytics.installed("random-device-token-a-12345", "android")
@@ -206,6 +206,7 @@ def test_anonymous_analytics_counts_new_returning_users_and_generation_types():
     assert snapshot["payment_periods"]["all"]["features"]["chat_bonus"]["failed"] == 1
     transaction = snapshot["payment_periods"]["all"]["transactions"][0]
     assert transaction["feature"] == "unlock" and transaction["amount_paise"] == 900
+    assert transaction["provider"] == "razorpay"
     assert transaction["user_id"] == store.analytics._anonymous_id("random-device-token-a-12345")[:10]
     assert len(transaction["id"]) == 12 and transaction["id"].isalnum()
     first = next(user for user in snapshot["users"] if user["generation_count"] == 2)

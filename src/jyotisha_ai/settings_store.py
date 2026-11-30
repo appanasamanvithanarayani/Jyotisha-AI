@@ -550,7 +550,7 @@ class Analytics:
             self._save()
 
     def payment_event(self, visitor: str, feature: str, event: str, amount_paise: int = 0,
-                      payment_id: str = "") -> bool:
+                      payment_id: str = "", provider: str = "") -> bool:
         """Record aggregate payment events; successful provider references are one-way hashed and counted once."""
         if feature not in PAYMENT_FEATURES or event not in PAYMENT_EVENTS:
             return False
@@ -578,6 +578,7 @@ class Analytics:
                 transactions.append({"id": payment_hash[:12].upper(),
                                      "user_id": self._anonymous_id(visitor)[:10] if visitor else "Unavailable",
                                      "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                     "provider": provider if provider in ("google_play", "razorpay") else "unknown",
                                      "feature": feature, "amount_paise": amount})
                 self._data["payment_transactions"] = transactions[-500:]
             self._save()
@@ -738,6 +739,7 @@ class Analytics:
                         transactions.append({"id": str(transaction.get("id", ""))[:12],
                                              "user_id": user_id[:10] if user_id != "Unavailable" else user_id,
                                              "time": str(transaction.get("time", ""))[:25],
+                                             "provider": transaction.get("provider") if transaction.get("provider") in ("google_play", "razorpay") else "unknown",
                                              "feature": transaction.get("feature") if transaction.get("feature") in PAYMENT_FEATURES else "",
                                              "amount_paise": int(transaction.get("amount_paise", 0))})
                 transactions.sort(key=lambda row: row["time"], reverse=True)

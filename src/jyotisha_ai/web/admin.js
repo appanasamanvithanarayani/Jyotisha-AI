@@ -526,6 +526,7 @@
       chat_bonus: 'Extra AI questions (Razorpay)', unlock: 'Reading unlock (Razorpay)',
       dosha_remedies: 'Doshas + remedies', kundli_complete: 'Complete Kundli', ai_questions_5: '5 AI questions',
       ai_action_plan_7d: 'AI 7-day plan', rashiphal_forecast_7d: 'Rashiphal 7-day forecast',
+      rashiphal_forecast_month: 'Rashiphal monthly forecast',
       tarot_detailed: 'Detailed Tarot', palm_detailed: 'Detailed palm reading', sign_match_full: 'Full sign match',
       partner_portrait: 'Partner portrait', kundli_match_full: 'Full Kundli match',
     };
@@ -538,10 +539,11 @@
     const transactionPanel = el('div', 'panel'); transactionPanel.append(el('h2', null, 'Recent verified payments'),
       el('p', 'hint', 'Transaction references are one-way-derived identifiers for matching rows without exposing the full Razorpay payment ID.'));
     const transactionWrap = el('div', 'scroll'), transactionTable = el('table'), transactionHead = el('tr');
-    ['When (UTC)', 'Transaction ID', 'User ID', 'Category', 'Amount'].forEach(label => transactionHead.appendChild(el('th', null, label)));
+    ['When (UTC)', 'Transaction ID', 'User ID', 'Provider', 'Feature purchased', 'Amount'].forEach(label => transactionHead.appendChild(el('th', null, label)));
     transactionTable.appendChild(transactionHead);
     (paymentMetrics.transactions || []).forEach(transaction => {
       const row = el('tr'); [String(transaction.time || '').replace('T', ' '), transaction.id || '—', transaction.user_id || 'Unavailable',
+        transaction.provider === 'google_play' ? 'Google Play' : (transaction.provider === 'razorpay' ? 'Razorpay' : 'Unknown'),
         categoryNames[transaction.feature] || transaction.feature || 'Unknown', money(transaction.amount_paise)].forEach(value => row.appendChild(el('td', null, String(value))));
       transactionTable.appendChild(row);
     });
