@@ -1105,7 +1105,7 @@ test('the separate ₹70 month guide opens every date with times, color, mantra 
   storage.getItem = key => { if (key.startsWith('jyotisha.play.v1:monthly_complete_guide:')) keys.push(key); return read(key); };
   const monthDay = { date: '2026-12-01', moon_rashi_index: day.moon_rashi[0].index, planet_rashis: { Sun: 8, Mars: 4, Mercury: 7, Jupiter: 4, Venus: 7, Saturn: 12, Rahu: 11, Ketu: 5 },
     tithi_index: day.tithi[0].index, nakshatra_index: day.nakshatra[0].index, timings: day.timings };
-  const guideMonth = { ...month, year: 2026, month: 12, today_local_date: '2026-12-01', days: [monthDay] };
+  const guideMonth = { ...month, year: 2026, month: 12, today_local_date: '2026-12-01', days: [monthDay, { ...monthDay, date: '2026-12-02' }] };
   const payments = { provider: 'google_play', products: { monthly_complete_guide: { price_rs: 70, title: 'Complete Month Guide' } } };
   const app = boot({ storage, month: guideMonth, dayExtra: { today_local_date: '2026-12-01' }, payments, capacitor: { Plugins: { PlayBilling: rashiPlay() } } });
   await settle(); await settle();
@@ -1123,6 +1123,11 @@ test('the separate ₹70 month guide opens every date with times, color, mantra 
   assert.match(contents(report), /పరిహారాలు/);
   assert.ok(contents(report).includes('PDF'));
   assert.ok(report.children[0].children.some(item => /paid-context-ask/.test(item.className || '')), 'an on-topic AI follow-up is included');
+  const guide = report.children[0].children.find(item => item.className === 'month-guide-days');
+  const dailyCards = guide.children.filter(item => /^month-guide-day /.test(item.className || ''));
+  assert.equal(dailyCards.length, 2);
+  assert.equal(dailyCards[0].open, true, 'today opens immediately');
+  assert.notEqual(contents(dailyCards[0].children[1].children.at(-1)), contents(dailyCards[1].children[1].children.at(-1)), 'the daily action and mantra change with the day');
 });
 
 test('Rashiphal opens on the sign grid with your sign chosen and one "see today" button; today has week and month buttons that lead to the pay screen', async () => {
