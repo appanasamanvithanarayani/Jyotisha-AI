@@ -312,17 +312,33 @@ def month_calendar(root: Path, year: int, month: int, place_query: str) -> dict:
         current = date(year, month, day)
         start = _astro_time(datetime.combine(current, time(0, 0), tzinfo=zone))
         sunrise = astronomy.SearchRiseSet(astronomy.Body.Sun, observer, astronomy.Direction.Rise, start, 1.0)
-        row = {"date": current.isoformat(), "sunrise": None, "tithi_index": None, "nakshatra_index": None, "moon_rashi_index": None, "planet_rashis": None}
+        row = {"date": current.isoformat(), "sunrise": None, "tithi_index": None, "nakshatra_index": None, "moon_rashi_index": None, "planet_rashis": None, "timings": None}
         if sunrise is not None:
+            sunset = astronomy.SearchRiseSet(astronomy.Body.Sun, observer, astronomy.Direction.Set, start, 1.0)
             ayanamsha, _ = true_lahiri_for_utc(_to_utc(sunrise))
             angles = angles_at(sunrise, ayanamsha)
             rounded = _to_utc(sunrise) + timedelta(seconds=30)
+            timings = None
+            if sunset is not None and sunset.ut > sunrise.ut:
+                length = sunset.ut - sunrise.ut
+                weekday = current.weekday()
+
+                def period(begin: float, end: float) -> list[str]:
+                    return [(_to_utc(sunrise.AddDays(offset)) + timedelta(seconds=30)).astimezone(zone).replace(second=0, microsecond=0, tzinfo=None).isoformat(timespec="minutes") for offset in (begin, end)]
+
+                timings = {
+                    "abhijit": period(7 * length / 15, 8 * length / 15),
+                    "vijaya_muhurta": period(10 * length / 15, 11 * length / 15),
+                    "rahu_kalam": period((RAHU_PART[weekday] - 1) * length / 8, RAHU_PART[weekday] * length / 8),
+                    "yamaganda": period((YAMAGANDA_PART[weekday] - 1) * length / 8, YAMAGANDA_PART[weekday] * length / 8),
+                }
             row.update({
                 "sunrise": rounded.astimezone(zone).strftime("%H:%M"),
                 "tithi_index": division_index("tithi", angles["tithi"]) + 1,
                 "nakshatra_index": division_index("nakshatra", angles["nakshatra"]) + 1,
                 "moon_rashi_index": division_index("moon_rashi", angles["moon_rashi"]) + 1,
                 "planet_rashis": _planet_signs(sunrise, ayanamsha),
+                "timings": timings,
             })
         days.append(row)
     # Lunar month, samvatsara and the sunrise Tithi's end time for each day (one pass for the whole month).

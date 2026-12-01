@@ -368,6 +368,18 @@ body.page-chat .chat-controls{flex:0 0 auto}
 .rashi-moves{padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 .rashi-moves h4{margin:0 0 6px;font-size:.9rem}
 
+.month-guide{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+.month-guide-head h2{margin:14px 0 6px;color:var(--heading)}.month-guide-head p{margin:0 0 16px;color:var(--muted)}
+.month-guide-sign{display:flex;align-items:center;gap:10px;font-weight:750}.month-guide-sign select{max-width:220px;padding:8px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.month-guide-offer{padding:14px;border:1px solid var(--gold2);border-radius:14px;background:var(--card);line-height:1.5}
+.month-guide-days{display:grid;gap:9px;margin:22px 0}.month-guide-days h3{margin:0;color:var(--heading)}.month-guide-days>.muted-note{margin:0 0 6px}
+.month-guide-day{border:1px solid var(--line);border-inline-start:4px solid var(--gold2);border-radius:12px;background:var(--card);overflow:hidden}
+.month-guide-day.good{border-inline-start-color:var(--good)}.month-guide-day.caution{border-inline-start-color:var(--bad)}
+.month-guide-day summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;cursor:pointer;list-style:none}.month-guide-day summary::-webkit-details-marker{display:none}
+.guide-tone{font-size:.8rem;font-weight:750}.guide-tone.good{color:var(--good)}.guide-tone.caution{color:var(--bad)}
+.month-guide-day-body{padding:0 14px 12px;line-height:1.5}.month-guide-day-body h4{margin:13px 0 3px;color:var(--heading)}.month-guide-day-body p{margin:0}.month-guide-mantra{font-size:1.1rem;font-weight:700}
+.month-guide-day-body .rashi-practice-steps{margin:5px 0}
+
 .rashi-planets.remedies li{border-inline-start:3px solid var(--gold2);background:#fff8e6}
 
 .legal{text-align:center;font-size:.85rem;margin:18px 0 8px}.legal a{color:var(--muted)}

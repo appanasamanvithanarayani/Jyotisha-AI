@@ -527,6 +527,7 @@
       dosha_remedies: 'Doshas + remedies', kundli_complete: 'Complete Kundli', ai_questions_5: '7 AI questions',
       ai_action_plan_7d: 'AI 7-day plan', rashiphal_forecast_7d: 'Rashiphal 7-day forecast',
       rashiphal_forecast_month: 'Rashiphal monthly forecast',
+      monthly_complete_guide: 'Complete Month Guide',
       tarot_detailed: 'Detailed Tarot', palm_detailed: 'Detailed palm reading', sign_match_full: 'Full sign match',
       partner_portrait: 'Partner portrait', kundli_match_full: 'Full Kundli match',
     };
