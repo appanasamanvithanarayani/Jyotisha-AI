@@ -4680,6 +4680,18 @@
   // answer…), so nobody pays twice for the same card on the same day. The exact thing bought stays open for good.
   const dayPassKey = productId => `jyotisha.daypass.v1:${productId}`;
   const dayPassActive = productId => { try { return window.localStorage.getItem(dayPassKey(productId)) === localIso(new Date()); } catch (_error) { return false; } };
+  // Payments made today before day passes existed (their context starts with today's date) count as today's pass.
+  (function dayPassFromEarlierToday() {
+    try {
+      const today = localIso(new Date()), prefix = 'jyotisha.play.v1:';
+      for (let i = 0; i < window.localStorage.length; i += 1) {
+        const key = window.localStorage.key(i);
+        if (!key || !key.startsWith(prefix) || window.localStorage.getItem(key) !== '1') continue;
+        const [productId, ...rest] = key.slice(prefix.length).split(':');
+        if (rest.join(':').startsWith(today) && !window.localStorage.getItem(dayPassKey(productId))) window.localStorage.setItem(dayPassKey(productId), today);
+      }
+    } catch (_error) { /* storage unavailable: nothing to carry over */ }
+  })();
   const ownsExactly = (productId, contextId) => { try { return window.localStorage.getItem(entitlementKey(productId, contextId)) === '1'; } catch (_error) { return false; } };
   const hasEntitlement = (productId, contextId) => dayPassActive(productId) || ownsExactly(productId, contextId);
   const contentUnlocked = (productId, contextId) => !paidAddonsActive() || hasEntitlement(productId, contextId);

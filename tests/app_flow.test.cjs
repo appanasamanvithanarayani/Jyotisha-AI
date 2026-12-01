@@ -1247,6 +1247,27 @@ test('the engagement pop-up also nudges toward the detailed Tarot reading while 
   assert.ok(!app.element('tarot').children.some(item => item.className === 'premium-offer'), 'bought: the offer is gone and the full reading shows');
 });
 
+test('a payment made earlier today, before day passes existed, opens that card for the rest of today', async () => {
+  const reading = { past: 'Past text.', present: 'Present text.', future: 'Future text.', advice: 'Advice text.' };
+  const payments = { provider: 'google_play', products: { tarot_detailed: { title: 'Detailed Tarot interpretation', price_rs: 5 } } };
+  let charged = 0;
+  const play = { getProducts: async () => ({ products: [] }), purchase: async () => { charged += 1; return { purchaseToken: 't' }; }, completePurchase: async () => true };
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  storage.setItem(`jyotisha.play.v1:tarot_detailed:${today}-love-3u-7r-9u`, '1');   // bought this morning, the old way
+  const keys = () => ['jyotisha.settings.v1', `jyotisha.play.v1:tarot_detailed:${today}-love-3u-7r-9u`];
+  Object.assign(storage, { get length() { return keys().length; }, key: i => keys()[i] });
+  const app = boot({ storage, payments, capacitor: { Plugins: { PlayBilling: play } }, tarot: { status: 'ok', reading } });
+  await settle(); await settle();
+  homeCard(app, 'Tarot').listeners.click();
+  app.element('tarot').children[2].children[1].listeners.click();
+  for (const n of [2, 5, 9]) app.element('tarot').children.find(item => item.className === 'tarot-spread').children[n].listeners.click();
+  await settle(); await settle();
+  assert.ok(!app.element('tarot').children.some(item => item.className === 'premium-offer'), 'a new draw is open');
+  assert.equal(storage.getItem('jyotisha.daypass.v1:tarot_detailed'), today);
+  assert.equal(charged, 0);
+});
+
 test('one payment opens a card for the whole day: a second Tarot draw the same day is open without paying again', async () => {
   const reading = { past: 'Past text.', present: 'Present text.', future: 'Future text.', advice: 'Advice text.' };
   const payments = { provider: 'google_play', products: { tarot_detailed: { title: 'Detailed Tarot interpretation', price_rs: 5 } } };
