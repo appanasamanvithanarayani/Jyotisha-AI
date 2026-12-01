@@ -4966,7 +4966,7 @@
     // A new order can take a moment to appear in the Android Publisher API. Retrying here prevents a completed
     // charge from being stranded just because the first verification request raced Google Play propagation.
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      try { checked = await post('/api/play-purchase/verify', { product_id: productId, purchase_token: purchaseToken, context_id: contextId }); }
+      try { checked = await post('/api/play-purchase/verify', { product_id: productId, purchase_token: purchaseToken, context_id: contextId, device_id: deviceId() }); noteServerQuestions(checked && checked.body); }
       catch (_error) { checked = null; }
       if (checked && checked.ok && checked.body && checked.body.status === 'ok') return checked;
       const latestReason = checked && checked.body && checked.body.error ? String(checked.body.error) : '';
@@ -5059,16 +5059,18 @@
           // let the server check run behind it. Only if that check rejects the payment is the content locked again.
           handler: response => {
             const signed = !!(response && response.razorpay_payment_id && response.razorpay_signature);
-            if (signed) { saveEntitlement(productId, contextId); resolve(true); }
-            void post('/api/payment/verify', { order_id: response.razorpay_order_id, payment_id: response.razorpay_payment_id, signature: response.razorpay_signature, product_id: productId, context_id: contextId })
-              .then(verified => verified.ok && verified.body && verified.body.status === 'ok')
+            // The questions pack waits for the server, which adds the 10 questions to this phone when it verifies.
+            const waitForServer = productId === 'ai_questions_5';
+            if (signed) { saveEntitlement(productId, contextId); if (!waitForServer) resolve(true); }
+            void post('/api/payment/verify', { order_id: response.razorpay_order_id, payment_id: response.razorpay_payment_id, signature: response.razorpay_signature, product_id: productId, context_id: contextId, device_id: deviceId() })
+              .then(verified => { noteServerQuestions(verified && verified.body); return verified.ok && verified.body && verified.body.status === 'ok'; })
               .catch(() => null)   // network trouble: keep it open (the payment is signed); the server ledger still has it
               .then(ok => {
                 if (ok === false) {
                   try { window.localStorage.removeItem(entitlementKey(productId, contextId)); window.localStorage.removeItem(dayPassKey(productId)); } catch (_error) { /* optional */ }
                   showToast({ te: 'చెల్లింపు నిర్ధారణ కాలేదు. డబ్బు కట్ అయితే, మద్దతును సంప్రదించండి.', hi: 'भुगतान की पुष्टि नहीं हुई। पैसे कटे हों तो सहायता से संपर्क करें।' }[state.lang] || 'The payment could not be confirmed. If money was deducted, please contact support.');
                 }
-                if (!signed) resolve(!!ok);
+                if (!signed || waitForServer) resolve(signed && waitForServer ? ok !== false : !!ok);
               });
           },
           modal: { ondismiss: () => resolve(false) } });
@@ -5237,6 +5239,33 @@
     });
   }
   // AI chat allowance: a few free AI questions a day, then a rewarded ad buys more. Rule-based answers are always free.
+  // An anonymous id for this phone (random, made once; no name or birth details). With paid add-ons on, the server
+  // counts AI questions against it: today's free ones and the paid ones left, which survive updates and can't be faked.
+  const DEVICE_KEY = 'jyotisha.device.v1';
+  function deviceId() {
+    try {
+      const saved = window.localStorage.getItem(DEVICE_KEY);
+      if (saved && /^[A-Za-z0-9_-]{16,64}$/.test(saved)) return saved;
+      const bytes = new Uint8Array(18); crypto.getRandomValues(bytes);
+      const made = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+      window.localStorage.setItem(DEVICE_KEY, made);
+      return made;
+    } catch (_error) { return ''; }
+  }
+  state.serverQuestions = null;   // { free_left, paid_left } as the server last said
+  const CARRY_SENT_KEY = 'jyotisha.chatcredits.sent.v1';
+  // Once per phone: tell the server how many paid questions were left from when they were counted on the phone.
+  async function syncQuestionsWithServer() {
+    let sent = false;
+    try { sent = window.localStorage.getItem(CARRY_SENT_KEY) === '1'; } catch (_error) { /* ask anyway */ }
+    try {
+      const { ok, body } = await post('/api/chat-quota', sent ? { device_id: deviceId() } : { device_id: deviceId(), carry_over: readQuestionCredits() });
+      if (ok && body && Number.isInteger(body.paid_left)) {
+        state.serverQuestions = body;
+        if (!sent) try { window.localStorage.setItem(CARRY_SENT_KEY, '1'); } catch (_error) { /* sent again next time; the server adds it once */ }
+      }
+    } catch (_error) { /* the next question still asks the server */ }
+  }
   const QUOTA_KEY = 'jyotisha.chatquota.v1';
   function readQuota() {
     const today = localIso(new Date());
@@ -5267,6 +5296,7 @@
   }
   // What is left, shown under each answer so people always know: free ones today, then paid ones.
   function questionsLeft() {
+    if (state.serverQuestions) return { free: state.serverQuestions.free_left, paid: state.serverQuestions.paid_left };
     const quota = readQuota();
     return { free: Math.max(0, FREE_PAID_MODE_QUESTIONS - quota.used), paid: readQuestionCredits() };
   }
@@ -5285,13 +5315,11 @@
     const { config, admob } = appAds;
     const paidChat = paidAddonsActive();
     if (!paidChat && (!config || !admob || !config.chat_free_questions || !adUnitOk(config.rewarded_id))) return true;
-    if (paidChat) {
-      readQuestionCredits();   // carry over older paid questions before today's counter is rewritten
-      const quota = readQuota();
-      if (quota.used < FREE_PAID_MODE_QUESTIONS) { quota.used += 1; writeQuota(quota); return true; }   // today's free ones
-      const credits = readQuestionCredits();
-      if (credits > 0) { writeQuestionCredits(credits - 1); return true; }                            // paid ones, kept until used
-      return false;   // none left: the caller shows the "10 more questions" offer; payment opens only if they tap it
+    if (paidChat) {   // counted on the server for this phone (see /api/ask); first time, bring over what the phone had
+      let synced = false;
+      try { synced = window.localStorage.getItem(CARRY_SENT_KEY) === '1'; } catch (_error) { /* sync */ }
+      if (!synced) await syncQuestionsWithServer();
+      return true;
     }
     const freeQuestions = config.chat_free_questions;
     const bonusQuestions = config.chat_bonus_questions;
@@ -5413,8 +5441,8 @@
       // Yes puts the "10 more questions" offer (price and Pay button) right into the chat.
       onAction: () => {
         const offer = premiumOffer('ai_questions_5', localIso(new Date()), () => {
-          writeQuestionCredits(readQuestionCredits() + AI_QUESTIONS_PER_PAYMENT);
-          try { chatLog.removeChild(offer); } catch (_error) { /* already gone */ }
+          try { chatLog.removeChild(offer); } catch (_error) { /* already gone */ }   // the server added the 10 on the verified payment
+          void syncQuestionsWithServer();
         });
         if (!offer) return;
         offer.classList.add('chat-premium'); chatLog.appendChild(offer); chatLog.scrollTop = chatLog.scrollHeight;
@@ -5436,7 +5464,13 @@
       try {
         const prompt = `Based only on this guidance, create a practical personalized 7-day action plan with one safe, achievable action per day: ${String(answer).slice(0, 900)}`;
         const facts = Array.isArray(factsOverride) && factsOverride.length ? factsOverride : chartFacts();
-        const reply = await post('/api/ask', { question: prompt, language: state.lang, facts, history: history.slice(-6) });
+        const reply = await post('/api/ask', askBody({ question: prompt, language: state.lang, facts, history: history.slice(-6) }));
+        noteServerQuestions(reply.body);
+        if (reply.ok && reply.body && reply.body.status === 'limit') {
+          chatLog.removeChild(pending); chatLog.appendChild(row); button.disabled = false;
+          showQuestionsOffer(makePlan);
+          return;
+        }
         if (reply.ok && reply.body && reply.body.answer) {
           const plan = el('div', 'action-plan');
           const planTitle = { te: '✨ 7 రోజుల కార్యాచరణ ప్రణాళిక', hi: '✨ 7 दिन की कार्य योजना' }[state.lang] || '✨ 7-day action plan';
@@ -5473,12 +5507,29 @@
     const terms = PAID_CONTEXT_TERMS[readingContextPaidAccess.productId];
     return !!((terms && terms.test(query)) || PAID_CONTEXT_FOLLOWUP.test(query));
   }
-  async function askAssistant(query, factsOverride) {
+  // The question for /api/ask, with this phone's id (and, for "Ask AI about this result", which purchase covers it).
+  function askBody(fields, paidAccess) {
+    const body = { ...fields };
+    if (paidAddonsActive()) {
+      body.device_id = deviceId();
+      if (paidContextActive(paidAccess)) body.paid_access = { product_id: paidAccess.productId };
+    }
+    return body;
+  }
+  function noteServerQuestions(body) { if (body && body.questions && Number.isInteger(body.questions.paid_left)) state.serverQuestions = body.questions; }
+  // true: answered; 'limit': no questions left (the offer is shown); false: no answer (offline fallback).
+  async function askAssistant(query, factsOverride, paidAccess) {
     removeChatChips();
     const pending = el('div', 'chat-message assistant', '…'); chatLog.appendChild(pending); chatLog.scrollTop = chatLog.scrollHeight;
     try {
       const facts = Array.isArray(factsOverride) && factsOverride.length ? factsOverride : chartFacts();
-      const { ok, body } = await post('/api/ask', { question: query, language: state.lang, facts, history: history.slice(-10) });
+      const { ok, body } = await post('/api/ask', askBody({ question: query, language: state.lang, facts, history: history.slice(-10) }, paidAccess));
+      noteServerQuestions(body);
+      if (ok && body && body.status === 'limit') {
+        chatLog.removeChild(pending);
+        showQuestionsOffer(() => route(query, factsOverride, paidAccess));
+        return 'limit';
+      }
       if (ok && body && body.answer) { pending.textContent = body.answer; addAiBar(pending, query, body.answer); history.push({ role: 'user', text: query.slice(0, 300) }, { role: 'assistant', text: body.answer.slice(0, 1400) }); addActionPlanOffer(body.answer, factsOverride); addChatChips(); return true; }
     } catch (_error) { /* fall back to the offline answer */ }
     chatLog.removeChild(pending); return false;
@@ -5641,8 +5692,7 @@
       hi: `आज के ${FREE_PAID_MODE_QUESTIONS} मुफ़्त सवाल पूरे हो गए। ${AI_QUESTIONS_PER_PAYMENT} और सवाल लें, मैं आपके सवाल का तुरंत जवाब दूँगा — वे इस्तेमाल होने तक रहते हैं।` }[state.lang]
       || `You have used today’s ${FREE_PAID_MODE_QUESTIONS} free questions. Get ${AI_QUESTIONS_PER_PAYMENT} more and I will answer this right away — they stay until you use them.`);
     const offer = premiumOffer('ai_questions_5', `${localIso(new Date())}-${Date.now()}`, () => {
-      writeQuestionCredits(readQuestionCredits() + AI_QUESTIONS_PER_PAYMENT);
-      try { chatLog.removeChild(offer); } catch (_error) { /* already gone */ }
+      try { chatLog.removeChild(offer); } catch (_error) { /* already gone */ }   // the server added the 10 on the verified payment
       retry();
     });
     if (offer) { offer.classList.add('chat-premium'); chatLog.appendChild(offer); chatLog.scrollTop = chatLog.scrollHeight; }
@@ -5655,7 +5705,9 @@
           if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query);
           return;
         }
-        if (!(await askAssistant(query, factsOverride))) { if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query); return; }
+        const answered = await askAssistant(query, factsOverride, paidAccess);
+        if (answered === 'limit') return;
+        if (!answered) { if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query); return; }
         if (paidAddonsActive() && !paidContextActive(paidAccess)) { const note = el('p', 'muted-note questions-left', questionsLeftText()); chatLog.appendChild(note); chatLog.scrollTop = chatLog.scrollHeight; }
       })();
       return;

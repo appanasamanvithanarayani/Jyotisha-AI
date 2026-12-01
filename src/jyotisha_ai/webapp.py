@@ -25,7 +25,7 @@ from urllib.parse import urlsplit
 import urllib.error
 import urllib.request
 
-from jyotisha_ai import admin, assistant, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot
+from jyotisha_ai import admin, assistant, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot
 from jyotisha_ai.ayanamsha import AyanamshaUnavailableError, TRUE_METHOD_ID, true_lahiri_for_utc
 from jyotisha_ai.birth_resolution import BirthResolutionError, _approved_catalog, _matching_places, _pinned_zone, nearby_place, resolve_birth, suggest_places
 from jyotisha_ai.chart import calculate_chart
@@ -50,6 +50,7 @@ OBSERVABILITY_ROUTES = {
     "/api/moon-sign": "moon_sign", "/api/tarot": "tarot", "/api/palm": "palm", "/api/palm-lines": "palm", "/api/paid-report": "payments",
     "/api/partner-portrait": "partner_portrait", "/api/rating": "rating",
     "/api/payment/create-order": "payments", "/api/payment/verify": "payments", "/api/play-purchase/verify": "payments",
+    "/api/chat-quota": "ai_chat",
 }
 
 
@@ -223,6 +224,11 @@ def _app_ads() -> dict | None:
         config["interstitial_every"] = 4          # at most one ad per this many screen switches
         config["interstitial_gap_seconds"] = 180   # and never twice within this many seconds
     return config
+
+
+def _paid_questions_on() -> bool:
+    """AI questions are counted on the server whenever paid add-ons are on (Play Billing or Razorpay)."""
+    return play_billing.enabled() or payments.enabled()
 
 
 def _payments_config() -> dict | None:
@@ -917,6 +923,10 @@ class LocalHandler(BaseHTTPRequestHandler):
     def _admin_signed_in(self) -> bool:
         return admin.session_valid(admin.cookie_from(self.headers.get("Cookie", "")))
 
+    def _chat_device(self, payload: object) -> str:
+        """The phone's anonymous id for the AI-question count (the visitor cookie or address if it sent none)."""
+        return chat_quota.device_key(payload.get("device_id") if isinstance(payload, dict) else None, self._visitor() or self._client())
+
     def _visitor(self) -> str:
         value = _cookie_value(self.headers.get("Cookie", ""), VISITOR_COOKIE)
         return value if re.fullmatch(r"[A-Za-z0-9_-]{20,64}", value) else ""
@@ -1218,7 +1228,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             if observed_feature:
                 store.analytics.observe(self._visitor(), observed_feature, success, round((clock_time.monotonic() - observed_at) * 1000))
 
-        if path not in ("/api/chart", "/api/birth-chart", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/palm-lines", "/api/paid-report", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
+        if path not in ("/api/chart", "/api/birth-chart", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/palm-lines", "/api/paid-report", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/chat-quota", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
             self._json(404, {"error": "not found"})
             return
         if not self._origin_ok():
@@ -1268,6 +1278,10 @@ class LocalHandler(BaseHTTPRequestHandler):
                 store.analytics.ad_event(self._visitor(), ad_format, event)
                 self._json(200, {"ok": True})
                 return
+            if path == "/api/chat-quota":
+                carry = payload.get("carry_over") if isinstance(payload, dict) else None
+                self._json(200, chat_quota.status(self._chat_device(payload), carry))
+                return
             store.stats.record({"/api/birth-chart": "birth_chart", "/api/day-panchang": "day_panchang", "/api/month-calendar": "month_calendar",
                                 "/api/places": "places", "/api/ask": "ai_questions"}.get(path, "other"), self._client())
             if path == "/api/birth-chart":
@@ -1285,7 +1299,25 @@ class LocalHandler(BaseHTTPRequestHandler):
             elif path == "/api/nearby-place":
                 result = nearby_place_status(payload, self.server.project_root)
             elif path == "/api/ask":
-                result = assistant.ask_status(payload)
+                if _paid_questions_on():
+                    # Counted on the server for this phone: today's free ones first, then paid ones (kept until used).
+                    # A question about a result the person bought ("Ask AI about this") is covered by that purchase.
+                    device = self._chat_device(payload)
+                    kind, left = chat_quota.take(device, isinstance(payload, dict) and isinstance(payload.get("paid_access"), dict))
+                    if kind is None:
+                        observe(True)
+                        self._json(200, {"status": "limit", "questions": left})
+                        return
+                    try:
+                        result = assistant.ask_status(payload)
+                    except ValueError:
+                        chat_quota.give_back(device, kind)
+                        raise
+                    if result.get("answer") is None:
+                        left = chat_quota.give_back(device, kind)   # no answer: the question is not used up
+                    result = {**result, "questions": left}
+                else:
+                    result = assistant.ask_status(payload)
             elif path == "/api/nudges":
                 result = nudges_status(payload)
             elif path == "/api/rashiphal":
@@ -1330,6 +1362,8 @@ class LocalHandler(BaseHTTPRequestHandler):
                     store.analytics.payment_event(self._visitor(), key, "successful",
                                                   payments.price_paise_for(key), payload.get("payment_id", ""),
                                                   "razorpay")
+                    if key == chat_quota.PRODUCT_ID:   # 10 more questions for this phone, once per order
+                        payment_result = {**payment_result, "questions": chat_quota.grant(self._chat_device(payload), str(payload.get("order_id", "")))}
                 elif isinstance(payload, dict):
                     failed_key = payload.get("feature") or payload.get("product_id")
                     if failed_key in store.PAYMENT_FEATURES:
@@ -1348,6 +1382,8 @@ class LocalHandler(BaseHTTPRequestHandler):
                             payload.get("purchase_token", ""),
                             "google_play",
                         )
+                        if product_id == chat_quota.PRODUCT_ID:   # 10 more questions for this phone, once per purchase
+                            payment_result = {**payment_result, "questions": chat_quota.grant(self._chat_device(payload), str(payload.get("purchase_token", "")))}
                     elif payment_result.get("status") != "off":
                         store.analytics.payment_event(self._visitor(), product_id, "failed")
                 observe(payment_result.get("status") == "ok")
