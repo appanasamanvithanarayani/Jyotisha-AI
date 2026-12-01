@@ -4681,6 +4681,7 @@
   const dayPassKey = productId => `jyotisha.daypass.v1:${productId}`;
   const dayPassActive = productId => { try { return window.localStorage.getItem(dayPassKey(productId)) === localIso(new Date()); } catch (_error) { return false; } };
   // Payments made today before day passes existed (their context starts with today's date) count as today's pass.
+  const DAY_PASS_LAUNCH_DAY = '2026-12-01';
   (function dayPassFromEarlierToday() {
     try {
       const today = localIso(new Date()), prefix = 'jyotisha.play.v1:';
@@ -4688,7 +4689,10 @@
         const key = window.localStorage.key(i);
         if (!key || !key.startsWith(prefix) || window.localStorage.getItem(key) !== '1') continue;
         const [productId, ...rest] = key.slice(prefix.length).split(':');
-        if (rest.join(':').startsWith(today) && !window.localStorage.getItem(dayPassKey(productId))) window.localStorage.setItem(dayPassKey(productId), today);
+        // The day day passes arrived, anything bought before (even a Kundli, match or dosha report, whose context has
+        // no date) opens its card for that whole day too, so no one who paid that morning pays again.
+        const boughtToday = rest.join(':').startsWith(today) || today === DAY_PASS_LAUNCH_DAY;
+        if (boughtToday && !window.localStorage.getItem(dayPassKey(productId))) window.localStorage.setItem(dayPassKey(productId), today);
       }
     } catch (_error) { /* storage unavailable: nothing to carry over */ }
   })();

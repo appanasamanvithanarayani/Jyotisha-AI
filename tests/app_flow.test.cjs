@@ -1268,6 +1268,21 @@ test('a payment made earlier today, before day passes existed, opens that card f
   assert.equal(charged, 0);
 });
 
+test('on the day day passes arrived, an older undated purchase (a sign match) also opens its card for that day', async () => {
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.play.v1:sign_match_full:1-5', '1');
+  const keys = () => ['jyotisha.settings.v1', 'jyotisha.play.v1:sign_match_full:1-5'];
+  Object.assign(storage, { get length() { return keys().length; }, key: i => keys()[i] });
+  const RealDate = Date;
+  class LaunchDate extends RealDate { constructor(...args) { super(...(args.length ? args : [2026, 11, 1, 18, 0])); } static now() { return new RealDate(2026, 11, 1, 18, 0).getTime(); } }
+  global.Date = LaunchDate;
+  try {
+    const app = boot({ storage, payments: { provider: 'google_play', products: { sign_match_full: { price_rs: 3 } } }, capacitor: { Plugins: { PlayBilling: { getProducts: async () => ({ products: [] }) } } } });
+    void app;
+  } finally { global.Date = RealDate; }
+  assert.equal(storage.getItem('jyotisha.daypass.v1:sign_match_full'), '2026-12-01');
+});
+
 test('one payment opens a card for the whole day: a second Tarot draw the same day is open without paying again', async () => {
   const reading = { past: 'Past text.', present: 'Present text.', future: 'Future text.', advice: 'Advice text.' };
   const payments = { provider: 'google_play', products: { tarot_detailed: { title: 'Detailed Tarot interpretation', price_rs: 5 } } };
