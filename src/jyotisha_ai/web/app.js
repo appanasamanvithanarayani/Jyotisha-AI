@@ -5764,7 +5764,9 @@
     const input = $('chat-question'), root = document.documentElement;
     if (!input || !input.addEventListener) return;
     const inApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-    let focused = false, reported = 0, heightAtFocus = 0;
+    // fullHeight: the page height with no keyboard. resizes: this phone/app shrinks the page for the keyboard itself, so
+    // the page height tells when the keyboard is open (and when it was closed with the input still focused).
+    let focused = false, reported = 0, fullHeight = window.innerHeight || 0, resizes = false;
     try {
       if (navigator.virtualKeyboard) {
         navigator.virtualKeyboard.overlaysContent = true;
@@ -5772,19 +5774,30 @@
       }
     } catch (_error) { /* not supported */ }
     const viewport = window.visualViewport;
+    function clear() { root.style.removeProperty('--kb-avail'); document.body.classList.remove('typing'); }
     function apply() {
-      if (!focused) { root.style.removeProperty('--kb'); document.body.classList.remove('typing'); return; }
-      const resized = heightAtFocus - window.innerHeight > 120;   // the app already made room (newer Android app)
-      const gap = resized ? 0 : reported || (viewport ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop)) : 0)
-        || (inApp ? Math.round(window.innerHeight * 0.42) : 0);
-      if (gap > 80) root.style.setProperty('--kb', `${gap}px`); else root.style.removeProperty('--kb');
+      const height = window.innerHeight || 0;
+      if (!focused) { if (height) fullHeight = height; clear(); return; }
+      const shrunk = fullHeight - height > 120;
+      if (shrunk) resizes = true;
+      let avail = 0;
+      if (shrunk) avail = height;                         // the page already ends where the keyboard starts
+      else if (resizes) avail = 0;                        // keyboard closed (input still focused): normal layout
+      else if (reported > 80) avail = height - reported;
+      else {
+        const gap = viewport ? Math.max(0, Math.round(height - viewport.height - viewport.offsetTop)) : 0;
+        if (gap > 80) avail = height - gap; else if (inApp) avail = Math.round(height * 0.58);   // older app: estimate
+      }
+      if (!avail) { clear(); return; }
+      root.style.setProperty('--kb-avail', `${avail}px`);
       document.body.classList.add('typing');
       try { $('chat').scrollIntoView({ block: 'start' }); } catch (_error) { /* optional */ }
       try { chatLog.scrollTop = chatLog.scrollHeight; } catch (_error) { /* optional */ }
     }
-    input.addEventListener('focus', () => { focused = true; heightAtFocus = window.innerHeight; setTimeout(apply, 350); });
+    input.addEventListener('focus', () => { focused = true; setTimeout(apply, 350); });
     input.addEventListener('blur', () => { focused = false; setTimeout(apply, 50); });
-    if (viewport && viewport.addEventListener) viewport.addEventListener('resize', () => { if (focused) apply(); });
+    if (viewport && viewport.addEventListener) viewport.addEventListener('resize', () => apply());
+    if (window.addEventListener) window.addEventListener('resize', () => apply());
   })();
   $('chat-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -5959,6 +5972,13 @@
     let wasHidden = false;
     function onVisible() { if (document.visibilityState === 'hidden') wasHidden = true; else if (wasHidden) finish(); }
     try { document.addEventListener('visibilitychange', onVisible); } catch (_error) { /* optional */ }
+    // In the Android app the print screen may not hide the page, so also restore the look as soon as the user is back
+    // touching the app (the print screen sits on top, so no touch reaches the page while it is open).
+    const onBack = () => { if (!document.body.classList.contains('printing')) return; finish(); };
+    setTimeout(() => {
+      if (finished) return;
+      try { ['pointerdown', 'touchstart', 'focus'].forEach(name => window.addEventListener(name, onBack, { once: true, passive: true })); } catch (_error) { /* optional */ }
+    }, 800);
     const expiry = setTimeout(finish, 180000);
     if (expiry && expiry.unref) expiry.unref();   // never keeps a test or server process alive
     const nativePrint = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PdfPrint;
