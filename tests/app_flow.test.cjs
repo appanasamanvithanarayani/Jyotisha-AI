@@ -1402,39 +1402,31 @@ test('the engagement pop-up also nudges toward detailed dosha remedies while som
   assert.ok(!remediesOffer(), 'bought: the remedies offer is gone');
 });
 
-test('the engagement pop-up also nudges toward the 7-day AI action plan while someone is in chat', async () => {
-  const reading = { heart: 'Warm.', head: 'Practical.', life: 'Steady.', fate: 'Self-directed.', summary: 'Balanced.' };
-  const payments = { provider: 'google_play', products: { ai_action_plan_7d: { title: 'Personalized 7-day action plan', price_rs: 9 } } };
-  const play = { getProducts: async () => ({ products: [{ productId: 'ai_action_plan_7d', formattedPrice: '₹9.00' }] }), purchase: async () => ({ purchaseToken: 'token-plan-tease' }), completePurchase: async () => true };
+test('AI chat has one price only: a 7-day plan uses a question (no separate payment), and one payment gives 10 questions', async () => {
+  let charged = 0;
+  const payments = { provider: 'google_play', products: { ai_questions_5: { title: '10 additional AI questions', price_rs: 9 }, ai_action_plan_7d: { title: 'Personalized 7-day action plan', price_rs: 9 } } };
+  const play = { getProducts: async () => ({ products: [] }), purchase: async input => { charged += 1; return { purchaseToken: `tok-q-${charged}`, products: [input.productId] }; }, completePurchase: async () => true, restorePurchases: async () => ({ purchases: [] }) };
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
-  const app = boot({ storage, payments, capacitor: { Plugins: { PlayBilling: play } }, palm: { status: 'ok', reading }, assistant: true });
-  await settle();
-  const inputs = fakeCamera(app);
-  homeCard(app, 'Palm reading').listeners.click();
-  app.element('palmread').children.find(item => item.className === 'palm-scan').listeners.click();
-  inputs[0].files = [{ name: 'palm.jpg' }];
-  await inputs[0].listeners.change(); await settle(); await settle();
-  app.element('palmread').children.find(item => item.className === 'tarot-actions').children[0].listeners.click();   // Ask AI about my palm
+  storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
+  const app = boot({ storage, payments, capacitor: { Plugins: { PlayBilling: play } }, assistant: true, birth: syntheticBirth });
   await settle(); await settle();
-  const planOffer = () => app.element('chat-log').children.find(item => item.className === 'premium-offer');
-  assert.ok(planOffer(), 'the static offer is there, same as before');
-  assert.ok(!app.context.document.body.children.some(item => /engagement-confirm/.test(item.className || '')), 'not yet: the dwell time has not passed');
-  await new Promise(resolve => setTimeout(resolve, 4100));
-  const popup = app.context.document.body.children.find(item => /engagement-confirm/.test(item.className || ''));
-  assert.ok(popup, 'after a few seconds in chat, the pop-up appears');
-  assert.match(popup.children[0].children[1].textContent, /plan|steps/i);   // one of the rotating lines for this add-on
-  popup.children[0].children[2].children[1].listeners.click();   // Yes
-  { const offer = app.element('chat-log').children.find(item => item.className === 'premium-offer'); assert.ok(offer, 'Yes brought the user to the offer'); offer.children[offer.children.length - 1].listeners.click(); }   // the price and Pay are there
-  await settle(); await settle();
-  assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'ai_action_plan_7d'));
-  assert.ok(app.element('chat-log').children.some(item => item.className === 'chat-message assistant' && item.children[0] && item.children[0].children[0] && item.children[0].children[0].textContent === '✨ 7-day action plan'), 'bought: the plan was requested and shown');
-  assert.ok(app.element('chat-log').children.some(item => item.children[1] && item.children[1].textContent === '📄 Download PDF'), 'and the plan can be downloaded as a PDF');
-  assert.ok(!app.element('chat-log').children.some(item => item.className === 'premium-offer'), 'the offer for this answer cannot be bought a second time');
-  const plans = () => app.element('chat-log').children.filter(item => item.children && item.children[0] && item.children[0].children && item.children[0].children[0] && item.children[0].children[0].textContent === '✨ 7-day action plan').length;
-  await typeInChat(app, 'What about my family life?');
-  for (let n = 0; n < 3; n += 1) await settle();
-  assert.ok(!app.element('chat-log').children.some(item => /premium-offer/.test(item.className || '')), 'paid today: no unlock button for the next answer');
-  assert.equal(plans(), 2, 'its 7-day plan simply appears');
+  await typeInChat(app, 'How is my week?'); await settle();
+  const log = () => app.element('chat-log').children;
+  assert.ok(!log().some(item => /premium-offer/.test(item.className || '')), 'no separate paid offer for a plan in chat');
+  const planRow = log().filter(item => item.className === 'chat-plan-row').at(-1);
+  assert.equal(planRow.children[0].textContent, '🗓️ Make a 7-day plan');
+  await planRow.children[0].listeners.click(); await settle(); await settle();
+  assert.equal(charged, 0, 'the plan just used a free question');
+  assert.ok(log().some(item => item.children && item.children[0] && item.children[0].children && item.children[0].children[0] && item.children[0].children[0].textContent === '✨ 7-day action plan'), 'the plan is shown');
+  await typeInChat(app, 'And money?'); await settle();               // 3rd free question
+  assert.equal(charged, 0);
+  await typeInChat(app, 'And health?'); await settle(); await settle(); // 4th: pay once for 10 more
+  assert.equal(charged, 1);
+  for (let n = 0; n < 9; n += 1) { await typeInChat(app, `More ${n}?`); await settle(); }
+  assert.equal(charged, 1, 'all ten paid questions used without paying again');
+  await typeInChat(app, 'One more?'); await settle(); await settle();
+  assert.equal(charged, 2, 'after the ten, the next payment');
+  assert.ok(!app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'ai_action_plan_7d'), 'the plan was never sold in chat');
 });
 
 test('whenever Kundli is opened, even straight into the chart, a curious pop-up comes after a few seconds', async () => {
