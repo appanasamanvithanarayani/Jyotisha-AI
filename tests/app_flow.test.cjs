@@ -2927,7 +2927,7 @@ test('Daily Mantra shows only the local weekday, keeps its 108-tap count, resets
   assert.equal(reopenCount().children[1].textContent, '108', 'today’s counter survives an app restart');
   reopenCount().children[5].listeners.click();
   assert.equal(reopenCount().children[1].textContent, '0');
-  assert.equal(JSON.parse(storage.getItem('jyotisha.daily-mantra.v1')).count, 0);
+  assert.equal(JSON.parse(storage.getItem('jyotisha.daily-mantra.v2')).counts['weekday:2'], 0);
   counter().children[0].listeners.click();
   time = new Date(2026, 11, 2, 0, 1).getTime();
   events.focus(); // the app was left open overnight
@@ -2935,7 +2935,7 @@ test('Daily Mantra shows only the local weekday, keeps its 108-tap count, resets
   assert.equal(card().children[4].children[0].textContent, 'ॐ गं गणपतये नमः');
   assert.equal(counter().children[1].textContent, '0', 'a new local date starts at zero');
   counter().children[0].listeners.click();
-  assert.equal(JSON.parse(storage.getItem('jyotisha.daily-mantra.v1')).date, '2026-12-02');
+  assert.equal(JSON.parse(storage.getItem('jyotisha.daily-mantra.v2')).date, '2026-12-02');
   assert.equal(counter().children[1].textContent, '1');
   app.element('language-switch').listeners.change({ target: { value: 'te' } });
   assert.match(card().children[1].textContent, /బుధవారం · గణేశుడు/);
@@ -2953,11 +2953,20 @@ test('Daily Mantra selects a birth-based chant, explains the source, and keeps c
   assert.equal(shortcut.children[1].children[1].textContent, 'Lakshmi', 'birth-date Moon in Taurus uses Venus rather than the weekday');
   shortcut.onclick();
   const card = () => approximate.element('daily-mantra').children.find(item => item.className === 'mantra-card');
-  assert.match(card().children[2].textContent, /estimated at noon/);
-  assert.match(card().children[2].textContent, /Taurus/);
-  assert.equal(card().children[4].children[0].textContent, 'ॐ श्रीं ह्रीं श्रीं महालक्ष्म्यै नमः');
-  card().children[5].children[0].listeners.click();
-  assert.equal(card().children[5].children[1].textContent, '1');
+  assert.deepEqual(card().children[0].children.map(button => button.textContent), ['For your birth chart', 'Today’s weekday']);
+  assert.match(card().children[3].textContent, /estimated at noon/);
+  assert.match(card().children[3].textContent, /Taurus/);
+  assert.equal(card().children[5].children[0].textContent, 'ॐ श्रीं ह्रीं श्रीं महालक्ष्म्यै नमः');
+  card().children[6].children[0].listeners.click();
+  assert.equal(card().children[6].children[1].textContent, '1');
+  card().children[0].children[1].listeners.click();
+  assert.match(card().children[3].textContent, /traditionally associated/);
+  assert.equal(card().children[5].children[0].textContent, ['ॐ सूर्याय नमः', 'ॐ नमः शिवाय', 'ॐ हं हनुमते नमः', 'ॐ गं गणपतये नमः', 'ॐ नमो भगवते वासुदेवाय', 'ॐ श्रीं ह्रीं श्रीं महालक्ष्म्यै नमः', 'ॐ शं शनैश्चराय नमः'][new Date().getDay()]);
+  assert.equal(card().children[6].children[1].textContent, '0', 'weekday chant has its own counter');
+  card().children[6].children[0].listeners.click();
+  card().children[0].children[0].listeners.click();
+  assert.equal(card().children[6].children[1].textContent, '1', 'personal count returns when switching back');
+  assert.equal(Object.values(JSON.parse(storage.getItem('jyotisha.daily-mantra.v2')).counts).reduce((a, b) => a + b, 0), 2);
 
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
   const birth = { ...syntheticBirth, details: { dasha: { current_mahadasha: 'Saturn' } } };
@@ -2965,14 +2974,17 @@ test('Daily Mantra selects a birth-based chant, explains the source, and keeps c
   await settle(); await settle();
   exact.element('home-mantra').onclick();
   const exactCard = exact.element('daily-mantra').children.find(item => item.className === 'mantra-card');
-  assert.match(exactCard.children[2].textContent, /current Saturn Mahadasha/);
-  assert.equal(exactCard.children[4].children[0].textContent, 'ॐ शं शनैश्चराय नमः');
-  assert.equal(exactCard.children[5].children[1].textContent, '0', 'a changed mantra starts a separate count');
+  assert.match(exactCard.children[3].textContent, /current Saturn Mahadasha/);
+  assert.equal(exactCard.children[5].children[0].textContent, 'ॐ शं शनैश्चराय नमः');
+  assert.equal(exactCard.children[6].children[1].textContent, '0', 'a changed mantra starts a separate count');
   const teluguStorage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false, dob: '1995-08-15' });
   const telugu = boot({ storage: teluguStorage, birth: syntheticBirth });
   await settle(); await settle();
   telugu.element('home-mantra').onclick();
-  assert.match(telugu.element('daily-mantra').children.find(item => item.className === 'mantra-card').children[2].textContent, /వృషభ.*శుక్రుడు/);
+  const teluguCard = telugu.element('daily-mantra').children.find(item => item.className === 'mantra-card');
+  assert.match(teluguCard.children[3].textContent, /వృషభ.*శుక్రుడు/);
+  teluguCard.children[0].children[1].listeners.click();
+  assert.equal(telugu.element('daily-mantra').children.find(item => item.className === 'mantra-card').children[0].children[1].textContent, 'నేటి వారం ప్రకారం');
 });
 
 test('Home starts with today: date, weekday, year, tithi and nakshatra, and a tap opens the full Panchang', async () => {
