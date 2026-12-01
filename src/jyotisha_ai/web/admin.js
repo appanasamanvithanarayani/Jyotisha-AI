@@ -524,7 +524,7 @@
     paymentTable.appendChild(paymentHead);
     const categoryNames = {
       chat_bonus: 'Extra AI questions (Razorpay)', unlock: 'Reading unlock (Razorpay)',
-      dosha_remedies: 'Doshas + remedies', kundli_complete: 'Complete Kundli', ai_questions_5: '5 AI questions',
+      dosha_remedies: 'Doshas + remedies', kundli_complete: 'Complete Kundli', ai_questions_5: '10 AI questions',
       ai_action_plan_7d: 'AI 7-day plan', rashiphal_forecast_7d: 'Rashiphal 7-day forecast',
       rashiphal_forecast_month: 'Rashiphal monthly forecast',
       tarot_detailed: 'Detailed Tarot', palm_detailed: 'Detailed palm reading', sign_match_full: 'Full sign match',

@@ -4675,6 +4675,7 @@
   }
   // When enabled, native Google Play Billing takes priority in Android; Razorpay remains available when Play is off
   // and for web checkout. The server verifies every Play token before the native plugin consumes it.
+  const AI_QUESTIONS_PER_PAYMENT = 10;   // the ai_questions_5 product (its Play id kept) now gives ten
   const entitlementKey = (productId, contextId) => `jyotisha.play.v1:${productId}:${contextId}`;
   // A day pass: paying for an add-on once opens it for the rest of that day (any palm, any tarot draw, any match, any
   // answer…), so nobody pays twice for the same card on the same day. The exact thing bought stays open for good.
@@ -4723,7 +4724,7 @@
     en: {
       dosha_remedies: ['🧿 Your Kundli shows a dosha — want the simple remedies that ease it, step by step?', '🪔 Small remedies can soften a dosha’s effect. Shall we show you yours?'],
       kundli_complete: ['📜 Your full Kundli has much more to say about career, marriage and money. Read it all?', '✨ Curious what your chart says about your career and marriage? Open your complete report.'],
-      ai_questions_5: ['💬 Still have questions? Ask the AI astrologer five more about your own chart.', '✨ Your next question could be the one that clears things up. Get five more?'],
+      ai_questions_5: ['💬 Still have questions? Ask the AI astrologer ten more about your own chart.', '✨ Your next question could be the one that clears things up. Get ten more?'],
       ai_action_plan_7d: ['🗓️ Turn this answer into a simple day-by-day plan for your week?', '🌱 Want small, practical steps for each of the next seven days?'],
       rashiphal_forecast_7d: ['✨ Do you want to see your week’s Rashiphal and the remedies that make your week beautiful?', '🍀 Which days this week smile on you? See your week and its simple remedies.'],
       rashiphal_forecast_month: ['🗓️ Want to know your best dates this month — and the ones to be careful on?', '🌕 Your whole month at a glance: good dates, careful dates and easy remedies. See it?'],
@@ -4736,7 +4737,7 @@
     te: {
       dosha_remedies: ['🧿 మీ జాతకంలో దోషం ఉంది — దాన్ని తగ్గించే సులభమైన పరిహారాలు తెలుసుకోవాలా?', '🪔 చిన్న పరిహారాలతో దోష ప్రభావం తగ్గుతుంది. మీకు సరిపడేవి చూడాలా?'],
       kundli_complete: ['📜 ఉద్యోగం, పెళ్లి, డబ్బు గురించి మీ జాతకం ఇంకా చాలా చెబుతోంది. పూర్తిగా చదవాలా?', '✨ మీ జాతకం మీ కెరీర్, వివాహం గురించి ఏం చెబుతుందో తెలుసుకోవాలని ఉందా?'],
-      ai_questions_5: ['💬 ఇంకా ప్రశ్నలు ఉన్నాయా? మీ జాతకం గురించి AI జ్యోతిష్కుడిని మరో ఐదు అడగండి.', '✨ మీ తర్వాతి ప్రశ్నే మీ సందేహం తీర్చవచ్చు. మరో ఐదు ప్రశ్నలు కావాలా?'],
+      ai_questions_5: ['💬 ఇంకా ప్రశ్నలు ఉన్నాయా? మీ జాతకం గురించి AI జ్యోతిష్కుడిని మరో పది అడగండి.', '✨ మీ తర్వాతి ప్రశ్నే మీ సందేహం తీర్చవచ్చు. మరో పది ప్రశ్నలు కావాలా?'],
       ai_action_plan_7d: ['🗓️ ఈ సమాధానాన్ని రోజువారీ సులభమైన ప్లాన్‌గా మార్చాలా?', '🌱 రాబోయే ఏడు రోజులకు చిన్న చిన్న ఆచరణ అడుగులు కావాలా?'],
       rashiphal_forecast_7d: ['✨ ఈ వారం మీ రాశిఫలం చూసి, మీ వారాన్ని అందంగా మార్చే పరిహారాలు తెలుసుకోవాలా?', '🍀 ఈ వారం ఏ రోజులు మీకు కలిసివస్తాయి? మీ వారఫలం చూడండి.'],
       rashiphal_forecast_month: ['🗓️ ఈ నెల మీకు మంచి రోజులు ఏవి, జాగ్రత్త రోజులు ఏవో తెలుసుకోవాలా?', '🌕 మీ నెల మొత్తం ఒక్క చూపులో: మంచి రోజులు, జాగ్రత్త రోజులు, సులభ పరిహారాలు.'],
@@ -4749,7 +4750,7 @@
     hi: {
       dosha_remedies: ['🧿 आपकी कुंडली में दोष है — उसे शांत करने वाले आसान उपाय जानना चाहेंगे?', '🪔 छोटे उपाय दोष का असर कम कर सकते हैं। आपके लिए कौन से हैं, देखें?'],
       kundli_complete: ['📜 करियर, विवाह और धन के बारे में आपकी कुंडली बहुत कुछ कहती है। पूरा पढ़ें?', '✨ आपकी कुंडली आपके करियर और शादी के बारे में क्या कहती है, जानना चाहेंगे?'],
-      ai_questions_5: ['💬 अभी और सवाल हैं? अपनी कुंडली के बारे में AI ज्योतिषी से पाँच और पूछें।', '✨ आपका अगला सवाल ही उलझन सुलझा सकता है। पाँच और सवाल लें?'],
+      ai_questions_5: ['💬 अभी और सवाल हैं? अपनी कुंडली के बारे में AI ज्योतिषी से दस और पूछें।', '✨ आपका अगला सवाल ही उलझन सुलझा सकता है। दस और सवाल लें?'],
       ai_action_plan_7d: ['🗓️ इस जवाब को रोज़ की आसान योजना में बदलें?', '🌱 अगले सात दिनों के लिए छोटे, व्यावहारिक कदम चाहिए?'],
       rashiphal_forecast_7d: ['✨ क्या आप इस हफ़्ते का राशिफल और आपके हफ़्ते को खूबसूरत बनाने वाले उपाय जानना चाहेंगे?', '🍀 इस हफ़्ते कौन से दिन आपके साथ हैं? अपना साप्ताहिक फल देखें।'],
       rashiphal_forecast_month: ['🗓️ इस महीने आपके शुभ दिन कौन से हैं और किन दिनों संभलना है, जानना चाहेंगे?', '🌕 पूरा महीना एक नज़र में: शुभ दिन, सावधानी के दिन और आसान उपाय।'],
@@ -5059,12 +5060,13 @@
   }
   function premiumOffer(productId, contextId, onUnlock) {
     if (!paidAddonsActive()) return null;
+    // Already paid for this card today: no "unlock" step at all, it simply opens.
+    if (dayPassActive(productId)) { saveEntitlement(productId, contextId); if (onUnlock) setTimeout(() => onUnlock(), 0); return null; }
     const copy = paidCopy(productId), card = el('section', 'premium-offer');
     offerCards[productId] = card;
     card.append(el('h4', null, `✨ ${copy.title}`), el('p', null, copy.note));
     const paidLabel = { te: 'ఇప్పటికే చెల్లించారు', hi: 'पहले ही भुगतान किया गया', en: 'already paid' }[state.lang] || 'already paid';
-    const todayLabel = { te: 'ఈరోజు చెల్లించారు', hi: 'आज भुगतान हो चुका', en: 'paid today' }[state.lang] || 'paid today';
-    const button = el('button', 'palm-scan', `${copy.button} · ${dayPassActive(productId) ? todayLabel : purchaseCredits(productId) ? paidLabel : productPrice(productId)}`); button.type = 'button';
+    const button = el('button', 'palm-scan', `${copy.button} · ${purchaseCredits(productId) ? paidLabel : productPrice(productId)}`); button.type = 'button';
     button.addEventListener('click', async () => {
       button.disabled = true;
       const ok = await purchaseProduct(productId, contextId);
@@ -5169,7 +5171,7 @@
     const paidChat = paidAddonsActive();
     if (!paidChat && (!config || !admob || !config.chat_free_questions || !adUnitOk(config.rewarded_id))) return true;
     const freeQuestions = paidChat ? 3 : config.chat_free_questions;
-    const bonusQuestions = paidChat ? 5 : config.chat_bonus_questions;
+    const bonusQuestions = paidChat ? AI_QUESTIONS_PER_PAYMENT : config.chat_bonus_questions;
     const quota = readQuota();
     if (quota.used < freeQuestions + quota.bonus) { quota.used += 1; writeQuota(quota); return true; }
     const prompt = t('chatLimitPrompt').replace('{free}', freeQuestions).replace('{bonus}', bonusQuestions);
@@ -5279,16 +5281,16 @@
   }
   // Five more AI questions, offered when the free ones are nearly used up today.
   function scheduleMoreQuestionsPopup() {
-    if (!paidAddonsActive()) return false;
+    if (!paidAddonsActive() || dayPassActive('ai_questions_5')) return false;   // paid today: more questions just come
     const quota = readQuota(), left = 3 + quota.bonus - quota.used;
     if (left > 1) return false;
     scheduleEngagementPopup('aiquestions', {
       productId: 'ai_questions_5',
       stillRelevant: () => currentPage === 'chat',
-      // Yes puts the "5 more questions" offer (price and Pay button) right into the chat.
+      // Yes puts the "10 more questions" offer (price and Pay button) right into the chat.
       onAction: () => {
         const offer = premiumOffer('ai_questions_5', localIso(new Date()), () => {
-          const now = readQuota(); now.bonus += 5; writeQuota(now);
+          const now = readQuota(); now.bonus += AI_QUESTIONS_PER_PAYMENT; writeQuota(now);
           try { chatLog.removeChild(offer); } catch (_error) { /* already gone */ }
         });
         if (!offer) return;
@@ -5308,8 +5310,9 @@
         const reply = await post('/api/ask', { question: prompt, language: state.lang, facts, history: history.slice(-6) });
         if (reply.ok && reply.body && reply.body.answer) {
           const entry = el('div', 'chat-message assistant'), plan = el('div', 'action-plan');
-          plan.append(el('b', null, '✨ 7-day action plan'), el('p', null, reply.body.answer));
-          entry.append(plan, paidDownloadButton('✨ 7-day action plan', [plan]));
+          const planTitle = { te: '✨ 7 రోజుల కార్యాచరణ ప్రణాళిక', hi: '✨ 7 दिन की कार्य योजना' }[state.lang] || '✨ 7-day action plan';
+          plan.append(el('b', null, planTitle), el('p', null, reply.body.answer));
+          entry.append(plan, paidDownloadButton(planTitle, [plan]));
           chatLog.appendChild(entry); chatLog.scrollTop = chatLog.scrollHeight;
         }
       } catch (_error) { /* entitlement remains available for this result */ }
