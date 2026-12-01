@@ -139,7 +139,31 @@ function boot(setup = {}) {
     requests.push({ url, body: options && options.body ? JSON.parse(options.body) : null });
     const reply = body => ({ ok: true, json: async () => body });
     if (url === '/api/birth-readiness') return reply({ can_calculate: true, assistant_available: setup.assistant === true, app_ads: setup.appAds || null, teasers: setup.teasers || null, payments: setup.payments || null });
-    if (url === '/api/ask') return reply({ answer: 'AI answer' });
+    // A small copy of the server's per-phone AI question count (chat_quota.py): 3 free, then paid ones kept until used.
+    const quota = setup.serverQuota || (setup.serverQuota = { rows: {} });
+    const quotaRow = id => quota.rows[id] || (quota.rows[id] = { free: 0, credits: 0, carried: false, grants: [] });
+    const quotaLeft = row => ({ free_left: Math.max(0, 3 - row.free), paid_left: row.credits, per_payment: 10, free_per_day: 3 });
+    const quotaGrant = (body, ref) => {
+      if (body.product_id !== 'ai_questions_5' || !body.device_id) return undefined;
+      const row = quotaRow(body.device_id);
+      if (!row.grants.includes(ref)) { row.grants.push(ref); row.credits += 10; }
+      return quotaLeft(row);
+    };
+    if (url === '/api/chat-quota') {
+      const body = JSON.parse(options.body), row = quotaRow(body.device_id);
+      if (!row.carried && Number.isInteger(body.carry_over)) { row.credits += Math.min(10, Math.max(0, body.carry_over)); row.carried = true; }
+      return reply(quotaLeft(row));
+    }
+    if (url === '/api/ask') {
+      const body = JSON.parse(options.body);
+      if (!body.device_id) return reply({ answer: 'AI answer' });
+      const row = quotaRow(body.device_id);
+      if (body.paid_access) { /* covered by that purchase */ }
+      else if (row.free < 3) row.free += 1;
+      else if (row.credits > 0) row.credits -= 1;
+      else return reply({ status: 'limit', questions: quotaLeft(row) });
+      return reply({ answer: 'AI answer', questions: quotaLeft(row) });
+    }
     if (url === '/api/nudges') return reply(setup.nudges || { status: 'off', batches: {} });
     if (url === '/api/popup-teasers') return reply(setup.popupTeasers || { status: 'off', teasers: null });
     if (url === '/api/rashiphal-teasers') return reply(setup.rashiTeasers || { status: 'off', teasers: null });
@@ -153,8 +177,8 @@ function boot(setup = {}) {
     if (url === '/api/palm') { if (setup.palmDelay) await new Promise(resolve => setTimeout(resolve, setup.palmDelay)); return reply(setup.palm || { status: 'off', reading: null }); }
     if (url === '/api/partner-portrait') { (setup.partnerPortraitRequests || (setup.partnerPortraitRequests = [])).push(JSON.parse(options.body)); return reply(setup.partnerPortrait || { status: 'off', image: null }); }
     if (url === '/api/payment/create-order') { (setup.paymentOrders || (setup.paymentOrders = [])).push(JSON.parse(options.body)); return reply(setup.paymentOrder || { status: 'ok', order_id: 'order_test', amount: 900, currency: 'INR', key_id: 'rzp_test_abc' }); }
-    if (url === '/api/payment/verify') { (setup.paymentVerifies || (setup.paymentVerifies = [])).push(JSON.parse(options.body)); return reply(setup.paymentVerify || { status: 'ok', feature: JSON.parse(options.body).feature }); }
-    if (url === '/api/play-purchase/verify') { (setup.playVerifies || (setup.playVerifies = [])).push(JSON.parse(options.body)); return reply(setup.playVerify || { status: 'ok', product_id: JSON.parse(options.body).product_id }); }
+    if (url === '/api/payment/verify') { const body = JSON.parse(options.body); (setup.paymentVerifies || (setup.paymentVerifies = [])).push(body); return reply(setup.paymentVerify || { status: 'ok', feature: body.feature, product_id: body.product_id, questions: quotaGrant(body, body.order_id) }); }
+    if (url === '/api/play-purchase/verify') { const body = JSON.parse(options.body); (setup.playVerifies || (setup.playVerifies = [])).push(body); return reply(setup.playVerify || { status: 'ok', product_id: body.product_id, questions: quotaGrant(body, body.purchase_token) }); }
     if (url === '/api/month-calendar') return reply(month);
     if (url === '/api/day-panchang') return reply({ day: { ...day, ...(setup.dayExtra || {}), date: JSON.parse(options.body).date } });
     if (url === '/api/birth-chart') return reply(setup.birth || {});
@@ -167,7 +191,7 @@ function boot(setup = {}) {
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), context);
   context.document.documentElement.style.setProperty = (name, value) => { (context.cssVars = context.cssVars || {})[name] = value; };
-  return { element, requests, context };
+  return { element, requests, context, setup };
 }
 const settle = () => new Promise(resolve => setTimeout(resolve, 30));
 
@@ -1264,6 +1288,8 @@ test('a paid detailed result covers its own Ask AI question, while an unrelated 
 
   const today = new Date(), todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   storage.setItem('jyotisha.chatquota.v1', JSON.stringify({ date: todayIso, used: 13, bonus: 10 }));
+  { const id = storage.getItem('jyotisha.device.v1') || 'phone-under-test-0001'; storage.setItem('jyotisha.device.v1', id);
+    app.setup.serverQuota = { rows: { [id]: { free: 3, credits: 0, carried: true, grants: [] } } }; }   // the server: none left today
   const actions = app.element('palmread').children.find(item => item.className === 'tarot-actions');
   actions.children.find(item => /rashi-ask/.test(item.className || '')).listeners.click();
   await settle(); await settle();
@@ -1503,7 +1529,8 @@ test('paid AI questions are kept until used: questions bought yesterday still an
   assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 9);
   await typeInChat(app, 'Another?'); await settle();
   assert.equal(charged, 0, 'out of questions: the offer is shown, payment does not open by itself');
-  assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 9, 'and no unrelated offline answer is sent instead');
+  assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 10, 'the server said none are left');
+  assert.match(app.element('chat-log').children.filter(item => /assistant/.test(item.className || '')).at(-1).textContent, /used today’s 3 free questions/, 'no unrelated offline answer instead');
   assert.ok(app.element('chat-log').children.some(item => /premium-offer/.test(item.className || '')));
 });
 
@@ -2461,17 +2488,18 @@ test('Google Play can buy the five-question pack while Razorpay code remains ava
   await typeInChat(app, 'what is my next step');
   await settle();
   await unlockQuestionsInChat(app);
-  assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 4);
+  assert.equal(app.requests.filter(r => r.url === '/api/ask' && r.body.device_id).length, 5, 'asked 4, the 4th refused once, then answered after paying');
   const verification = app.requests.find(r => r.url === '/api/play-purchase/verify');
   assert.ok(verification, JSON.stringify({ calls, requests: app.requests.map(request => request.url) }));
   assert.deepEqual(verification.body, {
-    product_id: 'ai_questions_5', purchase_token: 'play-token-abcdefghijklmnopqrstuvwxyz', context_id: verification.body.context_id,
+    product_id: 'ai_questions_5', purchase_token: 'play-token-abcdefghijklmnopqrstuvwxyz', context_id: verification.body.context_id, device_id: verification.body.device_id,
   });
+  assert.match(verification.body.device_id, /^[0-9a-f]{36}$/, 'the payment is added to this phone’s anonymous id on the server');
   assert.ok(verification.body.context_id.startsWith(new Date().toLocaleDateString('en-CA')));
   assert.ok(calls.some(call => call[0] === 'purchase' && call[1] === 'ai_questions_5'));
   assert.ok(calls.some(call => call[0] === 'complete'));
   assert.ok(!app.requests.some(r => r.url === '/api/payment/create-order'));
-  assert.equal(storage.getItem('jyotisha.chatcredits.v1'), '9', 'one payment gives ten more questions (one used for this answer)');
+  assert.equal(app.setup.serverQuota.rows[verification.body.device_id].credits, 9, 'the server gave this phone ten more questions (one used for this answer)');
 });
 
 test('Google Play restores a paid palm result after Android recreates the app during checkout', async () => {
