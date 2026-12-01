@@ -647,6 +647,8 @@
             if (pp.status === 'ok' && pp.image) {
               const img = el('img', 'traits-portrait'); img.src = `data:${pp.image.mime};base64,${pp.image.data}`; img.alt = copy.traitsPortraitBtn;
               traits.appendChild(img);
+              // The paid illustration, with what the chart says about the partner, can be saved as a PDF.
+              if (paidAddonsActive()) traits.appendChild(paidDownloadButton(`💞 ${copy.optTraits}`, Array.from(traits.children)));
             } else if (pp.status === 'off') traits.appendChild(el('p', 'muted-note', copy.traitsPortraitOff));
             else if (pp.status === 'unavailable') traits.appendChild(el('p', 'muted-note', copy.traitsPortraitUnavailable));
             if (pp.notice === 'limit') traits.appendChild(el('p', 'muted-note portrait-limit', partnerLimitText()));
@@ -744,7 +746,8 @@
             `Nadi dosha: ${match.nadiDosha ? 'yes' : 'no'}`, `Bhakoot dosha: ${match.bhakootDosha ? 'yes' : 'no'}`,
             ...(me !== null && them !== null ? [`Manglik (Kuja dosha): first person ${me ? 'yes' : 'no'}, second person ${them ? 'yes' : 'no'}`] : []),
             `First person's Moon sign: ${chartUI.signName(first.positions.Moon.rashi_index, 'en')}`, `Second person's Moon sign: ${chartUI.signName(state.partnerChart.positions.Moon.rashi_index, 'en')}`];
-          result.appendChild(paidReportBlock('kundli_match_full', matchContext, facts, renderRelationship));
+          result.appendChild(paidReportBlock('kundli_match_full', matchContext, facts, renderRelationship, null,
+            { title: `💞 ${copy.score} · ${match.total} / ${match.max}`, parts: () => [result] }));
         }
       } else {
         const offer = premiumOffer('kundli_match_full', matchContext, renderRelationship); if (offer) result.appendChild(offer);
@@ -1017,6 +1020,7 @@
     const remediesUnlocked = contentUnlocked('dosha_remedies', context);
     if (remediesUnlocked && paidAddonsActive()) {
       const remedies = el('section', 'premium-result');
+      const doshaPdf = { title: `🧿 ${toolText().views.doshas}${state.userName ? ` · ${state.userName}` : ''}`, parts: () => [host] };
       remedies.append(el('h4', null, '🪔 Detailed remedies'), paidReportBlock('dosha_remedies', context, chartFacts(), renderDoshas, () => {
         const box = el('div'); box.append(el('p', null, kuja && kuja.present
         ? 'Keep Tuesdays calm and disciplined, avoid impulsive commitments, and discuss major relationship decisions patiently.'
@@ -1025,7 +1029,7 @@
         ? 'For the current Saturn period, choose consistency over shortcuts, serve elders or people in need, and review finances every Saturday.'
         : 'For Saturn balance, keep promises, help someone in need on Saturdays, and build progress through small consistent actions.'));
         return box;
-      }));
+      }, doshaPdf));
       host.appendChild(remedies);
     } else {
       const offer = premiumOffer('dosha_remedies', context, renderDoshas); if (offer) host.appendChild(offer);
@@ -1045,7 +1049,7 @@
   };
   const paidReportKey = (kind, context) => `jyotisha.report.${kind === 'kundli_complete' ? 'v3' : 'v1'}:${kind}:${context}:${state.lang}`;
   const paidReportBusy = {};
-  function paidReportBlock(kind, context, facts, rerender, fallback) {
+  function paidReportBlock(kind, context, facts, rerender, fallback, download) {
     const copy = PAID_REPORT_COPY[state.lang] || PAID_REPORT_COPY.en, key = paidReportKey(kind, context);
     const host = el('section', 'paid-report');
     let saved = null;
@@ -1060,6 +1064,8 @@
         for (const item of saved.remedies) list.appendChild(el('li', null, item));
         host.append(el('h4', null, `🪔 ${copy.remedies}`), list);
       }
+      // Bought and written: it can be saved as a PDF (the Kundli report has its own button on its screen).
+      if (download) host.appendChild(paidDownloadButton(download.title, () => (download.parts ? download.parts() : [host])));
       return host;
     }
     if (paidReportBusy[key] === 'failed') {
@@ -2698,6 +2704,10 @@
       }
       box.appendChild(tabs);
       panels.forEach(panel => box.appendChild(panel));
+      if (palmUnlocked && paidAddonsActive()) {   // bought: the photo with its lines and every tab of the reading as a PDF
+        const photo = Array.from(box.children).filter(item => /palm-photo|rekha-legend/.test(item.className || ''));
+        box.appendChild(paidDownloadButton(`✋ ${copy.title || TOOLS_COPY.en.palm.title || 'Palm reading'}`, [...photo, ...panels]));
+      }
       if (!palmUnlocked && paidAddonsActive() && reading.remedies && reading.remedies.length) {
         // A taste of the paid part: the first remedy, and how much more the detailed reading has.
         const taste = el('section', 'palm-sec remedies taste');
@@ -3281,7 +3291,8 @@
         const facts = [`First Moon sign: ${chartUI.signName(sm.first, 'en')}`, `Second Moon sign: ${chartUI.signName(sm.second, 'en')}`,
           `Compatibility: ${result.percent}% (${result.verdict})`, `Mind and friendship (Graha Maitri): ${result.maitri} / 5`,
           `Family and prosperity (Bhakoot): ${result.bhakoot} / 7`, `Bhakoot dosha: ${result.bhakootDosha ? 'yes' : 'no'}`];
-        out.appendChild(paidReportBlock('sign_match_full', matchContext, facts, renderSignMatch));
+        out.appendChild(paidReportBlock('sign_match_full', matchContext, facts, renderSignMatch, null,
+          { title: `💞 ${chartUI.signName(sm.first, state.lang)} + ${chartUI.signName(sm.second, state.lang)}`, parts: () => [out] }));
       }
       box.appendChild(out);
       if (fullUnlocked) {
@@ -3441,6 +3452,10 @@
       sec.append(el('h4', null, `✨ ${copy.advice}`), el('p', null, advice));
       box.appendChild(sec);
       lines.push(`✨ ${advice}`);
+      if (reading) {   // bought and written: the cards and the whole reading as a PDF
+        const parts = Array.from(box.children).filter(item => /tarot-(ask|row|sec)/.test(item.className || ''));
+        box.appendChild(paidDownloadButton(`🃏 ${copy.title} · ${copy.topics[tarot.topic]}`, parts));
+      }
     }
     if (!tarotUnlocked) {
       const offer = premiumOffer('tarot_detailed', tarotContext, renderTarot); if (offer) box.appendChild(offer);
@@ -3881,6 +3896,11 @@
     state.weekLoading = null;
     renderRashi();
   }
+  // A bought week / month forecast: a Download PDF button in the reading area, printing the forecast cards.
+  function rashiDownload(title) {
+    const list = $('rashi-list');
+    $('rashi-reading').appendChild(paidDownloadButton(title, () => Array.from(list.children)));
+  }
   function renderRashiWeek() {
     const key = `${state.city}|${state.selectedDate}`;
     if (!rashiForecastOpen('week')) { renderRashiUnlock('week'); return; }
@@ -3889,6 +3909,7 @@
     if (!days.length) { $('rashi-moon').textContent = t('dpUnavailable'); return; }
     const range = `${calendarUI.formatDate(state.lang, days[0].date, 'dayMonth')} – ${calendarUI.formatDate(state.lang, days[days.length - 1].date, 'dayMonth')}`;
     $('rashi-moon').textContent = `${t('viewWeek')}: ${range}`;
+    if (productOffered(RASHI_PAID.week)) rashiDownload(`${t('rashiphal')} · ${signName(state.rashiPick)} · ${t('viewWeek')}: ${range}`);
     const mine = state.chart ? state.chart.positions.Moon.rashi_index : 0;
     for (const item of chartUI.weekOutlook(days, state.lang, dayLabel)) {
       if (state.rashiPick && item.rashi !== state.rashiPick) continue;
@@ -3920,6 +3941,7 @@
     const days = month.days.filter(row => row.moon_rashi_index && row.planet_rashis).map(row => ({ date: row.date, moon_rashi: [{ index: row.moon_rashi_index }], planet_rashis: row.planet_rashis }));
     if (!days.length) { $('rashi-moon').textContent = t('dpUnavailable'); return; }
     $('rashi-moon').textContent = `${t('viewMonth')}: ${calendarUI.monthTitle(month.year, month.month, state.lang)}`;
+    if (productOffered(RASHI_PAID.month)) rashiDownload(`${t('rashiphal')} · ${signName(state.rashiPick)} · ${$('rashi-moon').textContent}`);
     const dayNumber = iso => String(Number(iso.slice(8)));
     const moves = el('div', 'rashi-moves');
     moves.appendChild(el('h4', null, chartUI.monthMovesHead(state.lang)));
@@ -5259,7 +5281,9 @@
         const facts = Array.isArray(factsOverride) && factsOverride.length ? factsOverride : chartFacts();
         const reply = await post('/api/ask', { question: prompt, language: state.lang, facts, history: history.slice(-6) });
         if (reply.ok && reply.body && reply.body.answer) {
-          const entry = el('div', 'chat-message assistant'); entry.append(el('b', null, '✨ 7-day action plan'), el('p', null, reply.body.answer));
+          const entry = el('div', 'chat-message assistant'), plan = el('div', 'action-plan');
+          plan.append(el('b', null, '✨ 7-day action plan'), el('p', null, reply.body.answer));
+          entry.append(plan, paidDownloadButton('✨ 7-day action plan', [plan]));
           chatLog.appendChild(entry); chatLog.scrollTop = chatLog.scrollHeight;
         }
       } catch (_error) { /* entitlement remains available for this result */ }
@@ -5615,6 +5639,26 @@
     copy.querySelectorAll('[id]').forEach(item => item.removeAttribute('id'));
     copy.removeAttribute('id'); copy.removeAttribute('hidden');
     return copy;
+  }
+  // Every paid result can be saved: a small "Download PDF" button that prints the bought content on white paper.
+  // parts: the nodes to put in the PDF (cloned, every hidden tab and folded card opened).
+  function printableCopy(parts) {
+    const box = el('div', 'pdf-body');
+    for (const part of parts) {
+      if (!part) continue;
+      const copy = cloneForPrint(part); copy.hidden = false;
+      if (copy.querySelectorAll) copy.querySelectorAll('[hidden]').forEach(item => item.removeAttribute('hidden'));
+      box.appendChild(copy);
+    }
+    return box;
+  }
+  function paidDownloadButton(title, parts) {
+    const button = el('button', 'cute-btn soft paid-download', screenCopy().download); button.type = 'button';
+    button.addEventListener('click', () => {
+      const list = typeof parts === 'function' ? parts() : parts;
+      printPdf(title, () => printableCopy(list), () => list.filter(Boolean).map(domToText).join('\n\n'), { paper: true });
+    });
+    return button;
   }
   // paper: print on white in the app's light colours (the paid Jathaka Phalitam), whatever look the app is in.
   function printPdf(title, makeNode, fallbackText, { paper = false } = {}) {

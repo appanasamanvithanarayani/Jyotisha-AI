@@ -1272,7 +1272,16 @@ test('paid add-ons are clearly more than the free view: Sign match free shows th
   const texts = report.children.map(item => item.textContent);
   for (const part of ['Overall match', 'A warm pairing.', 'Communication', 'Family life', '🪔 Remedies for you']) assert.ok(texts.includes(part), part);
   assert.equal(report.children[texts.indexOf('Talk often.') + 1].textContent, '🪔 Share one meal a day without phones.', 'a section’s own remedy or tip sits right under it');
-  assert.equal(report.children.at(-1).children[0].textContent, 'Light a lamp together on Fridays.');
+  assert.equal(report.children.at(-2).children[0].textContent, 'Light a lamp together on Fridays.');
+  const download = report.children.at(-1);
+  assert.equal(download.textContent, '📄 Download PDF', 'bought: the explanation can be downloaded as a PDF');
+  assert.match(download.className, /cute-btn/);
+  download.listeners.click();
+  const sheet = app.context.document.body.children.find(item => item.id === 'print-root');
+  assert.ok(sheet, 'Download PDF opens the print sheet');
+  assert.match(sheet.children[0].children[0].textContent, /^💞 .+ \+ .+$/, 'titled with the two signs');
+  assert.ok(sheet.children[0].children[1].children.length > 0, 'with the result in it');
+  assert.match(sheet.children[0].className, /paper/, 'printed on white paper');
   assert.ok(app.requests.some(r => r.url === '/api/paid-report' && r.body.kind === 'sign_match_full' && r.body.facts.some(fact => /Aries/.test(fact))));
 });
 
@@ -1353,7 +1362,8 @@ test('the engagement pop-up also nudges toward the 7-day AI action plan while so
   { const offer = app.element('chat-log').children.find(item => item.className === 'premium-offer'); assert.ok(offer, 'Yes brought the user to the offer'); offer.children[offer.children.length - 1].listeners.click(); }   // the price and Pay are there
   await settle(); await settle();
   assert.ok(app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'ai_action_plan_7d'));
-  assert.ok(app.element('chat-log').children.some(item => item.className === 'chat-message assistant' && item.children[0] && item.children[0].textContent === '✨ 7-day action plan'), 'bought: the plan was requested and shown');
+  assert.ok(app.element('chat-log').children.some(item => item.className === 'chat-message assistant' && item.children[0] && item.children[0].children[0] && item.children[0].children[0].textContent === '✨ 7-day action plan'), 'bought: the plan was requested and shown');
+  assert.ok(app.element('chat-log').children.some(item => item.children[1] && item.children[1].textContent === '📄 Download PDF'), 'and the plan can be downloaded as a PDF');
   assert.ok(!app.element('chat-log').children.some(item => item.className === 'premium-offer'), 'the offer for this answer cannot be bought a second time');
   await typeInChat(app, 'What about my family life?');
   assert.ok(app.element('chat-log').children.some(item => item.className === 'premium-offer'), 'a new answer gets its own, freshly purchasable offer');
