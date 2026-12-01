@@ -2900,7 +2900,7 @@
           const sec = el('section', `palm-sec${key === 'summary' ? ' summary' : ''}${key === 'remedies' ? ' remedies' : ''}`);
           sec.appendChild(el('h4', null, `${icons[key]} ${heading(key)}`));
           if (Array.isArray(reading[key])) {
-            const list = el('ul', 'palm-remedies');
+            const list = el(key === 'remedies' ? 'ol' : 'ul', 'palm-remedies');
             for (const item of reading[key]) list.appendChild(el('li', null, item));
             sec.appendChild(list);
             lines.push(`${icons[key]} ${heading(key)}\n${reading[key].map(item => `• ${item}`).join('\n')}`);
@@ -3957,20 +3957,25 @@
       const name = ['Saturn', 'Mars', 'Sun', 'Jupiter', 'Mercury', 'Venus'].find(planet => detail.rows.some(row => row.name === planet && !row.good));
       if (name) {
         const labels = {
-          en: { title: 'A simple planet practice today', why: '{planet} is marked “Take care” for {sign} today.', chant: 'Mantra', action: 'Chant with the counter ›' },
-          te: { title: 'నేటి సులభ గ్రహ పరిహారం', why: 'నేడు {sign} రాశికి {planet} సంచారంలో జాగ్రత్త సూచన ఉంది.', chant: 'మంత్రం', action: 'జపం లెక్కించండి ›' },
-          hi: { title: 'आज का सरल ग्रह उपाय', why: 'आज {sign} राशि के लिए {planet} गोचर में सावधानी का संकेत है।', chant: 'मंत्र', action: 'जप की गिनती करें ›' },
-        }[state.lang] || { title: 'A simple planet practice today', why: '{planet} is marked “Take care” for {sign} today.', chant: 'Mantra', action: 'Chant with the counter ›' };
-        const language = state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0;
-        const remedy = detail.remedies.find(line => line.startsWith(`${bodyName(name)} —`));
+          en: { title: 'Today’s simple remedy', why: 'Why this planet', when: 'When and what to do', chant: 'Optional chant', reason: '{planet} transit is marked “Take care” for {sign}.', day: 'Traditional day: {day}. When convenient, {act}', action: 'Open japa counter ›', acts: { Sun: 'offer water to the Sun after sunrise.', Mars: 'pause before reacting in anger and help someone with a task.', Mercury: 'help someone learn or understand something.', Jupiter: 'thank a teacher or help someone with their studies.', Venus: 'care for your home and speak kindly to your family.', Saturn: 'help an older person or a worker with a practical task.' } },
+          te: { title: 'నేటి సులభ పరిహారం', why: 'ఈ గ్రహం ఎందుకు?', when: 'ఎప్పుడు, ఏం చేయాలి?', chant: 'ఐచ్ఛిక జపం', reason: '{sign} రాశికి {planet} సంచారంలో జాగ్రత్త సూచన ఉంది.', day: 'సంప్రదాయ రోజు: {day}. మీకు వీలున్నప్పుడు {act}', action: 'జపం లెక్కించండి ›', acts: { Sun: 'సూర్యోదయం తర్వాత సూర్యునికి నీటితో అర్ఘ్యం ఇవ్వండి.', Mars: 'కోపంలో వెంటనే స్పందించకుండా, ఎవరికైనా పనిలో సహాయం చేయండి.', Mercury: 'ఎవరికైనా చదువులో లేదా ఒక విషయం అర్థం చేసుకోవడంలో సహాయం చేయండి.', Jupiter: 'గురువుకు కృతజ్ఞత చెప్పండి లేదా ఎవరికైనా చదువులో సహాయం చేయండి.', Venus: 'ఇంటిని శుభ్రంగా ఉంచి, కుటుంబంతో ప్రేమగా మాట్లాడండి.', Saturn: 'వృద్ధులకు లేదా శ్రామికులకు అవసరమైన పనిలో సహాయం చేయండి.' } },
+          hi: { title: 'आज का सरल उपाय', why: 'यह ग्रह क्यों?', when: 'कब और क्या करें?', chant: 'वैकल्पिक जप', reason: '{sign} राशि के लिए {planet} गोचर में सावधानी का संकेत है।', day: 'पारंपरिक दिन: {day}। सुविधा के अनुसार {act}', action: 'जप की गिनती करें ›', acts: { Sun: 'सूर्योदय के बाद सूर्य को जल अर्पित करें।', Mars: 'गुस्से में तुरंत प्रतिक्रिया देने से रुकें और किसी काम में मदद करें।', Mercury: 'किसी को पढ़ाई या कुछ समझने में मदद करें।', Jupiter: 'शिक्षक का आभार जताएँ या किसी की पढ़ाई में सहायता करें।', Venus: 'घर की देखभाल करें और परिवार से प्रेम से बात करें।', Saturn: 'किसी बुज़ुर्ग या श्रमिक की किसी काम में सहायता करें।' } },
+        }[state.lang] || null;
+        const text = labels || {
+          title: 'Today’s simple remedy', why: 'Why this planet', when: 'When and what to do', chant: 'Optional chant', reason: '{planet} transit is marked “Take care” for {sign}.', day: 'Traditional day: {day}. When convenient, {act}', action: 'Open japa counter ›', acts: { Sun: 'offer water to the Sun after sunrise.', Mars: 'pause before reacting in anger and help someone with a task.', Mercury: 'help someone learn or understand something.', Jupiter: 'thank a teacher or help someone with their studies.', Venus: 'care for your home and speak kindly to your family.', Saturn: 'help an older person or a worker with a practical task.' }
+        };
         const practice = el('section', 'rashi-practice');
-        practice.append(el('h4', null, `🪔 ${labels.title}`), el('p', null, fill(labels.why, { planet: bodyName(name), sign: item.name })));
-        if (remedy) practice.appendChild(el('p', 'rashi-practice-act', remedy));
+        practice.appendChild(el('h4', null, `🪔 ${text.title}`));
+        const steps = el('ol', 'rashi-practice-steps');
+        const step = (heading, detail) => { const row = el('li'); row.append(el('strong', null, heading), el('p', null, detail)); steps.appendChild(row); return row; };
+        step(text.why, fill(text.reason, { planet: bodyName(name), sign: item.name }));
+        step(text.when, fill(text.day, { day: mantraText().weekdays[MANTRA_PLANETS[name]], act: text.acts[name] }));
         const mantra = MANTRAS[MANTRA_PLANETS[name]];
-        practice.appendChild(el('p', 'rashi-practice-chant', `${labels.chant}: ${state.lang === 'te' ? mantra.telugu : mantra.sanskrit}`));
-        const chant = el('button', 'cute-btn rashi-practice-open', labels.action); chant.type = 'button';
+        const chantStep = step(text.chant, state.lang === 'te' ? mantra.telugu : mantra.sanskrit);
+        practice.appendChild(steps);
+        const chant = el('button', 'cute-btn rashi-practice-open', text.action); chant.type = 'button';
         chant.addEventListener('click', () => openRashiMantra(name, item.rashi));
-        practice.appendChild(chant);
+        chantStep.appendChild(chant);
         practice.appendChild(el('small', 'muted-note', chartUI.remedyNote(state.lang)));
         box.appendChild(practice);
       }

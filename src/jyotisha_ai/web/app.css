@@ -1025,9 +1025,12 @@ main,.app-page,.card{min-width:0}
 .mantra-reset{margin-top:6px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--heading);font-size:.8rem;font-weight:700}
 .rashi-practice{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .rashi-practice h4{margin:0 0 8px;color:var(--heading)}
-.rashi-practice p{margin:8px 0;line-height:1.5}
-.rashi-practice-chant{font-weight:700;color:var(--heading)}
-.rashi-practice-open{margin:8px 0}
+.rashi-practice-steps{margin:0 0 10px;padding-inline-start:26px;display:grid;gap:11px;text-align:start}
+.rashi-practice-steps li{padding-inline-start:3px;line-height:1.45}
+.rashi-practice-steps li::marker{color:var(--accent-b);font-weight:800}
+.rashi-practice-steps strong{display:block;color:var(--heading)}
+.rashi-practice-steps p{margin:3px 0 0}
+.rashi-practice-open{margin:8px 0 0}
 .rashi-practice small{display:block}
 
 /* ---------- Chat: the astrologer's avatar (crystal ball, online dot) and "Try asking" cards ---------- */

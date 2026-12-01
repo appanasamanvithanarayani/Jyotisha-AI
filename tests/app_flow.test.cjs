@@ -1258,6 +1258,7 @@ test('Palm: free shows 2-3 lines per section and a locked Remedies tab; paid sho
   const last = panels()[3].children;
   assert.match(last[0].children[0].textContent, /Mounts of your palm/);
   assert.match(last[1].children[0].textContent, /Remedies for you/);
+  assert.equal(last[1].children[1].tag, 'ol', 'detailed palm guidance is shown as numbered steps');
   assert.deepEqual(last[1].children[1].children.map(item => item.textContent), ['Light a lamp on Mondays.', 'Give water to birds each morning.']);
 });
 
@@ -2058,9 +2059,12 @@ test('Rashiphal: pick a sign to see its AI paragraph, lucky colour, numbers and 
   assert.equal(app.element('top').children.find(item => item.id === 'page-kundli').hidden, false);
   const practice = reading.find(item => item.className === 'rashi-practice');
   assert.ok(practice, 'today’s Rashiphal gives one relevant planet practice');
-  assert.match(practice.children[1].textContent, /సంచారంలో జాగ్రత్త/);
-  assert.match(practice.children[3].textContent, /మంత్రం: ఓం/);
-  practice.children[4].listeners.click();
+  const steps = practice.children[1].children;
+  assert.equal(steps.length, 3, 'one reason, one practical act and one optional chant');
+  assert.match(steps[0].children[1].textContent, /సంచారంలో జాగ్రత్త/);
+  assert.match(steps[1].children[1].textContent, /శనివారం.*సహాయం/);
+  assert.match(steps[2].children[1].textContent, /^ఓం/);
+  steps[2].children[2].listeners.click();
   assert.equal(app.element('top').children.find(item => item.id === 'page-mantra').hidden, false);
   const mantra = app.element('daily-mantra').children.find(item => item.className === 'mantra-card');
   assert.ok(mantra.children[0].children.some(button => button.textContent === 'మీ రాశి ఫలితం ప్రకారం'));
