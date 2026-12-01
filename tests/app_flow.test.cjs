@@ -1097,14 +1097,51 @@ test('Rashiphal opens on the sign grid with your sign chosen and one "see today"
   const monthCard = app.element('rashi-reading').children[0];
   assert.match(monthCard.className, /rashi-unlock/);
   assert.match(monthCard.children[2].textContent, /this month’s Rashiphal for Aries, pay ₹19.00/);
+  assert.match(monthCard.children[3].textContent, /until this month ends/, 'the payment promise matches the monthly access window');
   assert.equal(app.context.window.__jyotishaBack(), true, 'Back steps from the pay screen to today');
   assert.equal(app.element('rashi-list').children.at(-1).className, 'rashi-more');
   app.element('rashi-list').children.at(-1).children[1].children[0].listeners.click();
   await settle();
-  assert.match(app.element('rashi-reading').children[0].children[2].textContent, /this week’s Rashiphal for Aries, pay ₹9.00/);
+  const weekCard = app.element('rashi-reading').children[0];
+  assert.match(weekCard.children[2].textContent, /this week’s Rashiphal for Aries, pay ₹9.00/);
+  assert.match(weekCard.children[3].textContent, /until this week ends/, 'the payment promise matches the weekly access window');
   app.context.window.__jyotishaBack(); app.context.window.__jyotishaBack();
   assert.equal(app.element('rashi-picker').hidden, false, 'and from today back to the grid');
   assert.deepEqual(JSON.parse(storage.getItem('jyotisha.rating.v1')), { completed: 1, lastFeature: 'rashiphal' }, 'finishing today’s reading counts toward the rating prompt');
+});
+
+test('weekly and monthly Rashiphal payments stay open only for their calendar content window', async () => {
+  const weeklyStorage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  weeklyStorage.setItem('jyotisha.rashi.v1', '1');
+  const weekly = boot({ storage: weeklyStorage, payments: rashiPayments(), capacitor: { Plugins: { PlayBilling: rashiPlay() } } });
+  await settle(); await settle();
+  const selectedDate = weekly.requests.filter(request => request.url === '/api/day-panchang').at(-1).body.date;
+  const monday = new Date(`${selectedDate}T12:00:00Z`); monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  const weekStart = monday.toISOString().slice(0, 10);
+  // Old releases saved the selected date. It must migrate into this Monday-Sunday edition without charging again.
+  weeklyStorage.setItem(`jyotisha.play.v1:rashiphal_forecast_7d:${selectedDate}-1`, '1');
+  homeCard(weekly, 'Rashiphal').listeners.click(); await settle(); seeToday(weekly); await settle();
+  weekly.element('rashi-list').children.at(-1).children[1].children[0].listeners.click(); await settle();
+  assert.ok(!weekly.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'the paid week opens on every day in the same edition');
+  assert.equal(weeklyStorage.getItem(`jyotisha.play.v1:rashiphal_forecast_7d:${weekStart}-1`), '1', 'the old day key is migrated to the Monday key');
+  weekly.element('rashi-next').listeners.click(); await settle(); await settle();
+  assert.ok(weekly.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'the next Monday-Sunday edition asks for a new payment');
+  weekly.element('rashi-prev').listeners.click(); await settle(); await settle();
+  assert.ok(!weekly.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'going back to the paid week remains open');
+
+  const monthlyStorage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  monthlyStorage.setItem('jyotisha.rashi.v1', '1');
+  const monthly = boot({ storage: monthlyStorage, payments: rashiPayments(), capacitor: { Plugins: { PlayBilling: rashiPlay() } } });
+  await settle(); await settle();
+  const selectedMonth = monthly.requests.filter(request => request.url === '/api/day-panchang').at(-1).body.date.slice(0, 7);
+  monthlyStorage.setItem(`jyotisha.play.v1:rashiphal_forecast_month:${selectedMonth}-1`, '1');
+  homeCard(monthly, 'Rashiphal').listeners.click(); await settle(); seeToday(monthly); await settle();
+  monthly.element('rashi-list').children.at(-1).children[1].children[1].listeners.click(); await settle();
+  assert.ok(!monthly.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'the paid calendar month opens without asking again');
+  monthly.element('rashi-next').listeners.click(); await settle(); await settle();
+  assert.ok(monthly.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'the next calendar month asks for a new payment');
+  monthly.element('rashi-prev').listeners.click(); await settle(); await settle();
+  assert.ok(!monthly.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'going back to the paid month remains open');
 });
 
 test('four seconds into today’s Rashiphal a centred Yes / No pop-up offers this week’s; No dismisses, Yes goes to pay and the paid week opens', async () => {
