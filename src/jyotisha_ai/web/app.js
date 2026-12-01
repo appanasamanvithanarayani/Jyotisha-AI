@@ -4736,7 +4736,7 @@
   }
   // When enabled, native Google Play Billing takes priority in Android; Razorpay remains available when Play is off
   // and for web checkout. The server verifies every Play token before the native plugin consumes it.
-  const AI_QUESTIONS_PER_PAYMENT = 10;   // the ai_questions_5 product (its Play id kept) now gives ten
+  const AI_QUESTIONS_PER_PAYMENT = 7;   // the ai_questions_5 product (its Play id kept) now gives seven
   const entitlementKey = (productId, contextId) => `jyotisha.play.v1:${productId}:${contextId}`;
   // A day pass: paying for an add-on once opens it for the rest of that day (any palm, any tarot draw, any match, any
   // answer…), so nobody pays twice for the same card on the same day. The exact thing bought stays open for good.
@@ -4788,7 +4788,7 @@
     en: {
       dosha_remedies: ['🧿 Your Kundli shows a dosha — want the simple remedies that ease it, step by step?', '🪔 Small remedies can soften a dosha’s effect. Shall we show you yours?'],
       kundli_complete: ['📜 Your full Kundli has much more to say about career, marriage and money. Read it all?', '✨ Curious what your chart says about your career and marriage? Open your complete report.'],
-      ai_questions_5: ['💬 Still have questions? Ask the AI astrologer ten more about your own chart.', '✨ Your next question could be the one that clears things up. Get ten more?'],
+      ai_questions_5: ['💬 Still have questions? Ask the AI astrologer seven more about your own chart.', '✨ Your next question could be the one that clears things up. Get seven more?'],
       ai_action_plan_7d: ['🗓️ Turn this answer into a simple day-by-day plan for your week?', '🌱 Want small, practical steps for each of the next seven days?'],
       rashiphal_forecast_7d: ['✨ Do you want to see your week’s Rashiphal and the remedies that make your week beautiful?', '🍀 Which days this week smile on you? See your week and its simple remedies.'],
       rashiphal_forecast_month: ['🗓️ Want to know your best dates this month — and the ones to be careful on?', '🌕 Your whole month at a glance: good dates, careful dates and easy remedies. See it?'],
@@ -4801,7 +4801,7 @@
     te: {
       dosha_remedies: ['🧿 మీ జాతకంలో దోషం ఉంది — దాన్ని తగ్గించే సులభమైన పరిహారాలు తెలుసుకోవాలా?', '🪔 చిన్న పరిహారాలతో దోష ప్రభావం తగ్గుతుంది. మీకు సరిపడేవి చూడాలా?'],
       kundli_complete: ['📜 ఉద్యోగం, పెళ్లి, డబ్బు గురించి మీ జాతకం ఇంకా చాలా చెబుతోంది. పూర్తిగా చదవాలా?', '✨ మీ జాతకం మీ కెరీర్, వివాహం గురించి ఏం చెబుతుందో తెలుసుకోవాలని ఉందా?'],
-      ai_questions_5: ['💬 ఇంకా ప్రశ్నలు ఉన్నాయా? మీ జాతకం గురించి AI జ్యోతిష్కుడిని మరో పది అడగండి.', '✨ మీ తర్వాతి ప్రశ్నే మీ సందేహం తీర్చవచ్చు. మరో పది ప్రశ్నలు కావాలా?'],
+      ai_questions_5: ['💬 ఇంకా ప్రశ్నలు ఉన్నాయా? మీ జాతకం గురించి AI జ్యోతిష్కుడిని మరో ఏడు అడగండి.', '✨ మీ తర్వాతి ప్రశ్నే మీ సందేహం తీర్చవచ్చు. మరో ఏడు ప్రశ్నలు కావాలా?'],
       ai_action_plan_7d: ['🗓️ ఈ సమాధానాన్ని రోజువారీ సులభమైన ప్లాన్‌గా మార్చాలా?', '🌱 రాబోయే ఏడు రోజులకు చిన్న చిన్న ఆచరణ అడుగులు కావాలా?'],
       rashiphal_forecast_7d: ['✨ ఈ వారం మీ రాశిఫలం చూసి, మీ వారాన్ని అందంగా మార్చే పరిహారాలు తెలుసుకోవాలా?', '🍀 ఈ వారం ఏ రోజులు మీకు కలిసివస్తాయి? మీ వారఫలం చూడండి.'],
       rashiphal_forecast_month: ['🗓️ ఈ నెల మీకు మంచి రోజులు ఏవి, జాగ్రత్త రోజులు ఏవో తెలుసుకోవాలా?', '🌕 మీ నెల మొత్తం ఒక్క చూపులో: మంచి రోజులు, జాగ్రత్త రోజులు, సులభ పరిహారాలు.'],
@@ -4814,7 +4814,7 @@
     hi: {
       dosha_remedies: ['🧿 आपकी कुंडली में दोष है — उसे शांत करने वाले आसान उपाय जानना चाहेंगे?', '🪔 छोटे उपाय दोष का असर कम कर सकते हैं। आपके लिए कौन से हैं, देखें?'],
       kundli_complete: ['📜 करियर, विवाह और धन के बारे में आपकी कुंडली बहुत कुछ कहती है। पूरा पढ़ें?', '✨ आपकी कुंडली आपके करियर और शादी के बारे में क्या कहती है, जानना चाहेंगे?'],
-      ai_questions_5: ['💬 अभी और सवाल हैं? अपनी कुंडली के बारे में AI ज्योतिषी से दस और पूछें।', '✨ आपका अगला सवाल ही उलझन सुलझा सकता है। दस और सवाल लें?'],
+      ai_questions_5: ['💬 अभी और सवाल हैं? अपनी कुंडली के बारे में AI ज्योतिषी से सात और पूछें।', '✨ आपका अगला सवाल ही उलझन सुलझा सकता है। सात और सवाल लें?'],
       ai_action_plan_7d: ['🗓️ इस जवाब को रोज़ की आसान योजना में बदलें?', '🌱 अगले सात दिनों के लिए छोटे, व्यावहारिक कदम चाहिए?'],
       rashiphal_forecast_7d: ['✨ क्या आप इस हफ़्ते का राशिफल और आपके हफ़्ते को खूबसूरत बनाने वाले उपाय जानना चाहेंगे?', '🍀 इस हफ़्ते कौन से दिन आपके साथ हैं? अपना साप्ताहिक फल देखें।'],
       rashiphal_forecast_month: ['🗓️ इस महीने आपके शुभ दिन कौन से हैं और किन दिनों संभलना है, जानना चाहेंगे?', '🌕 पूरा महीना एक नज़र में: शुभ दिन, सावधानी के दिन और आसान उपाय।'],
@@ -5059,7 +5059,7 @@
           // let the server check run behind it. Only if that check rejects the payment is the content locked again.
           handler: response => {
             const signed = !!(response && response.razorpay_payment_id && response.razorpay_signature);
-            // The questions pack waits for the server, which adds the 10 questions to this phone when it verifies.
+            // The questions pack waits for the server, which adds the 7 questions to this phone when it verifies.
             const waitForServer = productId === 'ai_questions_5';
             if (signed) { saveEntitlement(productId, contextId); if (!waitForServer) resolve(true); }
             void post('/api/payment/verify', { order_id: response.razorpay_order_id, payment_id: response.razorpay_payment_id, signature: response.razorpay_signature, product_id: productId, context_id: contextId, device_id: deviceId() })
@@ -5276,8 +5276,8 @@
     return { date: today, used: 0, bonus: 0 };
   }
   function writeQuota(quota) { try { window.localStorage.setItem(QUOTA_KEY, JSON.stringify(quota)); } catch (_error) { /* not persisted */ } }
-  // Paid questions are kept until they are used: they never disappear at midnight. Only the 3 free ones are per day.
-  const FREE_PAID_MODE_QUESTIONS = 3;
+  // Paid questions are kept until they are used: they never disappear at midnight. Only the 5 free ones are per day.
+  const FREE_PAID_MODE_QUESTIONS = 5;
   const QUESTION_CREDITS_KEY = 'jyotisha.chatcredits.v1';
   function writeQuestionCredits(count) { try { window.localStorage.setItem(QUESTION_CREDITS_KEY, String(Math.max(0, count))); } catch (_error) { /* not persisted */ } }
   function readQuestionCredits() {
@@ -5438,7 +5438,7 @@
     scheduleEngagementPopup('aiquestions', {
       productId: 'ai_questions_5',
       stillRelevant: () => currentPage === 'chat',
-      // Yes puts the "10 more questions" offer (price and Pay button) right into the chat.
+      // Yes puts the "7 more questions" offer (price and Pay button) right into the chat.
       onAction: () => {
         const offer = premiumOffer('ai_questions_5', localIso(new Date()), () => {
           try { chatLog.removeChild(offer); } catch (_error) { /* already gone */ }   // the server added the 10 on the verified payment
@@ -5685,7 +5685,7 @@
       }
     } catch (_error) { chatLog.removeChild(pending); state.partnerPortrait = { status: previous ? 'ok' : 'unavailable', image: previous || null, notice: previous ? 'failed' : null }; addMessage('assistant', copy.traitsPortraitUnavailable); }
   }
-  // No questions left: say plainly that today's free questions are used and offer 10 more; the question is answered once
+  // No questions left: say plainly that today's free questions are used and offer 7 more; the question is answered once
   // they are bought. Never an unrelated offline reading in its place.
   function showQuestionsOffer(retry) {
     addMessage('assistant', { te: `ఈరోజు ${FREE_PAID_MODE_QUESTIONS} ఉచిత ప్రశ్నలు అయిపోయాయి. ఇంకా ${AI_QUESTIONS_PER_PAYMENT} ప్రశ్నలు తీసుకుంటే మీ ప్రశ్నకు వెంటనే సమాధానం ఇస్తాను — అవి అయిపోయే వరకు ఉంటాయి.`,

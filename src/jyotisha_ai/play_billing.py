@@ -22,7 +22,7 @@ SCOPE = "https://www.googleapis.com/auth/androidpublisher"
 PRODUCTS = {
     "dosha_remedies": {"price_rs": 9, "title": "Doshas & detailed remedies"},
     "kundli_complete": {"price_rs": 9, "title": "Detailed Kundli report (PDF)"},
-    "ai_questions_5": {"price_rs": 9, "title": "10 additional AI questions", "credits": 10},
+    "ai_questions_5": {"price_rs": 9, "title": "7 additional AI questions", "credits": 7},
     "ai_action_plan_7d": {"price_rs": 9, "title": "Personalized 7-day action plan"},
     "rashiphal_forecast_7d": {"price_rs": 9, "title": "Personalized 7-day forecast"},
     "rashiphal_forecast_month": {"price_rs": 19, "title": "Personalized monthly forecast"},

@@ -1362,7 +1362,7 @@ class LocalHandler(BaseHTTPRequestHandler):
                     store.analytics.payment_event(self._visitor(), key, "successful",
                                                   payments.price_paise_for(key), payload.get("payment_id", ""),
                                                   "razorpay")
-                    if key == chat_quota.PRODUCT_ID:   # 10 more questions for this phone, once per order
+                    if key == chat_quota.PRODUCT_ID:   # 7 more questions for this phone, once per order
                         payment_result = {**payment_result, "questions": chat_quota.grant(self._chat_device(payload), str(payload.get("order_id", "")))}
                 elif isinstance(payload, dict):
                     failed_key = payload.get("feature") or payload.get("product_id")
@@ -1382,7 +1382,7 @@ class LocalHandler(BaseHTTPRequestHandler):
                             payload.get("purchase_token", ""),
                             "google_play",
                         )
-                        if product_id == chat_quota.PRODUCT_ID:   # 10 more questions for this phone, once per purchase
+                        if product_id == chat_quota.PRODUCT_ID:   # 7 more questions for this phone, once per purchase
                             payment_result = {**payment_result, "questions": chat_quota.grant(self._chat_device(payload), str(payload.get("purchase_token", "")))}
                     elif payment_result.get("status") != "off":
                         store.analytics.payment_event(self._visitor(), product_id, "failed")
