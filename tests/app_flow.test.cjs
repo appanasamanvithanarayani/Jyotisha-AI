@@ -1275,7 +1275,9 @@ test('a paid detailed result covers its own Ask AI question, while an unrelated 
   assert.match(app.requests.filter(request => request.url === '/api/ask').at(-1).body.question, /fate line/i);
 
   await typeInChat(app, 'What should I cook for dinner?'); await settle(); await settle();
-  assert.deepEqual(bought, ['palm_detailed', 'ai_questions_5'], 'a different general topic still buys the normal ten-question pack');
+  assert.deepEqual(bought, ['palm_detailed'], 'a different general topic needs questions: the offer is shown, nothing bought by itself');
+  await unlockQuestionsInChat(app);
+  assert.deepEqual(bought, ['palm_detailed', 'ai_questions_5'], 'tapping Unlock buys the normal ten-question pack');
 });
 
 test('the same engagement pop-up pattern nudges toward the paid detailed Palm reading while someone is reading their result', async () => {
@@ -1484,6 +1486,27 @@ test('the engagement pop-up also nudges toward detailed dosha remedies while som
   assert.ok(!remediesOffer(), 'bought: the remedies offer is gone');
 });
 
+test('paid AI questions are kept until used: questions bought yesterday still answer today, without a payment', async () => {
+  let charged = 0;
+  const payments = { provider: 'google_play', products: { ai_questions_5: { title: '10 additional AI questions', price_rs: 9 } } };
+  const play = { getProducts: async () => ({ products: [] }), purchase: async input => { charged += 1; return { purchaseToken: `tok-${charged}`, products: [input.productId] }; }, completePurchase: async () => true, restorePurchases: async () => ({ purchases: [] }) };
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
+  storage.setItem('jyotisha.chatquota.v1', JSON.stringify({ date: '2020-01-01', used: 7, bonus: 10 }));   // yesterday: paid 10, used 4 of them
+  const app = boot({ storage, payments, capacitor: { Plugins: { PlayBilling: play } }, assistant: true, birth: syntheticBirth });
+  await settle(); await settle();
+  for (const q of ['How is my week?', 'Money?', 'Health?']) { await typeInChat(app, q); await settle(); }   // today's 3 free
+  const note = app.element('chat-log').children.filter(item => /questions-left/.test(item.className || '')).at(-1);
+  assert.equal(note.textContent, '💬 6 questions left', 'each answer says what is left');
+  for (let n = 0; n < 6; n += 1) { await typeInChat(app, `Paid ${n}?`); await settle(); }   // yesterday's 6 paid ones
+  assert.equal(charged, 0, 'no payment while paid questions remain');
+  assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 9);
+  await typeInChat(app, 'Another?'); await settle();
+  assert.equal(charged, 0, 'out of questions: the offer is shown, payment does not open by itself');
+  assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 9, 'and no unrelated offline answer is sent instead');
+  assert.ok(app.element('chat-log').children.some(item => /premium-offer/.test(item.className || '')));
+});
+
 test('AI chat has one price only: a 7-day plan uses a question (no separate payment), and one payment gives 10 questions', async () => {
   let charged = 0;
   const payments = { provider: 'google_play', products: { ai_questions_5: { title: '10 additional AI questions', price_rs: 9 }, ai_action_plan_7d: { title: 'Personalized 7-day action plan', price_rs: 9 } } };
@@ -1502,11 +1525,17 @@ test('AI chat has one price only: a 7-day plan uses a question (no separate paym
   assert.ok(log().some(item => item.children && item.children[0] && item.children[0].children && item.children[0].children[0] && item.children[0].children[0].textContent === '✨ 7-day action plan'), 'the plan is shown');
   await typeInChat(app, 'And money?'); await settle();               // 3rd free question
   assert.equal(charged, 0);
-  await typeInChat(app, 'And health?'); await settle(); await settle(); // 4th: pay once for 10 more
+  await typeInChat(app, 'And health?'); await settle(); await settle(); // 4th: no payment opens by itself
+  assert.equal(charged, 0, 'out of free questions: not sent to payment on its own');
+  assert.match(log().filter(item => /assistant/.test(item.className || '')).at(-1).textContent, /used today’s 3 free questions/);
+  await unlockQuestionsInChat(app);                                     // taps Unlock: pays once, gets 10, this one answered
   assert.equal(charged, 1);
+  assert.match(app.requests.filter(r => r.url === '/api/ask').at(-1).body.question, /And health/);
   for (let n = 0; n < 9; n += 1) { await typeInChat(app, `More ${n}?`); await settle(); }
   assert.equal(charged, 1, 'all ten paid questions used without paying again');
   await typeInChat(app, 'One more?'); await settle(); await settle();
+  assert.equal(charged, 1);
+  await unlockQuestionsInChat(app);
   assert.equal(charged, 2, 'after the ten, the next payment');
   assert.ok(!app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'ai_action_plan_7d'), 'the plan was never sold in chat');
 });
@@ -2146,6 +2175,13 @@ function fakeRewardedAdMob() {
   } };
 }
 const rewardedConfig = { enabled: true, banner_id: 'ca-app-pub-3940256099942544/6300978111', testing: true, rewarded_id: 'ca-app-pub-3940256099942544/5224354917', rewarded_kundli: true, rewarded_free_minutes: 10 };
+// Out of questions: the chat shows the "10 more questions" offer; tapping its Unlock buys and answers the question.
+async function unlockQuestionsInChat(app) {
+  const offer = app.element('chat-log').children.filter(item => /premium-offer/.test(item.className || '')).at(-1);
+  assert.ok(offer, 'the 10-more-questions offer is shown in chat');
+  offer.children[offer.children.length - 1].listeners.click();
+  for (let n = 0; n < 4; n += 1) await settle();
+}
 async function typeInChat(app, text) {
   app.element('chat-question').value = text;
   app.element('chat-form').listeners.submit({ preventDefault() {} });
@@ -2424,17 +2460,18 @@ test('Google Play can buy the five-question pack while Razorpay code remains ava
   await typeInChat(app, 'what about health');
   await typeInChat(app, 'what is my next step');
   await settle();
+  await unlockQuestionsInChat(app);
   assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 4);
   const verification = app.requests.find(r => r.url === '/api/play-purchase/verify');
   assert.ok(verification, JSON.stringify({ calls, requests: app.requests.map(request => request.url) }));
   assert.deepEqual(verification.body, {
-    product_id: 'ai_questions_5', purchase_token: 'play-token-abcdefghijklmnopqrstuvwxyz', context_id: new Date().toLocaleDateString('en-CA'),
+    product_id: 'ai_questions_5', purchase_token: 'play-token-abcdefghijklmnopqrstuvwxyz', context_id: verification.body.context_id,
   });
+  assert.ok(verification.body.context_id.startsWith(new Date().toLocaleDateString('en-CA')));
   assert.ok(calls.some(call => call[0] === 'purchase' && call[1] === 'ai_questions_5'));
   assert.ok(calls.some(call => call[0] === 'complete'));
   assert.ok(!app.requests.some(r => r.url === '/api/payment/create-order'));
-  const quota = JSON.parse(storage.getItem('jyotisha.chatquota.v1'));
-  assert.equal(quota.bonus, 10, 'one payment gives ten more questions');
+  assert.equal(storage.getItem('jyotisha.chatcredits.v1'), '9', 'one payment gives ten more questions (one used for this answer)');
 });
 
 test('Google Play restores a paid palm result after Android recreates the app during checkout', async () => {

@@ -5107,6 +5107,11 @@
     const name = state.payments && state.payments.products && state.payments.products[productId] && state.payments.products[productId].title;
     const viaPlay = playBillingActive();
     const periodNote = {
+      ai_questions_5: {
+        te: `సురక్షితమైన ఒక్కసారి చెల్లింపు · ${AI_QUESTIONS_PER_PAYMENT} ప్రశ్నలు, వాడే వరకు ఉంటాయి`,
+        hi: `सुरक्षित एक-बार भुगतान · ${AI_QUESTIONS_PER_PAYMENT} सवाल, इस्तेमाल होने तक रहते हैं`,
+        en: `Secure one-time purchase · ${AI_QUESTIONS_PER_PAYMENT} questions, kept until you use them`,
+      },
       rashiphal_forecast_7d: {
         te: 'ఒక్కసారి చెల్లిస్తే ఈ వారం ముగిసే వరకు మళ్లీ చెల్లించకుండా చూడండి',
         hi: 'एक बार भुगतान करें और इस सप्ताह के अंत तक बिना दोबारा भुगतान के देखें',
@@ -5242,6 +5247,35 @@
     return { date: today, used: 0, bonus: 0 };
   }
   function writeQuota(quota) { try { window.localStorage.setItem(QUOTA_KEY, JSON.stringify(quota)); } catch (_error) { /* not persisted */ } }
+  // Paid questions are kept until they are used: they never disappear at midnight. Only the 3 free ones are per day.
+  const FREE_PAID_MODE_QUESTIONS = 3;
+  const QUESTION_CREDITS_KEY = 'jyotisha.chatcredits.v1';
+  function writeQuestionCredits(count) { try { window.localStorage.setItem(QUESTION_CREDITS_KEY, String(Math.max(0, count))); } catch (_error) { /* not persisted */ } }
+  function readQuestionCredits() {
+    try {
+      const raw = window.localStorage.getItem(QUESTION_CREDITS_KEY);
+      if (raw !== null && raw !== undefined) { const count = Number(raw); return Number.isInteger(count) && count > 0 ? count : 0; }
+    } catch (_error) { /* read below */ }
+    // First time: carry over the paid questions still left in the older daily counter, whatever day it was from.
+    let left = 0;
+    try {
+      const old = JSON.parse(window.localStorage.getItem(QUOTA_KEY));
+      if (old && Number.isInteger(old.used) && Number.isInteger(old.bonus)) left = Math.max(0, Math.min(old.bonus, FREE_PAID_MODE_QUESTIONS + old.bonus - old.used));
+    } catch (_error) { /* nothing to carry over */ }
+    writeQuestionCredits(left);
+    return left;
+  }
+  // What is left, shown under each answer so people always know: free ones today, then paid ones.
+  function questionsLeft() {
+    const quota = readQuota();
+    return { free: Math.max(0, FREE_PAID_MODE_QUESTIONS - quota.used), paid: readQuestionCredits() };
+  }
+  function questionsLeftText() {
+    const { free, paid } = questionsLeft(), lang = state.lang;
+    if (free > 0) return { te: `💬 ఈరోజు ఇంకా ${free} ఉచిత ప్రశ్నలు${paid ? ` + ${paid} చెల్లించిన ప్రశ్నలు` : ''} ఉన్నాయి`, hi: `💬 आज ${free} मुफ़्त सवाल${paid ? ` + ${paid} भुगतान किए सवाल` : ''} बाकी हैं` }[lang] || `💬 ${free} free question${free === 1 ? '' : 's'} left today${paid ? ` + ${paid} paid` : ''}`;
+    if (paid > 0) return { te: `💬 మీకు ఇంకా ${paid} ప్రశ్నలు ఉన్నాయి`, hi: `💬 आपके ${paid} सवाल बाकी हैं` }[lang] || `💬 ${paid} question${paid === 1 ? '' : 's'} left`;
+    return { te: '💬 ఈరోజు ఉచిత ప్రశ్నలు అయిపోయాయి', hi: '💬 आज के मुफ़्त सवाल पूरे हो गए' }[lang] || '💬 Today’s free questions are used';
+  }
   const paidContextActive = access => !!(access && access.productId
     && (access.contextId ? hasEntitlement(access.productId, access.contextId) : dayPassActive(access.productId)));
   async function aiQuestionAllowed(paidAccess) {
@@ -5251,8 +5285,16 @@
     const { config, admob } = appAds;
     const paidChat = paidAddonsActive();
     if (!paidChat && (!config || !admob || !config.chat_free_questions || !adUnitOk(config.rewarded_id))) return true;
-    const freeQuestions = paidChat ? 3 : config.chat_free_questions;
-    const bonusQuestions = paidChat ? AI_QUESTIONS_PER_PAYMENT : config.chat_bonus_questions;
+    if (paidChat) {
+      readQuestionCredits();   // carry over older paid questions before today's counter is rewritten
+      const quota = readQuota();
+      if (quota.used < FREE_PAID_MODE_QUESTIONS) { quota.used += 1; writeQuota(quota); return true; }   // today's free ones
+      const credits = readQuestionCredits();
+      if (credits > 0) { writeQuestionCredits(credits - 1); return true; }                            // paid ones, kept until used
+      return false;   // none left: the caller shows the "10 more questions" offer; payment opens only if they tap it
+    }
+    const freeQuestions = config.chat_free_questions;
+    const bonusQuestions = config.chat_bonus_questions;
     const quota = readQuota();
     if (quota.used < freeQuestions + quota.bonus) { quota.used += 1; writeQuota(quota); return true; }
     const prompt = t('chatLimitPrompt').replace('{free}', freeQuestions).replace('{bonus}', bonusQuestions);
@@ -5363,7 +5405,7 @@
   // Five more AI questions, offered when the free ones are nearly used up today.
   function scheduleMoreQuestionsPopup() {
     if (!paidAddonsActive()) return false;
-    const quota = readQuota(), left = 3 + quota.bonus - quota.used;
+    const { free, paid } = questionsLeft(), left = free + paid;
     if (left > 1) return false;
     scheduleEngagementPopup('aiquestions', {
       productId: 'ai_questions_5',
@@ -5371,7 +5413,7 @@
       // Yes puts the "10 more questions" offer (price and Pay button) right into the chat.
       onAction: () => {
         const offer = premiumOffer('ai_questions_5', localIso(new Date()), () => {
-          const now = readQuota(); now.bonus += AI_QUESTIONS_PER_PAYMENT; writeQuota(now);
+          writeQuestionCredits(readQuestionCredits() + AI_QUESTIONS_PER_PAYMENT);
           try { chatLog.removeChild(offer); } catch (_error) { /* already gone */ }
         });
         if (!offer) return;
@@ -5386,9 +5428,9 @@
   function addActionPlanOffer(answer, factsOverride) {
     const label = { te: '🗓️ 7 రోజుల ప్లాన్ చేయండి', hi: '🗓️ 7 दिन की योजना बनाएँ' }[state.lang] || '🗓️ Make a 7-day plan';
     const row = el('div', 'chat-plan-row'), button = el('button', 'cute-btn soft', label); button.type = 'button';
-    button.addEventListener('click', async () => {
+    const makePlan = async () => {
       button.disabled = true;
-      if (!(await aiQuestionAllowed())) { button.disabled = false; return; }
+      if (!(await aiQuestionAllowed())) { button.disabled = false; if (paidAddonsActive()) showQuestionsOffer(makePlan); return; }
       try { chatLog.removeChild(row); } catch (_error) { /* already gone */ }
       const pending = el('div', 'chat-message assistant', '…'); chatLog.appendChild(pending); chatLog.scrollTop = chatLog.scrollHeight;
       try {
@@ -5405,7 +5447,8 @@
         }
       } catch (_error) { /* shown below */ }
       pending.textContent = t('serviceUnavailable');
-    });
+    };
+    button.addEventListener('click', makePlan);
     row.appendChild(button); chatLog.appendChild(row); chatLog.scrollTop = chatLog.scrollHeight;
     scheduleMoreQuestionsPopup();
   }
@@ -5591,11 +5634,29 @@
       }
     } catch (_error) { chatLog.removeChild(pending); state.partnerPortrait = { status: previous ? 'ok' : 'unavailable', image: previous || null, notice: previous ? 'failed' : null }; addMessage('assistant', copy.traitsPortraitUnavailable); }
   }
+  // No questions left: say plainly that today's free questions are used and offer 10 more; the question is answered once
+  // they are bought. Never an unrelated offline reading in its place.
+  function showQuestionsOffer(retry) {
+    addMessage('assistant', { te: `ఈరోజు ${FREE_PAID_MODE_QUESTIONS} ఉచిత ప్రశ్నలు అయిపోయాయి. ఇంకా ${AI_QUESTIONS_PER_PAYMENT} ప్రశ్నలు తీసుకుంటే మీ ప్రశ్నకు వెంటనే సమాధానం ఇస్తాను — అవి అయిపోయే వరకు ఉంటాయి.`,
+      hi: `आज के ${FREE_PAID_MODE_QUESTIONS} मुफ़्त सवाल पूरे हो गए। ${AI_QUESTIONS_PER_PAYMENT} और सवाल लें, मैं आपके सवाल का तुरंत जवाब दूँगा — वे इस्तेमाल होने तक रहते हैं।` }[state.lang]
+      || `You have used today’s ${FREE_PAID_MODE_QUESTIONS} free questions. Get ${AI_QUESTIONS_PER_PAYMENT} more and I will answer this right away — they stay until you use them.`);
+    const offer = premiumOffer('ai_questions_5', `${localIso(new Date())}-${Date.now()}`, () => {
+      writeQuestionCredits(readQuestionCredits() + AI_QUESTIONS_PER_PAYMENT);
+      try { chatLog.removeChild(offer); } catch (_error) { /* already gone */ }
+      retry();
+    });
+    if (offer) { offer.classList.add('chat-premium'); chatLog.appendChild(offer); chatLog.scrollTop = chatLog.scrollHeight; }
+  }
   function route(query, factsOverride, paidAccess) {
     if (state.assistant && !chartUI.isJathakamRequest(query) && !/^(What is my Lagna\?|Where is the Moon\?|Which planets are in house 1\?)$/.test(query)) {
       void (async () => {
-        if (!(await aiQuestionAllowed(paidAccess))) { if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query); return; }
-        if (!(await askAssistant(query, factsOverride))) { if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query); }
+        if (!(await aiQuestionAllowed(paidAccess))) {
+          if (paidAddonsActive()) { showQuestionsOffer(() => route(query, factsOverride, paidAccess)); return; }
+          if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query);
+          return;
+        }
+        if (!(await askAssistant(query, factsOverride))) { if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query); return; }
+        if (paidAddonsActive() && !paidContextActive(paidAccess)) { const note = el('p', 'muted-note questions-left', questionsLeftText()); chatLog.appendChild(note); chatLog.scrollTop = chatLog.scrollHeight; }
       })();
       return;
     }
