@@ -167,6 +167,8 @@
       matchWhy: 'Today is also {day}, the weekday associated with {planet}.',
       weekdaysNote: 'Today’s weekday: {day}.',
       personalChoice: 'For your birth chart', weekdayChoice: 'Today’s weekday',
+      rashiChoice: 'From your Rashiphal', transitWhy: 'For {sign}, today’s {planet} transit is marked “Take care”. This is an optional traditional chant, not a prediction.',
+      chantHow: 'Chant at your own pace. Tap once per repetition; 108 taps make one round.',
       weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], forDay: '{day} · {deity} / {planet}', tap: 'Tap to count', reset: 'Reset count', progress: '{n} of 108', rounds: '{n} rounds of 108 completed', done: 'One round of 108 completed ✨', resetAria: 'Reset today’s mantra count', tapAria: 'Count one mantra repetition' },
     te: { card: ['రోజువారీ మంత్రం', 'నేటి మంత్రం · 108 జపాల లెక్క'], title: 'రోజువారీ మంత్రం', homeTitle: 'నేటి మంత్రం', homeRead: 'చదవండి ›', intro: 'నేటి మంత్రాన్ని మీకు అనుకూలమైన వేగంతో జపించండి. ప్రతి జపానికి ఒకసారి నొక్కండి.',
       why: ['ఆదివారం సూర్యుడికి సంబంధించిన రోజు.', 'సోమవారం శివుడు, చంద్రుడికి సంబంధించిన రోజు.', 'మంగళవారం హనుమంతుడు, కుజుడికి సంబంధించిన రోజు.', 'బుధవారం గణేశుడు, బుధుడికి సంబంధించిన రోజు.', 'గురువారం విష్ణువు, గురుడికి సంబంధించిన రోజు.', 'శుక్రవారం లక్ష్మీదేవి, శుక్రుడికి సంబంధించిన రోజు.', 'శనివారం శని దేవుడికి సంబంధించిన రోజు.'],
@@ -176,6 +178,8 @@
       matchWhy: 'నేడు {day} కూడా {planet}కు సంబంధించిన రోజు.',
       weekdaysNote: 'నేటి వారం: {day}.',
       personalChoice: 'మీ జాతకం ప్రకారం', weekdayChoice: 'నేటి వారం ప్రకారం',
+      rashiChoice: 'మీ రాశి ఫలితం ప్రకారం', transitWhy: '{sign} రాశికి నేడు {planet} సంచారంలో జాగ్రత్త సూచన ఉంది. ఈ జపం ఐచ్ఛిక సంప్రదాయ ఆచారం మాత్రమే.',
+      chantHow: 'మీకు అనుకూలమైన వేగంతో జపించండి. ప్రతి జపానికి ఒకసారి నొక్కండి; 108 జపాలు ఒక రౌండ్.',
       weekdays: ['ఆదివారం', 'సోమవారం', 'మంగళవారం', 'బుధవారం', 'గురువారం', 'శుక్రవారం', 'శనివారం'], forDay: '{day} · {deity} / {planet}', tap: 'జపం లెక్కించు', reset: 'లెక్కను రీసెట్ చేయండి', progress: '108లో {n}', rounds: '108 జపాల {n} రౌండ్లు పూర్తయ్యాయి', done: '108 జపాల ఒక రౌండ్ పూర్తయింది ✨', resetAria: 'నేటి మంత్ర లెక్కను రీసెట్ చేయండి', tapAria: 'ఒక మంత్ర జపాన్ని లెక్కించండి' },
     hi: { card: ['दैनिक मंत्र', 'आज का मंत्र · 108 जप की गिनती'], title: 'दैनिक मंत्र', homeTitle: 'आज का मंत्र', homeRead: 'पढ़ें ›', intro: 'आज का मंत्र अपनी गति से जपें। हर जप के लिए एक बार टैप करें।',
       why: ['रविवार का संबंध सूर्य देव से माना जाता है।', 'सोमवार का संबंध शिव और चंद्र से माना जाता है।', 'मंगलवार का संबंध हनुमान और मंगल से माना जाता है।', 'बुधवार का संबंध गणेश और बुध से माना जाता है।', 'गुरुवार का संबंध विष्णु और गुरु से माना जाता है।', 'शुक्रवार का संबंध लक्ष्मी और शुक्र से माना जाता है।', 'शनिवार का संबंध शनि देव से माना जाता है।'],
@@ -185,6 +189,8 @@
       matchWhy: 'आज {day} भी {planet} से जुड़ा दिन है।',
       weekdaysNote: 'आज का वार: {day}।',
       personalChoice: 'आपकी जन्मकुंडली से', weekdayChoice: 'आज के वार से',
+      rashiChoice: 'आपके राशिफल से', transitWhy: '{sign} राशि के लिए आज {planet} गोचर में सावधानी का संकेत है। यह जप एक वैकल्पिक पारंपरिक अभ्यास है।',
+      chantHow: 'अपनी गति से जपें। हर जप पर एक बार टैप करें; 108 जप एक चक्र हैं।',
       weekdays: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'], forDay: '{day} · {deity} / {planet}', tap: 'जप गिनें', reset: 'गिनती रीसेट करें', progress: '108 में {n}', rounds: '108 जप के {n} चक्र पूरे हुए', done: '108 जप का एक चक्र पूरा हुआ ✨', resetAria: 'आज की मंत्र गिनती रीसेट करें', tapAria: 'एक मंत्र जप गिनें' },
   };
   const mantraText = () => MANTRA_COPY[state.lang] || MANTRA_COPY.en;
@@ -203,7 +209,7 @@
     return { item, why, day, index, source };
   }
   let mantraTimer = null;
-  state.mantraView = 'personal';
+  state.mantraView = 'personal'; state.mantraTarget = null;
   function mantraCount(index, view) {
     const today = localIso(new Date());
     try {
@@ -235,15 +241,24 @@
     }
     catch (_error) { /* the on-screen count still works for this session */ }
   }
-  function openDailyMantra() { showPage('mantra'); }
+  function openDailyMantra() { state.mantraView = 'personal'; state.mantraTarget = null; showPage('mantra'); }
+  function openRashiMantra(name, sign) {
+    const index = MANTRA_PLANETS[name];
+    if (index === undefined) return;
+    state.mantraTarget = { index, sign, date: localIso(new Date()) };
+    state.mantraView = 'rashi'; showPage('mantra');
+  }
   function renderDailyMantra() {
     const box = $('daily-mantra'), now = new Date(), copy = mantraText(), personal = todayMantra(now);
     if (!state.chart && !state.moonApprox) void loadApproxMoon();
     const hasPersonal = personal.source !== 'weekday';
-    const view = hasPersonal && state.mantraView === 'personal' ? 'personal' : 'weekday';
-    const recommendation = view === 'personal' ? personal : { item: MANTRAS[now.getDay()], why: copy.why[now.getDay()], index: now.getDay() };
-    const item = recommendation.item;
+    const target = state.mantraTarget && state.mantraTarget.date === localIso(now) ? state.mantraTarget : null;
+    const view = target && state.mantraView === 'rashi' ? 'rashi' : hasPersonal && state.mantraView === 'personal' ? 'personal' : 'weekday';
     const language = state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0;
+    const recommendation = view === 'personal' ? personal : view === 'rashi'
+      ? { item: MANTRAS[target.index], index: target.index, why: fill(copy.transitWhy, { sign: signName(target.sign), planet: MANTRAS[target.index].planet[language] }) }
+        : { item: MANTRAS[now.getDay()], why: copy.why[now.getDay()], index: now.getDay() };
+    const item = recommendation.item;
     const date = localIso(now), title = fill(copy.forDay, { day: copy.weekdays[now.getDay()], deity: item.deity[language], planet: item.planet[language] });
     const verse = el('div', 'mantra-verse');
     verse.append(el('span', 'mantra-script', state.lang === 'te' ? item.telugu : item.sanskrit), el('span', 'mantra-roman', item.roman));
@@ -274,9 +289,10 @@
     });
     countBox.append(tap, countLabel, progress, barTrack, rounds, reset);
     const content = el('div', 'mantra-card');
-    if (hasPersonal) {
+    if (hasPersonal || target) {
       const choices = el('div', 'mantra-choices');
-      for (const [kind, label] of [['personal', copy.personalChoice], ['weekday', copy.weekdayChoice]]) {
+      const options = [...(hasPersonal ? [['personal', copy.personalChoice]] : []), ['weekday', copy.weekdayChoice], ...(target ? [['rashi', copy.rashiChoice]] : [])];
+      for (const [kind, label] of options) {
         const button = el('button', `mantra-choice${view === kind ? ' on' : ''}`, label);
         button.type = 'button'; button.setAttribute('aria-pressed', String(view === kind));
         button.addEventListener('click', () => { state.mantraView = kind; renderDailyMantra(); });
@@ -285,7 +301,7 @@
       content.appendChild(choices);
     }
     content.append(el('span', 'eyebrow', copy.title), el('h3', null, title), el('p', 'mantra-day-note', recommendation.why),
-      el('p', 'mantra-intro', copy.intro), verse, countBox);
+      el('p', 'mantra-intro', view === 'rashi' ? copy.chantHow : copy.intro), verse, countBox);
     box.replaceChildren(content); decorate(box, copy.title);
     update();
     if (mantraTimer) clearTimeout(mantraTimer);
@@ -3936,6 +3952,28 @@
       const planets = el('button', 'cute-btn soft rashi-planets-btn', (rashiCopy().planetsBtn)); planets.type = 'button';
       planets.addEventListener('click', () => openRashiPlanets());
       box.appendChild(planets);
+      // Reuse the transit remedy already calculated for this sign. A palm scan
+      // alone cannot identify a graha, and detailed dosha remedies have their own flow.
+      const name = ['Saturn', 'Mars', 'Sun', 'Jupiter', 'Mercury', 'Venus'].find(planet => detail.rows.some(row => row.name === planet && !row.good));
+      if (name) {
+        const labels = {
+          en: { title: 'A simple planet practice today', why: '{planet} is marked “Take care” for {sign} today.', chant: 'Mantra', action: 'Chant with the counter ›' },
+          te: { title: 'నేటి సులభ గ్రహ పరిహారం', why: 'నేడు {sign} రాశికి {planet} సంచారంలో జాగ్రత్త సూచన ఉంది.', chant: 'మంత్రం', action: 'జపం లెక్కించండి ›' },
+          hi: { title: 'आज का सरल ग्रह उपाय', why: 'आज {sign} राशि के लिए {planet} गोचर में सावधानी का संकेत है।', chant: 'मंत्र', action: 'जप की गिनती करें ›' },
+        }[state.lang] || { title: 'A simple planet practice today', why: '{planet} is marked “Take care” for {sign} today.', chant: 'Mantra', action: 'Chant with the counter ›' };
+        const language = state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0;
+        const remedy = detail.remedies.find(line => line.startsWith(`${bodyName(name)} —`));
+        const practice = el('section', 'rashi-practice');
+        practice.append(el('h4', null, `🪔 ${labels.title}`), el('p', null, fill(labels.why, { planet: bodyName(name), sign: item.name })));
+        if (remedy) practice.appendChild(el('p', 'rashi-practice-act', remedy));
+        const mantra = MANTRAS[MANTRA_PLANETS[name]];
+        practice.appendChild(el('p', 'rashi-practice-chant', `${labels.chant}: ${state.lang === 'te' ? mantra.telugu : mantra.sanskrit}`));
+        const chant = el('button', 'cute-btn rashi-practice-open', labels.action); chant.type = 'button';
+        chant.addEventListener('click', () => openRashiMantra(name, item.rashi));
+        practice.appendChild(chant);
+        practice.appendChild(el('small', 'muted-note', chartUI.remedyNote(state.lang)));
+        box.appendChild(practice);
+      }
     }
   }
   // Planet transits as cards (symbol, name, house, favourable or not, what it brings), favourable ones first.

@@ -2056,6 +2056,17 @@ test('Rashiphal: pick a sign to see its AI paragraph, lucky colour, numbers and 
   assert.equal(app.element('top').children.find(item => item.id === 'page-chat').hidden, false);
   app.element('rashi-reading').children[1].children[2].listeners.click();         // full Jathakam chip
   assert.equal(app.element('top').children.find(item => item.id === 'page-kundli').hidden, false);
+  const practice = reading.find(item => item.className === 'rashi-practice');
+  assert.ok(practice, 'today’s Rashiphal gives one relevant planet practice');
+  assert.match(practice.children[1].textContent, /సంచారంలో జాగ్రత్త/);
+  assert.match(practice.children[3].textContent, /మంత్రం: ఓం/);
+  practice.children[4].listeners.click();
+  assert.equal(app.element('top').children.find(item => item.id === 'page-mantra').hidden, false);
+  const mantra = app.element('daily-mantra').children.find(item => item.className === 'mantra-card');
+  assert.ok(mantra.children[0].children.some(button => button.textContent === 'మీ రాశి ఫలితం ప్రకారం'));
+  assert.match(mantra.children[3].textContent, /ఐచ్ఛిక సంప్రదాయ ఆచారం/);
+  mantra.children[6].children[0].listeners.click();
+  assert.equal(mantra.children[6].children[1].textContent, '1');
 });
 
 function fakeAdMob() {
@@ -2969,6 +2980,10 @@ test('Daily Mantra selects a birth-based chant, explains the source, and keeps c
   assert.equal(Object.values(JSON.parse(storage.getItem('jyotisha.daily-mantra.v2')).counts).reduce((a, b) => a + b, 0), 2);
 
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
+  const rashiOnly = boot({ storage, birth: syntheticBirth });
+  await settle(); await settle();
+  rashiOnly.element('home-mantra').onclick();
+  assert.match(rashiOnly.element('daily-mantra').children.find(item => item.className === 'mantra-card').children[3].textContent, /Moon rashi is Taurus/);
   const birth = { ...syntheticBirth, details: { dasha: { current_mahadasha: 'Saturn' } } };
   const exact = boot({ storage, birth });
   await settle(); await settle();
