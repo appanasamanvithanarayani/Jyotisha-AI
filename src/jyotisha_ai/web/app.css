@@ -1005,6 +1005,9 @@ main,.app-page,.card{min-width:0}
 /* ---------- Daily mantra: one weekday chant and a local 108-jap counter ---------- */
 .mantra-page{padding-bottom:24px}
 .mantra-card{margin:14px 0;padding:24px 18px;text-align:center;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.mantra-choices{display:flex;gap:8px;margin:0 0 18px}
+.mantra-choice{flex:1;min-width:0;padding:10px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--heading);font:inherit;font-size:.86rem;cursor:pointer}
+.mantra-choice.on{background:linear-gradient(135deg,var(--accent-a),var(--accent-b));color:var(--accent-text);border-color:var(--accent-b);font-weight:700}
 .mantra-card h3{margin:10px 0 0;color:var(--heading);font-size:1.22rem}
 .mantra-day-note{margin:12px auto 0;max-width:38ch;color:var(--heading);font-size:.9rem}
 .mantra-intro{margin:10px auto 18px;max-width:38ch;color:var(--muted);font-size:.88rem}

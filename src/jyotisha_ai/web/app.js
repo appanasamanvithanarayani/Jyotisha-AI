@@ -143,6 +143,7 @@
 
   /* ---- Daily mantra: the device's local weekday and one saved counter per local date ---- */
   const MANTRA_STORAGE = 'jyotisha.daily-mantra.v1';
+  const MANTRA_COUNTS = 'jyotisha.daily-mantra.v2';
   const MANTRAS = [
     { deity: ['Surya', 'సూర్యుడు', 'सूर्य'], planet: ['Sun', 'సూర్యుడు', 'सूर्य'], sanskrit: 'ॐ सूर्याय नमः', telugu: 'ఓం సూర్యాయ నమః', roman: 'Om Suryaya Namah' },
     { deity: ['Shiva', 'శివుడు', 'शिव'], planet: ['Moon', 'చంద్రుడు', 'चंद्र'], sanskrit: 'ॐ नमः शिवाय', telugu: 'ఓం నమః శివాయ', roman: 'Om Namah Shivaya' },
@@ -165,6 +166,7 @@
       dashaWhy: 'Your chart shows a current {planet} Mahadasha. This mantra follows that birth-chart period today.',
       matchWhy: 'Today is also {day}, the weekday associated with {planet}.',
       weekdaysNote: 'Today’s weekday: {day}.',
+      personalChoice: 'For your birth chart', weekdayChoice: 'Today’s weekday',
       weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], forDay: '{day} · {deity} / {planet}', tap: 'Tap to count', reset: 'Reset count', progress: '{n} of 108', rounds: '{n} rounds of 108 completed', done: 'One round of 108 completed ✨', resetAria: 'Reset today’s mantra count', tapAria: 'Count one mantra repetition' },
     te: { card: ['రోజువారీ మంత్రం', 'నేటి మంత్రం · 108 జపాల లెక్క'], title: 'రోజువారీ మంత్రం', homeTitle: 'నేటి మంత్రం', homeRead: 'చదవండి ›', intro: 'నేటి మంత్రాన్ని మీకు అనుకూలమైన వేగంతో జపించండి. ప్రతి జపానికి ఒకసారి నొక్కండి.',
       why: ['ఆదివారం సూర్యుడికి సంబంధించిన రోజు.', 'సోమవారం శివుడు, చంద్రుడికి సంబంధించిన రోజు.', 'మంగళవారం హనుమంతుడు, కుజుడికి సంబంధించిన రోజు.', 'బుధవారం గణేశుడు, బుధుడికి సంబంధించిన రోజు.', 'గురువారం విష్ణువు, గురుడికి సంబంధించిన రోజు.', 'శుక్రవారం లక్ష్మీదేవి, శుక్రుడికి సంబంధించిన రోజు.', 'శనివారం శని దేవుడికి సంబంధించిన రోజు.'],
@@ -173,6 +175,7 @@
       dashaWhy: 'మీ జాతకం ప్రకారం ప్రస్తుతం {planet} మహాదశ నడుస్తోంది. అందుకే నేటికి ఈ మంత్రాన్ని సూచిస్తున్నాం.',
       matchWhy: 'నేడు {day} కూడా {planet}కు సంబంధించిన రోజు.',
       weekdaysNote: 'నేటి వారం: {day}.',
+      personalChoice: 'మీ జాతకం ప్రకారం', weekdayChoice: 'నేటి వారం ప్రకారం',
       weekdays: ['ఆదివారం', 'సోమవారం', 'మంగళవారం', 'బుధవారం', 'గురువారం', 'శుక్రవారం', 'శనివారం'], forDay: '{day} · {deity} / {planet}', tap: 'జపం లెక్కించు', reset: 'లెక్కను రీసెట్ చేయండి', progress: '108లో {n}', rounds: '108 జపాల {n} రౌండ్లు పూర్తయ్యాయి', done: '108 జపాల ఒక రౌండ్ పూర్తయింది ✨', resetAria: 'నేటి మంత్ర లెక్కను రీసెట్ చేయండి', tapAria: 'ఒక మంత్ర జపాన్ని లెక్కించండి' },
     hi: { card: ['दैनिक मंत्र', 'आज का मंत्र · 108 जप की गिनती'], title: 'दैनिक मंत्र', homeTitle: 'आज का मंत्र', homeRead: 'पढ़ें ›', intro: 'आज का मंत्र अपनी गति से जपें। हर जप के लिए एक बार टैप करें।',
       why: ['रविवार का संबंध सूर्य देव से माना जाता है।', 'सोमवार का संबंध शिव और चंद्र से माना जाता है।', 'मंगलवार का संबंध हनुमान और मंगल से माना जाता है।', 'बुधवार का संबंध गणेश और बुध से माना जाता है।', 'गुरुवार का संबंध विष्णु और गुरु से माना जाता है।', 'शुक्रवार का संबंध लक्ष्मी और शुक्र से माना जाता है।', 'शनिवार का संबंध शनि देव से माना जाता है।'],
@@ -181,6 +184,7 @@
       dashaWhy: 'आपकी जन्मकुंडली के अनुसार अभी {planet} महादशा चल रही है। आज इसी आधार पर यह मंत्र सुझाया गया है।',
       matchWhy: 'आज {day} भी {planet} से जुड़ा दिन है।',
       weekdaysNote: 'आज का वार: {day}।',
+      personalChoice: 'आपकी जन्मकुंडली से', weekdayChoice: 'आज के वार से',
       weekdays: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'], forDay: '{day} · {deity} / {planet}', tap: 'जप गिनें', reset: 'गिनती रीसेट करें', progress: '108 में {n}', rounds: '108 जप के {n} चक्र पूरे हुए', done: '108 जप का एक चक्र पूरा हुआ ✨', resetAria: 'आज की मंत्र गिनती रीसेट करें', tapAria: 'एक मंत्र जप गिनें' },
   };
   const mantraText = () => MANTRA_COPY[state.lang] || MANTRA_COPY.en;
@@ -196,25 +200,49 @@
       : source === 'dasha' ? fill(copy.dashaWhy, { planet })
         : fill(own.approx ? copy.approxWhy : copy.rashiWhy, { sign: signName(sign), planet });
     if (source !== 'weekday') why += ` ${fill(index === weekday ? copy.matchWhy : copy.weekdaysNote, { day, planet })}`;
-    return { item, why, day, index };
+    return { item, why, day, index, source };
   }
   let mantraTimer = null;
-  function mantraCount(index) {
+  state.mantraView = 'personal';
+  function mantraCount(index, view) {
     const today = localIso(new Date());
     try {
+      const current = JSON.parse(window.localStorage.getItem(MANTRA_COUNTS) || 'null');
+      if (current && current.date === today && current.counts) {
+        const count = current.counts[`${view}:${index}`];
+        return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+      }
+      // Carry forward the existing day's count for the chant it belonged to.
       const saved = JSON.parse(window.localStorage.getItem(MANTRA_STORAGE) || 'null');
-      if (saved && saved.date === today && (saved.mantra === index || (saved.mantra === undefined && index === new Date().getDay())) && Number.isSafeInteger(saved.count) && saved.count >= 0) return saved.count;
+      if (saved && saved.date === today && (saved.mantra === index || (saved.mantra === undefined && index === new Date().getDay())) && Number.isSafeInteger(saved.count) && saved.count >= 0 && view === (todayMantra().source === 'weekday' ? 'weekday' : 'personal')) return saved.count;
     } catch (_error) { /* a fresh count is fine if storage is unavailable */ }
     return 0;
   }
-  function saveMantraCount(count, index) {
-    try { window.localStorage.setItem(MANTRA_STORAGE, JSON.stringify({ date: localIso(new Date()), count, mantra: index })); }
+  function saveMantraCount(count, index, view) {
+    try {
+      const date = localIso(new Date()), saved = JSON.parse(window.localStorage.getItem(MANTRA_COUNTS) || 'null');
+      const counts = saved && saved.date === date && saved.counts && typeof saved.counts === 'object' ? saved.counts : {};
+      if (!saved || saved.date !== date) {
+        const old = JSON.parse(window.localStorage.getItem(MANTRA_STORAGE) || 'null');
+        if (old && old.date === date && Number.isSafeInteger(old.count) && old.count >= 0) {
+          const oldIndex = old.mantra === undefined ? new Date().getDay() : old.mantra;
+          const oldView = todayMantra().source === 'weekday' ? 'weekday' : 'personal';
+          counts[`${oldView}:${oldIndex}`] = old.count;
+        }
+      }
+      counts[`${view}:${index}`] = count;
+      window.localStorage.setItem(MANTRA_COUNTS, JSON.stringify({ date, counts }));
+    }
     catch (_error) { /* the on-screen count still works for this session */ }
   }
   function openDailyMantra() { showPage('mantra'); }
   function renderDailyMantra() {
-    const box = $('daily-mantra'), now = new Date(), copy = mantraText(), recommendation = todayMantra(now), item = recommendation.item;
+    const box = $('daily-mantra'), now = new Date(), copy = mantraText(), personal = todayMantra(now);
     if (!state.chart && !state.moonApprox) void loadApproxMoon();
+    const hasPersonal = personal.source !== 'weekday';
+    const view = hasPersonal && state.mantraView === 'personal' ? 'personal' : 'weekday';
+    const recommendation = view === 'personal' ? personal : { item: MANTRAS[now.getDay()], why: copy.why[now.getDay()], index: now.getDay() };
+    const item = recommendation.item;
     const language = state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0;
     const date = localIso(now), title = fill(copy.forDay, { day: copy.weekdays[now.getDay()], deity: item.deity[language], planet: item.planet[language] });
     const verse = el('div', 'mantra-verse');
@@ -227,7 +255,7 @@
     const barTrack = el('div', 'mantra-bar'); barTrack.appendChild(bar);
     const rounds = el('p', 'mantra-rounds');
     const reset = el('button', 'mantra-reset', copy.reset); reset.type = 'button'; reset.setAttribute('aria-label', copy.resetAria);
-    let count = mantraCount(recommendation.index);
+    let count = mantraCount(recommendation.index, view);
     const update = () => {
       countLabel.textContent = String(count);
       const inRound = count && count % 108 === 0 ? 108 : count % 108;
@@ -238,14 +266,24 @@
     };
     tap.addEventListener('click', () => {
       if (localIso(new Date()) !== date) { renderDailyMantra(); return; }
-      count += 1; saveMantraCount(count, recommendation.index); update();
+      count += 1; saveMantraCount(count, recommendation.index, view); update();
     });
     reset.addEventListener('click', () => {
       if (localIso(new Date()) !== date) { renderDailyMantra(); return; }
-      count = 0; saveMantraCount(count, recommendation.index); update();
+      count = 0; saveMantraCount(count, recommendation.index, view); update();
     });
     countBox.append(tap, countLabel, progress, barTrack, rounds, reset);
     const content = el('div', 'mantra-card');
+    if (hasPersonal) {
+      const choices = el('div', 'mantra-choices');
+      for (const [kind, label] of [['personal', copy.personalChoice], ['weekday', copy.weekdayChoice]]) {
+        const button = el('button', `mantra-choice${view === kind ? ' on' : ''}`, label);
+        button.type = 'button'; button.setAttribute('aria-pressed', String(view === kind));
+        button.addEventListener('click', () => { state.mantraView = kind; renderDailyMantra(); });
+        choices.appendChild(button);
+      }
+      content.appendChild(choices);
+    }
     content.append(el('span', 'eyebrow', copy.title), el('h3', null, title), el('p', 'mantra-day-note', recommendation.why),
       el('p', 'mantra-intro', copy.intro), verse, countBox);
     box.replaceChildren(content); decorate(box, copy.title);
