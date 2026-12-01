@@ -2945,6 +2945,36 @@ test('Daily Mantra shows only the local weekday, keeps its 108-tap count, resets
   assert.equal(counter().children[1].textContent, '1', 'changing language keeps today’s count');
 });
 
+test('Daily Mantra selects a birth-based chant, explains the source, and keeps counts with the selected mantra', async () => {
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false, dob: '1995-08-15' });
+  const approximate = boot({ storage, birth: syntheticBirth });
+  await settle(); await settle();
+  const shortcut = approximate.element('home-mantra');
+  assert.equal(shortcut.children[1].children[1].textContent, 'Lakshmi', 'birth-date Moon in Taurus uses Venus rather than the weekday');
+  shortcut.onclick();
+  const card = () => approximate.element('daily-mantra').children.find(item => item.className === 'mantra-card');
+  assert.match(card().children[2].textContent, /estimated at noon/);
+  assert.match(card().children[2].textContent, /Taurus/);
+  assert.equal(card().children[4].children[0].textContent, 'ॐ श्रीं ह्रीं श्रीं महालक्ष्म्यै नमः');
+  card().children[5].children[0].listeners.click();
+  assert.equal(card().children[5].children[1].textContent, '1');
+
+  storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
+  const birth = { ...syntheticBirth, details: { dasha: { current_mahadasha: 'Saturn' } } };
+  const exact = boot({ storage, birth });
+  await settle(); await settle();
+  exact.element('home-mantra').onclick();
+  const exactCard = exact.element('daily-mantra').children.find(item => item.className === 'mantra-card');
+  assert.match(exactCard.children[2].textContent, /current Saturn Mahadasha/);
+  assert.equal(exactCard.children[4].children[0].textContent, 'ॐ शं शनैश्चराय नमः');
+  assert.equal(exactCard.children[5].children[1].textContent, '0', 'a changed mantra starts a separate count');
+  const teluguStorage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false, dob: '1995-08-15' });
+  const telugu = boot({ storage: teluguStorage, birth: syntheticBirth });
+  await settle(); await settle();
+  telugu.element('home-mantra').onclick();
+  assert.match(telugu.element('daily-mantra').children.find(item => item.className === 'mantra-card').children[2].textContent, /వృషభ.*శుక్రుడు/);
+});
+
 test('Home starts with today: date, weekday, year, tithi and nakshatra, and a tap opens the full Panchang', async () => {
   const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }) });
   await settle(); await settle();
