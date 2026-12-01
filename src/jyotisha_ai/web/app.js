@@ -4676,9 +4676,17 @@
   // When enabled, native Google Play Billing takes priority in Android; Razorpay remains available when Play is off
   // and for web checkout. The server verifies every Play token before the native plugin consumes it.
   const entitlementKey = (productId, contextId) => `jyotisha.play.v1:${productId}:${contextId}`;
-  const hasEntitlement = (productId, contextId) => { try { return window.localStorage.getItem(entitlementKey(productId, contextId)) === '1'; } catch (_error) { return false; } };
+  // A day pass: paying for an add-on once opens it for the rest of that day (any palm, any tarot draw, any match, any
+  // answer…), so nobody pays twice for the same card on the same day. The exact thing bought stays open for good.
+  const dayPassKey = productId => `jyotisha.daypass.v1:${productId}`;
+  const dayPassActive = productId => { try { return window.localStorage.getItem(dayPassKey(productId)) === localIso(new Date()); } catch (_error) { return false; } };
+  const ownsExactly = (productId, contextId) => { try { return window.localStorage.getItem(entitlementKey(productId, contextId)) === '1'; } catch (_error) { return false; } };
+  const hasEntitlement = (productId, contextId) => dayPassActive(productId) || ownsExactly(productId, contextId);
   const contentUnlocked = (productId, contextId) => !paidAddonsActive() || hasEntitlement(productId, contextId);
-  const saveEntitlement = (productId, contextId) => { try { window.localStorage.setItem(entitlementKey(productId, contextId), '1'); } catch (_error) { /* current session still proceeds */ } };
+  const saveEntitlement = (productId, contextId) => {
+    try { window.localStorage.setItem(entitlementKey(productId, contextId), '1'); window.localStorage.setItem(dayPassKey(productId), localIso(new Date())); }
+    catch (_error) { /* current session still proceeds */ }
+  };
   const playPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PlayBilling;
   const playBillingActive = () => !!(state.payments && state.payments.provider === 'google_play' && state.payments.products && playPlugin());
   // Razorpay covers the same 10 add-ons when Play Billing is off: same product catalogue, same entitlement storage,
@@ -4976,7 +4984,7 @@
               .catch(() => null)   // network trouble: keep it open (the payment is signed); the server ledger still has it
               .then(ok => {
                 if (ok === false) {
-                  try { window.localStorage.removeItem(entitlementKey(productId, contextId)); } catch (_error) { /* optional */ }
+                  try { window.localStorage.removeItem(entitlementKey(productId, contextId)); window.localStorage.removeItem(dayPassKey(productId)); } catch (_error) { /* optional */ }
                   showToast({ te: 'చెల్లింపు నిర్ధారణ కాలేదు. డబ్బు కట్ అయితే, మద్దతును సంప్రదించండి.', hi: 'भुगतान की पुष्टि नहीं हुई। पैसे कटे हों तो सहायता से संपर्क करें।' }[state.lang] || 'The payment could not be confirmed. If money was deducted, please contact support.');
                 }
                 if (!signed) resolve(!!ok);
@@ -5008,6 +5016,7 @@
     return true;
   }
   async function purchaseProduct(productId, contextId) {
+    if (dayPassActive(productId)) { saveEntitlement(productId, contextId); return true; }   // paid today already: open, no charge
     if (usePurchaseCredit(productId)) { saveEntitlement(productId, contextId); return true; }   // already paid: no second charge
     if (playBillingActive()) return purchaseProductViaPlay(productId, contextId);
     if (razorpayActive()) return purchaseProductViaRazorpay(productId, contextId);
@@ -5017,10 +5026,10 @@
     const name = state.payments && state.payments.products && state.payments.products[productId] && state.payments.products[productId].title;
     const viaPlay = playBillingActive();
     const localized = {
-      te: ['మీ ఫలితంలో ఇంకా లోతుగా తెలుసుకోవాలా?', viaPlay ? 'Google Play ద్వారా సురక్షితంగా అన్‌లాక్ చేయండి' : 'సురక్షితమైన ఒక్కసారి చెల్లింపుతో అన్‌లాక్ చేయండి', 'అన్‌లాక్ చేయండి'],
-      hi: ['अपने परिणाम को और गहराई से जानना चाहते हैं?', viaPlay ? 'Google Play से सुरक्षित रूप से अनलॉक करें' : 'एक सुरक्षित एक-बार भुगतान से अनलॉक करें', 'अनलॉक करें'],
-      en: ['Want to understand this result more deeply?', viaPlay ? 'Secure one-time purchase through Google Play' : 'Secure one-time purchase', 'Unlock'],
-    }[state.lang] || ['Want to understand this result more deeply?', viaPlay ? 'Secure one-time purchase through Google Play' : 'Secure one-time purchase', 'Unlock'];
+      te: ['మీ ఫలితంలో ఇంకా లోతుగా తెలుసుకోవాలా?', `${viaPlay ? 'Google Play ద్వారా సురక్షితంగా అన్‌లాక్ చేయండి' : 'సురక్షితమైన ఒక్కసారి చెల్లింపుతో అన్‌లాక్ చేయండి'} · ఈరోజు మొత్తం మళ్లీ చెల్లించకుండా చూడండి`, 'అన్‌లాక్ చేయండి'],
+      hi: ['अपने परिणाम को और गहराई से जानना चाहते हैं?', `${viaPlay ? 'Google Play से सुरक्षित रूप से अनलॉक करें' : 'एक सुरक्षित एक-बार भुगतान से अनलॉक करें'} · आज पूरे दिन बिना दोबारा भुगतान के देखें`, 'अनलॉक करें'],
+      en: ['Want to understand this result more deeply?', `${viaPlay ? 'Secure one-time purchase through Google Play' : 'Secure one-time purchase'} · open all day today, no paying again`, 'Unlock'],
+    }[state.lang] || ['Want to understand this result more deeply?', 'Secure one-time purchase · open all day today, no paying again', 'Unlock'];
     return { title: name || localized[0], note: localized[1], button: localized[2] };
   }
   const offerCards = {};   // the offer card on screen for each add-on, so a pop-up's Yes can take the user to it
@@ -5038,7 +5047,8 @@
     offerCards[productId] = card;
     card.append(el('h4', null, `✨ ${copy.title}`), el('p', null, copy.note));
     const paidLabel = { te: 'ఇప్పటికే చెల్లించారు', hi: 'पहले ही भुगतान किया गया', en: 'already paid' }[state.lang] || 'already paid';
-    const button = el('button', 'palm-scan', `${copy.button} · ${purchaseCredits(productId) ? paidLabel : productPrice(productId)}`); button.type = 'button';
+    const todayLabel = { te: 'ఈరోజు చెల్లించారు', hi: 'आज भुगतान हो चुका', en: 'paid today' }[state.lang] || 'paid today';
+    const button = el('button', 'palm-scan', `${copy.button} · ${dayPassActive(productId) ? todayLabel : purchaseCredits(productId) ? paidLabel : productPrice(productId)}`); button.type = 'button';
     button.addEventListener('click', async () => {
       button.disabled = true;
       const ok = await purchaseProduct(productId, contextId);
@@ -5274,7 +5284,7 @@
   }
   function addActionPlanOffer(answer, factsOverride) {
     const context = `${localIso(new Date())}-${history.length}`;
-    if (hasEntitlement('ai_action_plan_7d', context)) return;
+    if (ownsExactly('ai_action_plan_7d', context)) return;
     const offer = premiumOffer('ai_action_plan_7d', context, async () => {
       try {
         const prompt = `Based only on this guidance, create a practical personalized 7-day action plan with one safe, achievable action per day: ${String(answer).slice(0, 900)}`;
@@ -5296,7 +5306,7 @@
       if (scheduleMoreQuestionsPopup()) return;
       scheduleEngagementPopup('actionplan', {
         productId: 'ai_action_plan_7d',
-        stillRelevant: () => currentPage === 'chat' && !hasEntitlement('ai_action_plan_7d', context),
+        stillRelevant: () => currentPage === 'chat' && !hasEntitlement('ai_action_plan_7d', context),   // no pop-up with a day pass
         onAction: () => revealOffer('ai_action_plan_7d'),
       });
     }

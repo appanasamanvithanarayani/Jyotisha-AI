@@ -1247,6 +1247,35 @@ test('the engagement pop-up also nudges toward the detailed Tarot reading while 
   assert.ok(!app.element('tarot').children.some(item => item.className === 'premium-offer'), 'bought: the offer is gone and the full reading shows');
 });
 
+test('one payment opens a card for the whole day: a second Tarot draw the same day is open without paying again', async () => {
+  const reading = { past: 'Past text.', present: 'Present text.', future: 'Future text.', advice: 'Advice text.' };
+  const payments = { provider: 'google_play', products: { tarot_detailed: { title: 'Detailed Tarot interpretation', price_rs: 5 } } };
+  let charged = 0;
+  const play = { getProducts: async () => ({ products: [{ productId: 'tarot_detailed', formattedPrice: '₹5.00' }] }), purchase: async () => { charged += 1; return { purchaseToken: `token-day-${charged}` }; }, completePurchase: async () => true };
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  const app = boot({ storage, payments, capacitor: { Plugins: { PlayBilling: play } }, tarot: { status: 'ok', reading } });
+  await settle(); await settle();
+  const draw = async (topic, picks) => {
+    homeCard(app, 'Tarot').listeners.click();
+    app.element('tarot').children[2].children[topic].listeners.click();
+    for (const n of picks) app.element('tarot').children.find(item => item.className === 'tarot-spread').children[n].listeners.click();
+    await settle(); await settle();
+  };
+  await draw(1, [2, 5, 9]);
+  const offer = app.element('tarot').children.find(item => item.className === 'premium-offer');
+  assert.match(offer.children[1].textContent, /all day today/, 'the offer says it opens for the whole day');
+  offer.children[offer.children.length - 1].listeners.click();
+  for (let n = 0; n < 4; n += 1) await settle();
+  assert.equal(charged, 1);
+  assert.ok(!app.element('tarot').children.some(item => item.className === 'premium-offer'), 'bought: open');
+  const again = app.element('tarot').children.find(item => /again/i.test(item.className || '') || (item.className === 'tarot-actions'));
+  again.children[again.children.length - 1].listeners.click();   // ↻ draw again
+  await draw(0, [1, 4, 7]);
+  assert.ok(!app.element('tarot').children.some(item => item.className === 'premium-offer'), 'a new draw the same day: no offer, the full reading is open');
+  assert.ok(app.element('tarot').children.some(item => /advice/.test(item.className || '')), 'with the detailed guidance');
+  assert.equal(charged, 1, 'and nothing charged again');
+});
+
 test('paid add-ons are clearly more than the free view: Sign match free shows the scores, paid adds the AI explanation and remedies', async () => {
   const payments = { provider: 'google_play', products: { sign_match_full: { title: 'Full sign compatibility explanation', price_rs: 3 } } };
   const play = { getProducts: async () => ({ products: [{ productId: 'sign_match_full', formattedPrice: '₹3.00' }] }), purchase: async () => ({ purchaseToken: 'token-signmatch-report' }), completePurchase: async () => true };
