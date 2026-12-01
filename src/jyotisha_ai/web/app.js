@@ -4275,6 +4275,23 @@
     hi: { title: 'पूरे महीने की मार्गदर्शिका', home: 'हर दिन के समय, रंग, मंत्र और उपाय', intro: 'आपकी चंद्र राशि और शहर के अनुसार महीने की योजना। विवरण के लिए दिन खोलें।', prompt: 'हर दिन के अच्छे और सावधानी के समय, रंग, मंत्र और उपाय वाली पूरी महीने की मार्गदर्शिका देखें?', choose: 'चंद्र राशि', signNote: 'चुनी हुई चंद्र राशि के अनुसार; समय आपके शहर के हैं।', offer: '₹70 में इस राशि के लिए पूरा कैलेंडर महीना खुलता है। PDF सहेजें।', included: 'इसमें: महीने का सार और जीवन क्षेत्र · हर तारीख की स्थिति · शहर के अच्छे और सावधानी के समय · ग्रह बदलाव · रंग, मंत्र और उपाय · PDF और इस रिपोर्ट पर AI सवाल।', day: 'हर दिन', good: 'अनुकूल', mixed: 'मिश्रित', caution: 'सावधानी', goodTime: 'अच्छा समय', avoid: 'नया महत्वपूर्ण काम शुरू करने से बचें', colour: 'वार का पारंपरिक रंग', mantra: 'पढ़ने का मंत्र', why: 'यह सुझाव क्यों', steps: 'सरल उपाय', step1: 'अपनी राशि के दिन का संकेत देखकर जरूरी काम सोच समझकर तय करें।', step2: 'चाहें तो सुझाया रंग अपनाएँ और किसी की मदद करें।', step3: 'अपनी सुविधा से मंत्र पढ़ें; जप की संख्या वैकल्पिक है।', note: 'ये पारंपरिक संकेत हैं, पक्के नतीजे नहीं। समय चुने हुए शहर के लिए हैं। बुधवार को अभिजित नहीं दिखाया जाता।', noTimes: 'इस शहर और तारीख के लिए समय उपलब्ध नहीं हैं।', place: 'शहर', download: 'पूरा PDF डाउनलोड करें', view: 'मार्गदर्शिका देखें', back: '‹ होम', timeNote: 'अभिजित / विजय सामान्य पंचांग समय हैं। राहुकाल / यमगंड नए काम के लिए पारंपरिक रूप से टाले जाते हैं; व्यक्तिगत भविष्यवाणी नहीं।' },
   };
   const monthGuideCopy = () => MONTH_GUIDE_WORDS[state.lang] || MONTH_GUIDE_WORDS.en;
+  const MONTH_GUIDE_ACTIONS = {
+    en: {
+      today: 'What to do today', todayButton: 'Jump to today', focus: 'Planet to take care with',
+      days: ['After sunrise, take a moment outdoors and set one clear intention.', 'Check in kindly with someone at home and make space to rest.', 'Pause before reacting and help someone finish a practical task.', 'Review one important message carefully and help someone learn.', 'Thank a teacher or mentor and set aside time to study.', 'Tidy one space and speak gently with a loved one.', 'Help an older person or a worker with something useful.'],
+      planets: { Sun: 'Offer water to the Sun after sunrise if that is part of your practice.', Mars: 'Take a breath before acting in anger.', Mercury: 'Double-check a message or agreement before sending it.', Jupiter: 'Seek thoughtful advice before a major decision.', Venus: 'Be kind in a relationship and keep spending measured.', Saturn: 'Work steadily and help someone carrying a heavy task.', Rahu: 'Avoid a rushed or risky choice; verify the facts first.', Ketu: 'Slow down and give yourself quiet time to reflect.' },
+    },
+    te: {
+      today: 'ఈ రోజు ఏం చేయాలి?', todayButton: 'ఈ రోజుకు వెళ్లండి', focus: 'జాగ్రత్త సూచించిన గ్రహం',
+      days: ['సూర్యోదయం తర్వాత కాసేపు బయట ఉండి ఒక స్పష్టమైన లక్ష్యం పెట్టుకోండి.', 'ఇంట్లో ఒకరిని ప్రేమగా పలకరించి, విశ్రాంతికి సమయం కేటాయించండి.', 'కోపంలో వెంటనే స్పందించకుండా, ఎవరికైనా పనిలో సహాయం చేయండి.', 'ముఖ్యమైన సందేశాన్ని మరోసారి చూసి, ఎవరికైనా నేర్చుకోవడంలో సహాయం చేయండి.', 'గురువు లేదా మార్గదర్శకుడికి కృతజ్ఞత చెప్పి కొంతసేపు చదవండి.', 'ఇంట్లో ఒక చోటు శుభ్రపరచి, ఆత్మీయులతో ప్రేమగా మాట్లాడండి.', 'వృద్ధులకు లేదా శ్రామికులకు ఉపయోగపడే పనిలో సహాయం చేయండి.'],
+      planets: { Sun: 'మీ ఆచారంలో ఉంటే సూర్యోదయం తర్వాత సూర్యుడికి నీటితో అర్ఘ్యం ఇవ్వండి.', Mars: 'కోపంలో నిర్ణయం తీసుకునే ముందు కాసేపు ఆగండి.', Mercury: 'సందేశం లేదా ఒప్పందాన్ని పంపే ముందు మరోసారి పరిశీలించండి.', Jupiter: 'ముఖ్యమైన నిర్ణయానికి ముందు ఆలోచించి సలహా తీసుకోండి.', Venus: 'బంధాల్లో ప్రేమగా ఉండి, ఖర్చును అదుపులో ఉంచండి.', Saturn: 'పనిని స్థిరంగా చేసి, కష్టపడుతున్న వారికి సహాయం చేయండి.', Rahu: 'తొందరపాటు లేదా ప్రమాదకర నిర్ణయానికి ముందు వివరాలు ధృవీకరించండి.', Ketu: 'కాసేపు ప్రశాంతంగా ఉండి మీ ఆలోచనలను గమనించండి.' },
+    },
+    hi: {
+      today: 'आज क्या करें', todayButton: 'आज पर जाएँ', focus: 'जिस ग्रह पर सावधानी का संकेत है',
+      days: ['सूर्योदय के बाद कुछ देर बाहर रहें और एक स्पष्ट लक्ष्य तय करें।', 'घर में किसी से प्रेम से बात करें और विश्राम का समय रखें।', 'गुस्से में तुरंत जवाब न दें और किसी काम में सहायता करें।', 'महत्वपूर्ण संदेश फिर से जाँचें और किसी को सीखने में मदद करें।', 'शिक्षक या मार्गदर्शक को धन्यवाद दें और थोड़ा अध्ययन करें।', 'घर का एक हिस्सा साफ करें और अपनों से नरमी से बोलें।', 'किसी बुज़ुर्ग या श्रमिक की उपयोगी सहायता करें।'],
+      planets: { Sun: 'आपकी परंपरा में हो तो सूर्योदय के बाद सूर्य को जल अर्पित करें।', Mars: 'क्रोध में फैसला लेने से पहले थोड़ा ठहरें।', Mercury: 'संदेश या समझौता भेजने से पहले फिर जाँचें।', Jupiter: 'बड़े फैसले से पहले सोच समझकर सलाह लें।', Venus: 'रिश्तों में नरमी और खर्च में संयम रखें।', Saturn: 'काम नियमित करें और मेहनत करने वाले की मदद करें।', Rahu: 'जल्दबाजी या जोखिम से पहले तथ्यों की पुष्टि करें।', Ketu: 'धीरे चलें और कुछ समय शांत चिंतन करें।' },
+    },
+  };
   const monthGuideContext = () => `${state.view.year}-${String(state.view.month).padStart(2, '0')}-${state.rashiPick || 'all'}`;
   function openMonthGuide() {
     const today = state.todayIso || localIso(new Date());
@@ -4334,6 +4351,11 @@
     if (!days.length) { reportHost.appendChild(el('p', null, t('dpUnavailable'))); return; }
     const wrapper = el('div', 'month-guide-days');
     wrapper.append(el('h3', null, `${copy.day} · ${calendarUI.monthTitle(state.view.year, state.view.month, state.lang)}`), el('p', 'muted-note', copy.timeNote));
+    const actionCopy = MONTH_GUIDE_ACTIONS[state.lang] || MONTH_GUIDE_ACTIONS.en;
+    const todayIso = state.todayIso || localIso(new Date());
+    const todayJump = el('button', 'cute-btn soft month-guide-today', actionCopy.todayButton); todayJump.type = 'button';
+    let todayCard = null;
+    if (days.some(row => row.date === todayIso)) wrapper.appendChild(todayJump);
     const outlines = chartUI.monthOutlook(days.map(row => ({ date: row.date, moon_rashi: [{ index: row.moon_rashi_index }], planet_rashis: row.planet_rashis })), state.lang, iso => iso.slice(8));
     const outline = outlines[state.rashiPick - 1];
     wrapper.append(el('p', null, outline.verdict), areaBlock(outline.areas));
@@ -4343,6 +4365,7 @@
     for (let n = 0; n < days.length; n += 1) {
       const row = days[n], weekday = new Date(`${row.date}T12:00:00Z`).getUTCDay(), mantra = MANTRAS[weekday], tone = outline.strip[n].tone;
       const day = el('details', `month-guide-day ${tone}`), summary = el('summary');
+      if (row.date === todayIso) { day.open = true; todayCard = day; }
       summary.append(el('b', null, calendarUI.formatDate(state.lang, row.date, 'dayMonth')), el('span', `guide-tone ${tone}`, `${tinted(tone)} ${copy[tone]}`)); day.appendChild(summary);
       const body = el('div', 'month-guide-day-body'), time = row.timings || {}, range = span => Array.isArray(span) ? `${clock(span[0], row.date)} – ${clock(span[1], row.date)}` : '';
       const good = [weekday === 3 ? null : time.abhijit && `${t('abhijit')}: ${range(time.abhijit)}`, time.vijaya_muhurta && `${t('vijaya')}: ${range(time.vijaya_muhurta)}`].filter(Boolean);
@@ -4354,9 +4377,15 @@
       if (row.tithi_index && row.nakshatra_index) body.appendChild(el('p', 'muted-note', `${names.tithiName(row.tithi_index, state.lang)} · ${names.nakshatraName(row.nakshatra_index, state.lang)}`));
       const daily = chartUI.gocharaOutlook({ date: row.date, moon_rashi: [{ index: row.moon_rashi_index }], planet_rashis: row.planet_rashis }, state.lang)[state.rashiPick - 1];
       body.append(el('h4', null, copy.why), el('p', null, daily.verdict));
-      const steps = el('ol', 'rashi-practice-steps'); [copy.step1, (daily.remedies && daily.remedies[0]) || copy.step2, copy.step3].forEach(line => steps.appendChild(el('li', null, line)));
-      body.append(el('h4', null, `🪔 ${copy.steps}`), steps); day.appendChild(body); wrapper.appendChild(day);
+      const careful = daily.rows.filter(planet => !planet.good);
+      const planet = careful.find(item => MANTRA_PLANETS[item.name] === weekday) || careful[n % careful.length];
+      const steps = el('ol', 'rashi-practice-steps');
+      steps.appendChild(el('li', null, actionCopy.days[weekday]));
+      steps.appendChild(el('li', null, planet ? `${actionCopy.focus}: ${bodyName(planet.name)}. ${actionCopy.planets[planet.name]}` : copy.step2));
+      steps.appendChild(el('li', null, `${copy.mantra}: ${state.lang === 'te' ? mantra.telugu : mantra.sanskrit}. ${copy.step3}`));
+      body.append(el('h4', null, `🪔 ${row.date === todayIso ? actionCopy.today : copy.steps}`), steps); day.appendChild(body); wrapper.appendChild(day);
     }
+    todayJump.addEventListener('click', () => { if (!todayCard) return; todayCard.open = true; try { todayCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_error) { /* optional */ } });
     reportHost.append(wrapper, el('p', 'muted-note', copy.note), paidDownloadButton(title, () => [head, wrapper]),
       paidContextAskButton(MONTH_GUIDE_PRODUCT, monthGuideContext, () => [
         `Complete guide for ${signName(state.rashiPick)} in ${state.city}, ${state.view.year}-${state.view.month}. ${outline.verdict}`,
