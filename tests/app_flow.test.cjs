@@ -139,19 +139,19 @@ function boot(setup = {}) {
     requests.push({ url, body: options && options.body ? JSON.parse(options.body) : null });
     const reply = body => ({ ok: true, json: async () => body });
     if (url === '/api/birth-readiness') return reply({ can_calculate: true, assistant_available: setup.assistant === true, app_ads: setup.appAds || null, teasers: setup.teasers || null, payments: setup.payments || null });
-    // A small copy of the server's per-phone AI question count (chat_quota.py): 3 free, then paid ones kept until used.
+    // A small copy of the server's per-phone AI question count (chat_quota.py): 5 free, then paid ones kept until used.
     const quota = setup.serverQuota || (setup.serverQuota = { rows: {} });
     const quotaRow = id => quota.rows[id] || (quota.rows[id] = { free: 0, credits: 0, carried: false, grants: [] });
-    const quotaLeft = row => ({ free_left: Math.max(0, 3 - row.free), paid_left: row.credits, per_payment: 10, free_per_day: 3 });
+    const quotaLeft = row => ({ free_left: Math.max(0, 5 - row.free), paid_left: row.credits, per_payment: 7, free_per_day: 5 });
     const quotaGrant = (body, ref) => {
       if (body.product_id !== 'ai_questions_5' || !body.device_id) return undefined;
       const row = quotaRow(body.device_id);
-      if (!row.grants.includes(ref)) { row.grants.push(ref); row.credits += 10; }
+      if (!row.grants.includes(ref)) { row.grants.push(ref); row.credits += 7; }
       return quotaLeft(row);
     };
     if (url === '/api/chat-quota') {
       const body = JSON.parse(options.body), row = quotaRow(body.device_id);
-      if (!row.carried && Number.isInteger(body.carry_over)) { row.credits += Math.min(10, Math.max(0, body.carry_over)); row.carried = true; }
+      if (!row.carried && Number.isInteger(body.carry_over)) { row.credits += Math.min(7, Math.max(0, body.carry_over)); row.carried = true; }
       return reply(quotaLeft(row));
     }
     if (url === '/api/ask') {
@@ -159,7 +159,7 @@ function boot(setup = {}) {
       if (!body.device_id) return reply({ answer: 'AI answer' });
       const row = quotaRow(body.device_id);
       if (body.paid_access) { /* covered by that purchase */ }
-      else if (row.free < 3) row.free += 1;
+      else if (row.free < 5) row.free += 1;
       else if (row.credits > 0) row.credits -= 1;
       else return reply({ status: 'limit', questions: quotaLeft(row) });
       return reply({ answer: 'AI answer', questions: quotaLeft(row) });
@@ -1289,7 +1289,7 @@ test('a paid detailed result covers its own Ask AI question, while an unrelated 
   const today = new Date(), todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   storage.setItem('jyotisha.chatquota.v1', JSON.stringify({ date: todayIso, used: 13, bonus: 10 }));
   { const id = storage.getItem('jyotisha.device.v1') || 'phone-under-test-0001'; storage.setItem('jyotisha.device.v1', id);
-    app.setup.serverQuota = { rows: { [id]: { free: 3, credits: 0, carried: true, grants: [] } } }; }   // the server: none left today
+    app.setup.serverQuota = { rows: { [id]: { free: 5, credits: 0, carried: true, grants: [] } } }; }   // the server: none left today
   const actions = app.element('palmread').children.find(item => item.className === 'tarot-actions');
   actions.children.find(item => /rashi-ask/.test(item.className || '')).listeners.click();
   await settle(); await settle();
@@ -1518,23 +1518,23 @@ test('paid AI questions are kept until used: questions bought yesterday still an
   const play = { getProducts: async () => ({ products: [] }), purchase: async input => { charged += 1; return { purchaseToken: `tok-${charged}`, products: [input.productId] }; }, completePurchase: async () => true, restorePurchases: async () => ({ purchases: [] }) };
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
-  storage.setItem('jyotisha.chatquota.v1', JSON.stringify({ date: '2020-01-01', used: 7, bonus: 10 }));   // yesterday: paid 10, used 4 of them
+  storage.setItem('jyotisha.chatquota.v1', JSON.stringify({ date: '2020-01-01', used: 9, bonus: 10 }));   // older phone count: 6 paid questions still left
   const app = boot({ storage, payments, capacitor: { Plugins: { PlayBilling: play } }, assistant: true, birth: syntheticBirth });
   await settle(); await settle();
-  for (const q of ['How is my week?', 'Money?', 'Health?']) { await typeInChat(app, q); await settle(); }   // today's 3 free
+  for (const q of ['How is my week?', 'Money?', 'Health?', 'Work?', 'Family?']) { await typeInChat(app, q); await settle(); }   // today's 5 free
   const note = app.element('chat-log').children.filter(item => /questions-left/.test(item.className || '')).at(-1);
   assert.equal(note.textContent, '💬 6 questions left', 'each answer says what is left');
   for (let n = 0; n < 6; n += 1) { await typeInChat(app, `Paid ${n}?`); await settle(); }   // yesterday's 6 paid ones
   assert.equal(charged, 0, 'no payment while paid questions remain');
-  assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 9);
+  assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 11);
   await typeInChat(app, 'Another?'); await settle();
   assert.equal(charged, 0, 'out of questions: the offer is shown, payment does not open by itself');
-  assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 10, 'the server said none are left');
-  assert.match(app.element('chat-log').children.filter(item => /assistant/.test(item.className || '')).at(-1).textContent, /used today’s 3 free questions/, 'no unrelated offline answer instead');
+  assert.equal(app.requests.filter(r => r.url === '/api/ask').length, 12, 'the server said none are left');
+  assert.match(app.element('chat-log').children.filter(item => /assistant/.test(item.className || '')).at(-1).textContent, /used today’s 5 free questions/, 'no unrelated offline answer instead');
   assert.ok(app.element('chat-log').children.some(item => /premium-offer/.test(item.className || '')));
 });
 
-test('AI chat has one price only: a 7-day plan uses a question (no separate payment), and one payment gives 10 questions', async () => {
+test('AI chat has one price only: a 7-day plan uses a question (no separate payment), 5 free a day, one payment gives 7 questions', async () => {
   let charged = 0;
   const payments = { provider: 'google_play', products: { ai_questions_5: { title: '10 additional AI questions', price_rs: 9 }, ai_action_plan_7d: { title: 'Personalized 7-day action plan', price_rs: 9 } } };
   const play = { getProducts: async () => ({ products: [] }), purchase: async input => { charged += 1; return { purchaseToken: `tok-q-${charged}`, products: [input.productId] }; }, completePurchase: async () => true, restorePurchases: async () => ({ purchases: [] }) };
@@ -1550,20 +1550,20 @@ test('AI chat has one price only: a 7-day plan uses a question (no separate paym
   await planRow.children[0].listeners.click(); await settle(); await settle();
   assert.equal(charged, 0, 'the plan just used a free question');
   assert.ok(log().some(item => item.children && item.children[0] && item.children[0].children && item.children[0].children[0] && item.children[0].children[0].textContent === '✨ 7-day action plan'), 'the plan is shown');
-  await typeInChat(app, 'And money?'); await settle();               // 3rd free question
+  for (const q of ['And money?', 'And work?', 'And family?']) { await typeInChat(app, q); await settle(); }   // free 3, 4 and 5
   assert.equal(charged, 0);
-  await typeInChat(app, 'And health?'); await settle(); await settle(); // 4th: no payment opens by itself
+  await typeInChat(app, 'And health?'); await settle(); await settle(); // 6th: no payment opens by itself
   assert.equal(charged, 0, 'out of free questions: not sent to payment on its own');
-  assert.match(log().filter(item => /assistant/.test(item.className || '')).at(-1).textContent, /used today’s 3 free questions/);
-  await unlockQuestionsInChat(app);                                     // taps Unlock: pays once, gets 10, this one answered
+  assert.match(log().filter(item => /assistant/.test(item.className || '')).at(-1).textContent, /used today’s 5 free questions/);
+  await unlockQuestionsInChat(app);                                     // taps Unlock: pays once, gets 7, this one answered
   assert.equal(charged, 1);
   assert.match(app.requests.filter(r => r.url === '/api/ask').at(-1).body.question, /And health/);
-  for (let n = 0; n < 9; n += 1) { await typeInChat(app, `More ${n}?`); await settle(); }
-  assert.equal(charged, 1, 'all ten paid questions used without paying again');
+  for (let n = 0; n < 6; n += 1) { await typeInChat(app, `More ${n}?`); await settle(); }
+  assert.equal(charged, 1, 'all seven paid questions used without paying again');
   await typeInChat(app, 'One more?'); await settle(); await settle();
   assert.equal(charged, 1);
   await unlockQuestionsInChat(app);
-  assert.equal(charged, 2, 'after the ten, the next payment');
+  assert.equal(charged, 2, 'after the seven, the next payment');
   assert.ok(!app.requests.some(r => r.url === '/api/play-purchase/verify' && r.body.product_id === 'ai_action_plan_7d'), 'the plan was never sold in chat');
 });
 
@@ -2205,7 +2205,7 @@ const rewardedConfig = { enabled: true, banner_id: 'ca-app-pub-3940256099942544/
 // Out of questions: the chat shows the "10 more questions" offer; tapping its Unlock buys and answers the question.
 async function unlockQuestionsInChat(app) {
   const offer = app.element('chat-log').children.filter(item => /premium-offer/.test(item.className || '')).at(-1);
-  assert.ok(offer, 'the 10-more-questions offer is shown in chat');
+  assert.ok(offer, 'the more-questions offer is shown in chat');
   offer.children[offer.children.length - 1].listeners.click();
   for (let n = 0; n < 4; n += 1) await settle();
 }
@@ -2485,10 +2485,12 @@ test('Google Play can buy the five-question pack while Razorpay code remains ava
   await typeInChat(app, 'will my business grow');
   await typeInChat(app, 'what about money');
   await typeInChat(app, 'what about health');
+  await typeInChat(app, 'what about family');
+  await typeInChat(app, 'what about work');
   await typeInChat(app, 'what is my next step');
   await settle();
   await unlockQuestionsInChat(app);
-  assert.equal(app.requests.filter(r => r.url === '/api/ask' && r.body.device_id).length, 5, 'asked 4, the 4th refused once, then answered after paying');
+  assert.equal(app.requests.filter(r => r.url === '/api/ask' && r.body.device_id).length, 7, 'asked 6, the 6th refused once, then answered after paying');
   const verification = app.requests.find(r => r.url === '/api/play-purchase/verify');
   assert.ok(verification, JSON.stringify({ calls, requests: app.requests.map(request => request.url) }));
   assert.deepEqual(verification.body, {
@@ -2499,7 +2501,7 @@ test('Google Play can buy the five-question pack while Razorpay code remains ava
   assert.ok(calls.some(call => call[0] === 'purchase' && call[1] === 'ai_questions_5'));
   assert.ok(calls.some(call => call[0] === 'complete'));
   assert.ok(!app.requests.some(r => r.url === '/api/payment/create-order'));
-  assert.equal(app.setup.serverQuota.rows[verification.body.device_id].credits, 9, 'the server gave this phone ten more questions (one used for this answer)');
+  assert.equal(app.setup.serverQuota.rows[verification.body.device_id].credits, 6, 'the server gave this phone seven more questions (one used for this answer)');
 });
 
 test('Google Play restores a paid palm result after Android recreates the app during checkout', async () => {

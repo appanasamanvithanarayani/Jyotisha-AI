@@ -2,7 +2,7 @@
 
 Each phone sends a random anonymous id (made once on the phone; no name, birth details or account). For that id the
 server keeps: how many of today's free questions were used, and how many paid questions are left. Paid questions are
-kept until they are used (they never expire at midnight); each verified payment for the questions pack adds 10, once
+kept until they are used (they never expire at midnight); each verified payment for the questions pack adds 7, once
 per payment. The phone only shows what the server says, so the numbers survive app updates and cannot be faked on
 the phone.
 
@@ -20,8 +20,8 @@ from datetime import datetime, timedelta, timezone
 
 from jyotisha_ai import settings_store as store
 
-FREE_PER_DAY = 3
-PER_PAYMENT = 10
+FREE_PER_DAY = 5
+PER_PAYMENT = 7
 PRODUCT_ID = "ai_questions_5"           # the Play / Razorpay product id is kept; it now gives PER_PAYMENT questions
 MAX_CARRY_OVER = PER_PAYMENT            # questions left over from when the count lived on the phone (accepted once)
 CONTEXT_PER_DAY = 20                    # "Ask AI about this result" questions covered by that result's purchase

@@ -18,23 +18,23 @@ def data_dir(tmp_path, monkeypatch):
 
 def test_three_free_a_day_then_paid_ones_kept_until_used(monkeypatch):
     key = chat_quota.device_key(PHONE)
-    assert [chat_quota.take(key)[0] for _ in range(4)] == ["free", "free", "free", None]
-    assert chat_quota.grant(key, "order_1")["paid_left"] == 10
-    assert chat_quota.grant(key, "order_1")["paid_left"] == 10, "the same payment never counts twice"
+    assert [chat_quota.take(key)[0] for _ in range(6)] == ["free"] * 5 + [None]
+    assert chat_quota.grant(key, "order_1")["paid_left"] == 7
+    assert chat_quota.grant(key, "order_1")["paid_left"] == 7, "the same payment never counts twice"
     for _ in range(4):
         assert chat_quota.take(key)[0] == "paid"
-    monkeypatch.setattr(chat_quota, "today", lambda: "2099-01-01")   # next day: 3 free again, the 6 paid ones stay
-    assert chat_quota.status(key) == {"free_left": 3, "paid_left": 6, "per_payment": 10, "free_per_day": 3}
+    monkeypatch.setattr(chat_quota, "today", lambda: "2099-01-01")   # next day: 5 free again, the 3 paid ones stay
+    assert chat_quota.status(key) == {"free_left": 5, "paid_left": 3, "per_payment": 7, "free_per_day": 5}
 
 
 def test_unanswered_question_is_given_back_and_carry_over_is_added_once():
     key = chat_quota.device_key(PHONE)
     kind, _ = chat_quota.take(key)
-    assert chat_quota.give_back(key, kind)["free_left"] == 3
+    assert chat_quota.give_back(key, kind)["free_left"] == 5
     assert chat_quota.status(key, carry_over=6)["paid_left"] == 6
     assert chat_quota.status(key, carry_over=6)["paid_left"] == 6, "only once per phone"
     other = chat_quota.device_key("f" * 36)
-    assert chat_quota.status(other, carry_over=500)["paid_left"] == 10, "capped"
+    assert chat_quota.status(other, carry_over=500)["paid_left"] == 7, "capped"
 
 
 def test_phone_id_is_never_stored_in_plain_text(data_dir):
@@ -52,15 +52,15 @@ def test_server_counts_ai_questions_per_phone_when_payments_are_on(monkeypatch):
     try:
         ask = lambda extra=None: json.loads(request(server, "POST", "/api/ask", json.dumps(
             {"question": "q", "language": "en", "facts": ["x"], "device_id": PHONE, **(extra or {})}), {"Content-Type": "application/json"})[2])
-        replies = [ask() for _ in range(4)]
-        assert [r.get("answer") for r in replies] == ["ok", "ok", "ok", None]
-        assert replies[2]["questions"]["free_left"] == 0 and replies[3]["status"] == "limit"
+        replies = [ask() for _ in range(6)]
+        assert [r.get("answer") for r in replies] == ["ok"] * 5 + [None]
+        assert replies[4]["questions"]["free_left"] == 0 and replies[5]["status"] == "limit"
         assert ask({"paid_access": {"product_id": "palm_detailed"}})["answer"] == "ok", "a question about a bought result"
         chat_quota.grant(chat_quota.device_key(PHONE), "order_x")
-        assert ask()["questions"]["paid_left"] == 9
+        assert ask()["questions"]["paid_left"] == 6
         status = json.loads(request(server, "POST", "/api/chat-quota", json.dumps({"device_id": PHONE}), {"Content-Type": "application/json"})[2])
-        assert status["paid_left"] == 9
+        assert status["paid_left"] == 6
         monkeypatch.setattr(assistant, "ask_status", lambda payload: {"status": "unavailable"})
-        assert ask()["questions"]["paid_left"] == 9, "no answer: the question is not used up"
+        assert ask()["questions"]["paid_left"] == 6, "no answer: the question is not used up"
     finally:
         server.shutdown(); thread.join(timeout=3); server.server_close()
