@@ -1430,8 +1430,11 @@ test('the engagement pop-up also nudges toward the 7-day AI action plan while so
   assert.ok(app.element('chat-log').children.some(item => item.className === 'chat-message assistant' && item.children[0] && item.children[0].children[0] && item.children[0].children[0].textContent === '✨ 7-day action plan'), 'bought: the plan was requested and shown');
   assert.ok(app.element('chat-log').children.some(item => item.children[1] && item.children[1].textContent === '📄 Download PDF'), 'and the plan can be downloaded as a PDF');
   assert.ok(!app.element('chat-log').children.some(item => item.className === 'premium-offer'), 'the offer for this answer cannot be bought a second time');
+  const plans = () => app.element('chat-log').children.filter(item => item.children && item.children[0] && item.children[0].children && item.children[0].children[0] && item.children[0].children[0].textContent === '✨ 7-day action plan').length;
   await typeInChat(app, 'What about my family life?');
-  assert.ok(app.element('chat-log').children.some(item => item.className === 'premium-offer'), 'a new answer gets its own, freshly purchasable offer');
+  for (let n = 0; n < 3; n += 1) await settle();
+  assert.ok(!app.element('chat-log').children.some(item => /premium-offer/.test(item.className || '')), 'paid today: no unlock button for the next answer');
+  assert.equal(plans(), 2, 'its 7-day plan simply appears');
 });
 
 test('whenever Kundli is opened, even straight into the chart, a curious pop-up comes after a few seconds', async () => {
@@ -2356,6 +2359,8 @@ test('Google Play can buy the five-question pack while Razorpay code remains ava
   assert.ok(calls.some(call => call[0] === 'purchase' && call[1] === 'ai_questions_5'));
   assert.ok(calls.some(call => call[0] === 'complete'));
   assert.ok(!app.requests.some(r => r.url === '/api/payment/create-order'));
+  const quota = JSON.parse(storage.getItem('jyotisha.chatquota.v1'));
+  assert.equal(quota.bonus, 10, 'one payment gives ten more questions');
 });
 
 test('Google Play restores a paid palm result after Android recreates the app during checkout', async () => {

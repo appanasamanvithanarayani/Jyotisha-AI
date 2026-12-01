@@ -148,7 +148,7 @@ def teasers(day: date, language: str) -> dict | None:
 PRODUCTS = {
     "dosha_remedies": "detailed remedies for the doshas in the reader's own Kundli (Kuja dosha, Sade Sati)",
     "kundli_complete": "a complete personal Kundli report: career, marriage, money and wellbeing from the reader's own chart",
-    "ai_questions_5": "five more questions to the AI astrologer about the reader's own chart",
+    "ai_questions_5": "ten more questions to the AI astrologer about the reader's own chart",
     "ai_action_plan_7d": "a personalised seven-day action plan built from the AI astrologer's answer",
     "rashiphal_forecast_7d": "this week's Rashiphal for the reader's sign: the best days, the careful days and simple remedies",
     "rashiphal_forecast_month": "this month's Rashiphal for the reader's sign: the best dates, the careful dates and remedies",
