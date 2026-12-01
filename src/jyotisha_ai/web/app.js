@@ -3742,13 +3742,33 @@
     spot.card.open = true;                       // the details card is folded; open it, then scroll to the section
     try { spot[name].scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_error) { /* older browsers */ }
   }
-  const weekForecastContext = () => `${state.selectedDate}-${state.rashiPick || (state.chart && state.chart.positions.Moon.rashi_index) || 'all'}`;
+  // Weekly Rashiphal is one Monday-to-Sunday edition. Changing the selected day inside that week must not create a
+  // new paid item; the next Monday is the next edition and can be purchased separately.
+  const weekStartIso = iso => {
+    const date = new Date(`${iso}T12:00:00Z`);
+    return shiftIso(iso, -((date.getUTCDay() + 6) % 7));
+  };
+  const weekForecastStart = () => weekStartIso(state.selectedDate || state.todayIso || localIso(new Date()));
+  const weekForecastContext = () => `${weekForecastStart()}-${state.rashiPick || (state.chart && state.chart.positions.Moon.rashi_index) || 'all'}`;
   const RASHI_PAID = Object.freeze({ week: 'rashiphal_forecast_7d', month: 'rashiphal_forecast_month' });
   const monthForecastContext = () => `${state.view.year}-${String(state.view.month).padStart(2, '0')}-${state.rashiPick || 'all'}`;
   const rashiForecastContext = kind => (kind === 'month' ? monthForecastContext() : weekForecastContext());
   const productOffered = productId => !!(paidAddonsActive() && state.payments.products[productId]);
+  // Carry forward weekly purchases made by an older version, where the selected day (rather than Monday) was the
+  // context key. Once found, save the Monday key so the whole edition stays open through Sunday.
+  function migrateLegacyWeekEntitlement() {
+    const productId = RASHI_PAID.week, start = weekForecastStart();
+    const sign = state.rashiPick || (state.chart && state.chart.positions.Moon.rashi_index) || 'all';
+    for (let day = 0; day < 7; day += 1) {
+      if (!ownsExactly(productId, `${shiftIso(start, day)}-${sign}`)) continue;
+      try { window.localStorage.setItem(entitlementKey(productId, weekForecastContext()), '1'); } catch (_error) { /* optional migration */ }
+      return true;
+    }
+    return false;
+  }
   // A forecast is open when payments are off, the item is not on sale, or it was bought for this sign and week/month.
-  const rashiForecastOpen = kind => !productOffered(RASHI_PAID[kind]) || hasEntitlement(RASHI_PAID[kind], rashiForecastContext(kind));
+  const rashiForecastOpen = kind => !productOffered(RASHI_PAID[kind]) || hasEntitlement(RASHI_PAID[kind], rashiForecastContext(kind))
+    || (kind === 'week' && migrateLegacyWeekEntitlement());
   const rashiCopy = () => ({ ...TOOLS_COPY.en.rashi, ...(toolText().rashi || {}) });
   // Rashiphal is a few screens: the sign grid ('pick'), today's reading ('today'), the pay screen ('unlock-week' /
   // 'unlock-month') and the forecasts themselves ('week' / 'month').
@@ -3878,7 +3898,7 @@
     }
   }
   async function loadWeek() {
-    const start = state.selectedDate, key = `${state.city}|${start}`;
+    const start = weekForecastStart(), key = `${state.city}|${start}`;
     if (!start || !state.city || state.weekLoading === key) return;
     state.weekLoading = key;
     const dates = Array.from({ length: 7 }, (_unused, n) => shiftIso(start, n));
@@ -3902,7 +3922,7 @@
     $('rashi-reading').appendChild(paidDownloadButton(title, () => Array.from(list.children)));
   }
   function renderRashiWeek() {
-    const key = `${state.city}|${state.selectedDate}`;
+    const key = `${state.city}|${weekForecastStart()}`;
     if (!rashiForecastOpen('week')) { renderRashiUnlock('week'); return; }
     if (!state.week || state.week.key !== key) { $('rashi-moon').textContent = t('dpLoading'); void loadWeek(); return; }
     const days = state.week.days;
@@ -4680,7 +4700,9 @@
   // A day pass: paying for an add-on once opens it for the rest of that day (any palm, any tarot draw, any match, any
   // answer…), so nobody pays twice for the same card on the same day. The exact thing bought stays open for good.
   const dayPassKey = productId => `jyotisha.daypass.v1:${productId}`;
-  const NO_DAY_PASS = new Set(['ai_questions_5']);   // questions are counted: each payment gives 10, then pay again
+  // Questions are counted. Weekly/monthly Rashiphal use their own content period instead: one payment opens the
+  // current Monday-Sunday edition or calendar-month edition, then the next edition asks again.
+  const NO_DAY_PASS = new Set(['ai_questions_5', 'rashiphal_forecast_7d', 'rashiphal_forecast_month']);
   const dayPassActive = productId => { if (NO_DAY_PASS.has(productId)) return false; try { return window.localStorage.getItem(dayPassKey(productId)) === localIso(new Date()); } catch (_error) { return false; } };
   // Payments made today before day passes existed (their context starts with today's date) count as today's pass.
   const DAY_PASS_LAUNCH_DAY = '2026-12-01';
@@ -5043,12 +5065,24 @@
   function paidCopy(productId) {
     const name = state.payments && state.payments.products && state.payments.products[productId] && state.payments.products[productId].title;
     const viaPlay = playBillingActive();
+    const periodNote = {
+      rashiphal_forecast_7d: {
+        te: 'ఒక్కసారి చెల్లిస్తే ఈ వారం ముగిసే వరకు మళ్లీ చెల్లించకుండా చూడండి',
+        hi: 'एक बार भुगतान करें और इस सप्ताह के अंत तक बिना दोबारा भुगतान के देखें',
+        en: 'Pay once and view it until this week ends, without paying again',
+      },
+      rashiphal_forecast_month: {
+        te: 'ఒక్కసారి చెల్లిస్తే ఈ నెల ముగిసే వరకు మళ్లీ చెల్లించకుండా చూడండి',
+        hi: 'एक बार भुगतान करें और इस महीने के अंत तक बिना दोबारा भुगतान के देखें',
+        en: 'Pay once and view it until this month ends, without paying again',
+      },
+    }[productId];
     const localized = {
       te: ['మీ ఫలితంలో ఇంకా లోతుగా తెలుసుకోవాలా?', `${viaPlay ? 'Google Play ద్వారా సురక్షితంగా అన్‌లాక్ చేయండి' : 'సురక్షితమైన ఒక్కసారి చెల్లింపుతో అన్‌లాక్ చేయండి'} · ఈరోజు మొత్తం మళ్లీ చెల్లించకుండా చూడండి`, 'అన్‌లాక్ చేయండి'],
       hi: ['अपने परिणाम को और गहराई से जानना चाहते हैं?', `${viaPlay ? 'Google Play से सुरक्षित रूप से अनलॉक करें' : 'एक सुरक्षित एक-बार भुगतान से अनलॉक करें'} · आज पूरे दिन बिना दोबारा भुगतान के देखें`, 'अनलॉक करें'],
       en: ['Want to understand this result more deeply?', `${viaPlay ? 'Secure one-time purchase through Google Play' : 'Secure one-time purchase'} · open all day today, no paying again`, 'Unlock'],
     }[state.lang] || ['Want to understand this result more deeply?', 'Secure one-time purchase · open all day today, no paying again', 'Unlock'];
-    return { title: name || localized[0], note: localized[1], button: localized[2] };
+    return { title: name || localized[0], note: periodNote ? periodNote[state.lang] || periodNote.en : localized[1], button: localized[2] };
   }
   const offerCards = {};   // the offer card on screen for each add-on, so a pop-up's Yes can take the user to it
   // Pop-up "Yes": scroll to that add-on's offer (where its price and Pay button are) and make it glow for a moment.
