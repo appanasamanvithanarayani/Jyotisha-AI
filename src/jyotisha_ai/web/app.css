@@ -1479,6 +1479,7 @@ body.page-feature .masthead{display:none}
 .home-rashi{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:18px;border:1px solid rgba(var(--mg-rgb),.45);
   background:linear-gradient(120deg,rgba(var(--mg-rgb),.22),rgba(var(--mg-rgb),.06));color:inherit;font:inherit;text-align:start;cursor:pointer}
 .home-rashi[hidden]{display:none}
+.home-mantra{border-color:rgba(242,193,78,.4);background:linear-gradient(120deg,rgba(242,193,78,.14),rgba(var(--mg-rgb),.08))}
 .hr-icon{font-size:2rem;line-height:1}
 .hr-text{display:grid;flex:1;min-width:0}
 .hr-text small{font-size:.8rem;opacity:.85}

@@ -2906,7 +2906,11 @@ test('Daily Mantra shows only the local weekday, keeps its 108-tap count, resets
   const events = {};
   const app = boot({ storage, Date: Clock, windowEvents: events });
   await settle();
-  homeCard(app, 'Daily Mantra').listeners.click();
+  const shortcut = app.element('home-mantra');
+  assert.deepEqual(shortcut.children[1].children.map(item => item.textContent), ['Today’s Mantra', 'Hanuman']);
+  assert.equal(shortcut.children[2].textContent, 'Read ›');
+  shortcut.onclick();
+  assert.equal(app.element('top').children.find(item => item.id === 'page-mantra').hidden, false, 'the Home shortcut opens the mantra directly');
   const card = () => app.element('daily-mantra').children.find(item => item.className === 'mantra-card');
   const counter = () => card().children.find(item => item.className === 'mantra-counter');
   assert.match(card().children[1].textContent, /Tuesday · Hanuman \/ Mars/);
@@ -2935,6 +2939,9 @@ test('Daily Mantra shows only the local weekday, keeps its 108-tap count, resets
   assert.equal(counter().children[1].textContent, '1');
   app.element('language-switch').listeners.change({ target: { value: 'te' } });
   assert.match(card().children[1].textContent, /బుధవారం · గణేశుడు/);
+  assert.equal(card().children[4].children[0].textContent, 'ఓం గం గణపతయే నమః');
+  assert.deepEqual(shortcut.children[1].children.map(item => item.textContent), ['నేటి మంత్రం', 'గణేశుడు']);
+  assert.equal(shortcut.children[2].textContent, 'చదవండి ›');
   assert.equal(counter().children[1].textContent, '1', 'changing language keeps today’s count');
 });
 
