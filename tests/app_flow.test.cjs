@@ -1235,6 +1235,49 @@ test('Palm: free shows 2-3 lines per section and a locked Remedies tab; paid sho
   assert.deepEqual(last[1].children[1].children.map(item => item.textContent), ['Light a lamp on Mondays.', 'Give water to birds each morning.']);
 });
 
+test('a paid detailed result covers its own Ask AI question, while an unrelated Chat question still uses the 10-question quota', async () => {
+  const reading = { heart: 'Detailed heart.', head: 'Detailed head.', life: 'Detailed life.', fate: 'Detailed fate.', summary: 'Detailed summary.',
+    mounts: 'Your Venus mount is full.', remedies: ['Keep a calm morning routine.'] };
+  const bought = [];
+  const payments = { provider: 'google_play', products: {
+    palm_detailed: { title: 'Detailed palm guidance', price_rs: 5 },
+    ai_questions_5: { title: '10 additional AI questions', price_rs: 9 },
+  } };
+  const play = {
+    getProducts: async () => ({ products: [{ productId: 'palm_detailed', formattedPrice: '₹5.00' }, { productId: 'ai_questions_5', formattedPrice: '₹9.00' }] }),
+    purchase: async input => { bought.push(input.productId); return { purchaseToken: `token-${input.productId}-${bought.length}`, products: [input.productId] }; },
+    completePurchase: async () => true,
+    restorePurchases: async () => ({ purchases: [] }),
+  };
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  const app = boot({ storage, payments, capacitor: { Plugins: { PlayBilling: play } }, assistant: true, palm: { status: 'ok', reading }, playVerify: { status: 'ok' } });
+  await settle(); await settle();
+  const inputs = fakeCamera(app);
+  homeCard(app, 'Palm reading').listeners.click();
+  app.element('palmread').children.find(item => item.className === 'palm-scan').listeners.click();
+  inputs[0].files = [{ name: 'palm.jpg' }];
+  await inputs[0].listeners.change(); await settle(); await settle();
+  const offer = app.element('palmread').children.find(item => item.className === 'premium-offer');
+  offer.children[offer.children.length - 1].listeners.click();
+  await settle(); await settle();
+  assert.deepEqual(bought, ['palm_detailed']);
+
+  const today = new Date(), todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  storage.setItem('jyotisha.chatquota.v1', JSON.stringify({ date: todayIso, used: 13, bonus: 10 }));
+  const actions = app.element('palmread').children.find(item => item.className === 'tarot-actions');
+  actions.children.find(item => /rashi-ask/.test(item.className || '')).listeners.click();
+  await settle(); await settle();
+  assert.deepEqual(bought, ['palm_detailed'], 'Ask AI about the purchased palm result does not buy or consume another question pack');
+  assert.ok(app.requests.some(request => request.url === '/api/ask' && request.body.facts.some(fact => /completed palm scan/i.test(fact))), 'the answer uses the purchased palm result');
+
+  await typeInChat(app, 'What does my fate line say?'); await settle(); await settle();
+  assert.deepEqual(bought, ['palm_detailed'], 'a follow-up specifically about the paid palm result remains covered');
+  assert.match(app.requests.filter(request => request.url === '/api/ask').at(-1).body.question, /fate line/i);
+
+  await typeInChat(app, 'What should I cook for dinner?'); await settle(); await settle();
+  assert.deepEqual(bought, ['palm_detailed', 'ai_questions_5'], 'a different general topic still buys the normal ten-question pack');
+});
+
 test('the same engagement pop-up pattern nudges toward the paid detailed Palm reading while someone is reading their result', async () => {
   const reading = { heart: 'H.', head: 'He.', life: 'L.', fate: 'F.', summary: 'S.' };
   const payments = { provider: 'google_play', products: { palm_detailed: { title: 'Detailed palm guidance', price_rs: 5 } } };
@@ -1374,10 +1417,12 @@ test('paid add-ons are clearly more than the free view: Sign match free shows th
   const texts = report.children.map(item => item.textContent);
   for (const part of ['Overall match', 'A warm pairing.', 'Communication', 'Family life', '🪔 Remedies for you']) assert.ok(texts.includes(part), part);
   assert.equal(report.children[texts.indexOf('Talk often.') + 1].textContent, '🪔 Share one meal a day without phones.', 'a section’s own remedy or tip sits right under it');
-  assert.equal(report.children.at(-2).children[0].textContent, 'Light a lamp together on Fridays.');
-  const download = report.children.at(-1);
+  const remedies = report.children.find(item => item.className === 'palm-remedies');
+  assert.equal(remedies.children[0].textContent, 'Light a lamp together on Fridays.');
+  const download = report.children.find(item => /paid-download/.test(item.className || ''));
   assert.equal(download.textContent, '📄 Download PDF', 'bought: the explanation can be downloaded as a PDF');
   assert.match(download.className, /cute-btn/);
+  assert.ok(report.children.some(item => /paid-context-ask/.test(item.className || '')), 'bought: the detailed result can be discussed with AI without another question-pack charge');
   download.listeners.click();
   const sheet = app.context.document.body.children.find(item => item.id === 'print-root');
   assert.ok(sheet, 'Download PDF opens the print sheet');
