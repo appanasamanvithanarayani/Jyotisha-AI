@@ -1596,5 +1596,5 @@ html[data-text="large"] .art-card small{font-size:.7rem}
 .pdf-body details>summary{list-style:none}
 /* Typing in chat: the card fits above the on-screen keyboard; the bottom bar steps aside */
 body.page-chat.typing .bottom-nav{display:none}
-body.page-chat.typing #chat{height:calc(100dvh - var(--kb,0px) - 76px);min-height:200px}
+body.page-chat.typing #chat{height:calc(var(--kb-avail,100dvh) - 104px);min-height:200px}
 body.page-chat.typing #chat .prompts{display:none}
