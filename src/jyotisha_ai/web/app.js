@@ -4680,7 +4680,8 @@
   // A day pass: paying for an add-on once opens it for the rest of that day (any palm, any tarot draw, any match, any
   // answer…), so nobody pays twice for the same card on the same day. The exact thing bought stays open for good.
   const dayPassKey = productId => `jyotisha.daypass.v1:${productId}`;
-  const dayPassActive = productId => { try { return window.localStorage.getItem(dayPassKey(productId)) === localIso(new Date()); } catch (_error) { return false; } };
+  const NO_DAY_PASS = new Set(['ai_questions_5']);   // questions are counted: each payment gives 10, then pay again
+  const dayPassActive = productId => { if (NO_DAY_PASS.has(productId)) return false; try { return window.localStorage.getItem(dayPassKey(productId)) === localIso(new Date()); } catch (_error) { return false; } };
   // Payments made today before day passes existed (their context starts with today's date) count as today's pass.
   const DAY_PASS_LAUNCH_DAY = '2026-12-01';
   (function dayPassFromEarlierToday() {
@@ -4701,7 +4702,7 @@
   const hasEntitlement = (productId, contextId) => dayPassActive(productId) || ownsExactly(productId, contextId);
   const contentUnlocked = (productId, contextId) => !paidAddonsActive() || hasEntitlement(productId, contextId);
   const saveEntitlement = (productId, contextId) => {
-    try { window.localStorage.setItem(entitlementKey(productId, contextId), '1'); window.localStorage.setItem(dayPassKey(productId), localIso(new Date())); }
+    try { window.localStorage.setItem(entitlementKey(productId, contextId), '1'); if (!NO_DAY_PASS.has(productId)) window.localStorage.setItem(dayPassKey(productId), localIso(new Date())); }
     catch (_error) { /* current session still proceeds */ }
   };
   const playPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PlayBilling;
@@ -5281,7 +5282,7 @@
   }
   // Five more AI questions, offered when the free ones are nearly used up today.
   function scheduleMoreQuestionsPopup() {
-    if (!paidAddonsActive() || dayPassActive('ai_questions_5')) return false;   // paid today: more questions just come
+    if (!paidAddonsActive()) return false;
     const quota = readQuota(), left = 3 + quota.bonus - quota.used;
     if (left > 1) return false;
     scheduleEngagementPopup('aiquestions', {
@@ -5300,35 +5301,33 @@
     });
     return true;
   }
+  // In AI chat there is one price only: the questions. A 7-day plan from an answer is not a separate purchase; it
+  // simply uses one of the person's questions (free ones first, then the 10 they paid for).
   function addActionPlanOffer(answer, factsOverride) {
-    const context = `${localIso(new Date())}-${history.length}`;
-    if (ownsExactly('ai_action_plan_7d', context)) return;
-    const offer = premiumOffer('ai_action_plan_7d', context, async () => {
+    const label = { te: '🗓️ 7 రోజుల ప్లాన్ చేయండి', hi: '🗓️ 7 दिन की योजना बनाएँ' }[state.lang] || '🗓️ Make a 7-day plan';
+    const row = el('div', 'chat-plan-row'), button = el('button', 'cute-btn soft', label); button.type = 'button';
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      if (!(await aiQuestionAllowed())) { button.disabled = false; return; }
+      try { chatLog.removeChild(row); } catch (_error) { /* already gone */ }
+      const pending = el('div', 'chat-message assistant', '…'); chatLog.appendChild(pending); chatLog.scrollTop = chatLog.scrollHeight;
       try {
         const prompt = `Based only on this guidance, create a practical personalized 7-day action plan with one safe, achievable action per day: ${String(answer).slice(0, 900)}`;
         const facts = Array.isArray(factsOverride) && factsOverride.length ? factsOverride : chartFacts();
         const reply = await post('/api/ask', { question: prompt, language: state.lang, facts, history: history.slice(-6) });
         if (reply.ok && reply.body && reply.body.answer) {
-          const entry = el('div', 'chat-message assistant'), plan = el('div', 'action-plan');
+          const plan = el('div', 'action-plan');
           const planTitle = { te: '✨ 7 రోజుల కార్యాచరణ ప్రణాళిక', hi: '✨ 7 दिन की कार्य योजना' }[state.lang] || '✨ 7-day action plan';
           plan.append(el('b', null, planTitle), el('p', null, reply.body.answer));
-          entry.append(plan, paidDownloadButton(planTitle, [plan]));
-          chatLog.appendChild(entry); chatLog.scrollTop = chatLog.scrollHeight;
+          pending.replaceChildren(plan, paidDownloadButton(planTitle, [plan]));
+          chatLog.scrollTop = chatLog.scrollHeight;
+          return;
         }
-      } catch (_error) { /* entitlement remains available for this result */ }
-      // Already paid for this specific answer: remove the offer so it cannot be bought a second time for no extra
-      // benefit. A new answer gets its own offer, with its own context, which can always be bought again.
-      try { chatLog.removeChild(offer); } catch (_error) { /* already gone */ }
+      } catch (_error) { /* shown below */ }
+      pending.textContent = t('serviceUnavailable');
     });
-    if (offer) {
-      offer.classList.add('chat-premium'); chatLog.appendChild(offer); chatLog.scrollTop = chatLog.scrollHeight;
-      if (scheduleMoreQuestionsPopup()) return;
-      scheduleEngagementPopup('actionplan', {
-        productId: 'ai_action_plan_7d',
-        stillRelevant: () => currentPage === 'chat' && !hasEntitlement('ai_action_plan_7d', context),   // no pop-up with a day pass
-        onAction: () => revealOffer('ai_action_plan_7d'),
-      });
-    }
+    row.appendChild(button); chatLog.appendChild(row); chatLog.scrollTop = chatLog.scrollHeight;
+    scheduleMoreQuestionsPopup();
   }
   function removeChatChips() { try { Array.from(chatLog.children).filter(item => item.className === 'chat-chips').forEach(item => chatLog.removeChild(item)); } catch (_error) { /* optional */ } }
   const history = [];   // recent turns sent to the assistant so the chat continues instead of restarting
