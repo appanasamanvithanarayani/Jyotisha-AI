@@ -156,6 +156,8 @@ function boot(setup = {}) {
     }
     if (url === '/api/ask') {
       const body = JSON.parse(options.body);
+      // The same limits as the real server (assistant.py): a longer question or fact is refused.
+      if (typeof body.question !== 'string' || body.question.length > 300 || !Array.isArray(body.facts) || body.facts.some(fact => fact.length > 700)) return { ok: false, status: 400, json: async () => ({ error: 'question must be 1..300 characters' }) };
       if (!body.device_id) return reply({ answer: 'AI answer' });
       const row = quotaRow(body.device_id);
       if (body.paid_access) { /* covered by that purchase */ }

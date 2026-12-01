@@ -2,9 +2,12 @@ package store.karthiktraders.jyotisha;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.webkit.WebView;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -18,6 +21,13 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         if (getBridge() != null) getBridge().setWebViewClient(new PaymentWebViewClient(getBridge(), this));   // UPI apps in Razorpay Checkout
         SystemBarsPlugin.hideStatusBar(getWindow());   // applied here too so it never flashes in before the first JS call
+        // Edge to edge, Android no longer shrinks the page for the on-screen keyboard, so it covered the chat box. Make
+        // room for the keyboard ourselves: the page ends where the keyboard starts.
+        View content = findViewById(android.R.id.content);
+        if (content != null) ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
+            view.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom);
+            return insets;
+        });
         ShortcutsPlugin.handleIntent(getIntent());   // the app was opened from a Shortcuts button
         // The phone's Back button goes back through the app's own screens; only on the first screen does it close
         // the app. The page tracks its own navigation stack in JS (window.__jyotishaBack()) and is asked directly,

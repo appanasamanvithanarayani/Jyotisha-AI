@@ -5295,6 +5295,10 @@
     return left;
   }
   // What is left, shown under each answer so people always know: free ones today, then paid ones.
+  // When an AI reply could not be written (network, server busy): a chat message, not the chart's error.
+  const chatTryAgainText = () => ({ te: 'క్షమించండి, ఇప్పుడు సమాధానం రాలేదు. దయచేసి కొద్దిసేపట్లో మళ్లీ అడగండి — మీ ప్రశ్న లెక్కలోకి రాలేదు.',
+    hi: 'माफ़ कीजिए, अभी जवाब नहीं आ सका। कृपया थोड़ी देर में फिर पूछें — यह सवाल गिना नहीं गया।' }[state.lang]
+    || 'Sorry, the answer could not be written just now. Please ask again in a moment — this question was not counted.');
   function questionsLeft() {
     if (state.serverQuestions) return { free: state.serverQuestions.free_left, paid: state.serverQuestions.paid_left };
     const quota = readQuota();
@@ -5462,8 +5466,11 @@
       try { chatLog.removeChild(row); } catch (_error) { /* already gone */ }
       const pending = el('div', 'chat-message assistant', '…'); chatLog.appendChild(pending); chatLog.scrollTop = chatLog.scrollHeight;
       try {
-        const prompt = `Based only on this guidance, create a practical personalized 7-day action plan with one safe, achievable action per day: ${String(answer).slice(0, 900)}`;
-        const facts = Array.isArray(factsOverride) && factsOverride.length ? factsOverride : chartFacts();
+        // The question itself must stay short (the server takes up to 300 characters); the answer the plan is built
+        // from goes in as one of the facts.
+        const prompt = 'Based only on the guidance given in the facts, create a practical personalized 7-day action plan with one safe, achievable action per day.';
+        const base = Array.isArray(factsOverride) && factsOverride.length ? factsOverride : chartFacts();
+        const facts = [...base.slice(0, 99), `Guidance to build the plan from: ${String(answer).slice(0, 640)}`];
         const reply = await post('/api/ask', askBody({ question: prompt, language: state.lang, facts, history: history.slice(-6) }));
         noteServerQuestions(reply.body);
         if (reply.ok && reply.body && reply.body.status === 'limit') {
@@ -5480,7 +5487,7 @@
           return;
         }
       } catch (_error) { /* shown below */ }
-      pending.textContent = t('serviceUnavailable');
+      pending.textContent = chatTryAgainText();
     };
     button.addEventListener('click', makePlan);
     row.appendChild(button); chatLog.appendChild(row); chatLog.scrollTop = chatLog.scrollHeight;
@@ -5707,7 +5714,7 @@
         }
         const answered = await askAssistant(query, factsOverride, paidAccess);
         if (answered === 'limit') return;
-        if (!answered) { if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query); return; }
+        if (!answered) { if (factsOverride || paidAddonsActive()) addMessage('assistant', chatTryAgainText()); else askOffline(query); return; }
         if (paidAddonsActive() && !paidContextActive(paidAccess)) { const note = el('p', 'muted-note questions-left', questionsLeftText()); chatLog.appendChild(note); chatLog.scrollTop = chatLog.scrollHeight; }
       })();
       return;
@@ -5750,6 +5757,35 @@
       if (chartUI.isFallbackAnswer(answer, state.lang)) showToday(); else addMessage('assistant', answer);
     } catch (_error) { addMessage('assistant', t('answerFailed')); }
   }
+  // The Android app draws edge to edge, so the on-screen keyboard does not shrink the page and covered the chat box.
+  // While typing, the chat card is fitted into the space above the keyboard (its height from the browser when it
+  // tells us, otherwise a typical keyboard height) and the bottom bar steps aside.
+  (function keepChatAboveKeyboard() {
+    const input = $('chat-question'), root = document.documentElement;
+    if (!input || !input.addEventListener) return;
+    const inApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    let focused = false, reported = 0, heightAtFocus = 0;
+    try {
+      if (navigator.virtualKeyboard) {
+        navigator.virtualKeyboard.overlaysContent = true;
+        navigator.virtualKeyboard.addEventListener('geometrychange', event => { reported = Math.round(event.target.boundingRect.height || 0); apply(); });
+      }
+    } catch (_error) { /* not supported */ }
+    const viewport = window.visualViewport;
+    function apply() {
+      if (!focused) { root.style.removeProperty('--kb'); document.body.classList.remove('typing'); return; }
+      const resized = heightAtFocus - window.innerHeight > 120;   // the app already made room (newer Android app)
+      const gap = resized ? 0 : reported || (viewport ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop)) : 0)
+        || (inApp ? Math.round(window.innerHeight * 0.42) : 0);
+      if (gap > 80) root.style.setProperty('--kb', `${gap}px`); else root.style.removeProperty('--kb');
+      document.body.classList.add('typing');
+      try { $('chat').scrollIntoView({ block: 'start' }); } catch (_error) { /* optional */ }
+      try { chatLog.scrollTop = chatLog.scrollHeight; } catch (_error) { /* optional */ }
+    }
+    input.addEventListener('focus', () => { focused = true; heightAtFocus = window.innerHeight; setTimeout(apply, 350); });
+    input.addEventListener('blur', () => { focused = false; setTimeout(apply, 50); });
+    if (viewport && viewport.addEventListener) viewport.addEventListener('resize', () => { if (focused) apply(); });
+  })();
   $('chat-form').addEventListener('submit', event => {
     event.preventDefault();
     const question = chatQuestion.value.trim();
