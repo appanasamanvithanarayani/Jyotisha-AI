@@ -648,7 +648,15 @@
               const img = el('img', 'traits-portrait'); img.src = `data:${pp.image.mime};base64,${pp.image.data}`; img.alt = copy.traitsPortraitBtn;
               traits.appendChild(img);
               // The paid illustration, with what the chart says about the partner, can be saved as a PDF.
-              if (paidAddonsActive()) traits.appendChild(paidDownloadButton(`💞 ${copy.optTraits}`, Array.from(traits.children)));
+              if (paidAddonsActive()) {
+                traits.appendChild(paidDownloadButton(`💞 ${copy.optTraits}`, Array.from(traits.children)));
+                traits.appendChild(paidContextAskButton('partner_portrait', null, [
+                  `Ideal partner's seventh-house sign: ${read.house7Sign}`,
+                  `Seventh-house trait: ${read.house7Trait}`,
+                  `Venus sign: ${read.venusSign}`,
+                  `Venus trait: ${read.venusTrait}`,
+                ]));
+              }
             } else if (pp.status === 'off') traits.appendChild(el('p', 'muted-note', copy.traitsPortraitOff));
             else if (pp.status === 'unavailable') traits.appendChild(el('p', 'muted-note', copy.traitsPortraitUnavailable));
             if (pp.notice === 'limit') traits.appendChild(el('p', 'muted-note portrait-limit', partnerLimitText()));
@@ -1049,6 +1057,23 @@
   };
   const paidReportKey = (kind, context) => `jyotisha.report.${kind === 'kundli_complete' ? 'v3' : 'v1'}:${kind}:${context}:${state.lang}`;
   const paidReportBusy = {};
+  const PAID_CONTEXT_CHAT_COPY = {
+    en: { button: '✨ Ask AI about this', question: 'Please explain this detailed result and tell me the most important thing I should understand from it.' },
+    te: { button: '✨ దీని గురించి AIని అడగండి', question: 'ఈ వివరమైన ఫలితాన్ని సులభంగా వివరించి, ఇందులో నేను ముఖ్యంగా అర్థం చేసుకోవాల్సిన విషయం చెప్పండి.' },
+    hi: { button: '✨ इसके बारे में AI से पूछें', question: 'इस विस्तृत परिणाम को सरल भाषा में समझाएँ और बताइए कि इसमें मुझे सबसे महत्वपूर्ण क्या समझना चाहिए।' },
+  };
+  // This button is attached only to an already-unlocked detailed result. Its one contextual question is covered by
+  // that result's purchase; entering normal Chat or asking another general question still uses the usual quota.
+  function paidContextAskButton(productId, contextId, factsSource, questionOverride) {
+    const copy = PAID_CONTEXT_CHAT_COPY[state.lang] || PAID_CONTEXT_CHAT_COPY.en;
+    const button = el('button', 'rashi-ask paid-context-ask', copy.button); button.type = 'button';
+    button.addEventListener('click', () => {
+      const facts = typeof factsSource === 'function' ? factsSource() : factsSource;
+      const question = questionOverride || copy.question;
+      showPage('chat'); ask(question, question, true, Array.isArray(facts) ? facts : [], { productId, contextId });
+    });
+    return button;
+  }
   function paidReportBlock(kind, context, facts, rerender, fallback, download) {
     const copy = PAID_REPORT_COPY[state.lang] || PAID_REPORT_COPY.en, key = paidReportKey(kind, context);
     const host = el('section', 'paid-report');
@@ -1066,6 +1091,11 @@
       }
       // Bought and written: it can be saved as a PDF (the Kundli report has its own button on its screen).
       if (download) host.appendChild(paidDownloadButton(download.title, () => (download.parts ? download.parts() : [host])));
+      host.appendChild(paidContextAskButton(kind, context, [
+        ...facts,
+        ...saved.sections.flatMap(section => [`${section.title}: ${section.text}`, section.remedy ? `Remedy: ${section.remedy}` : '']).filter(Boolean),
+        ...(saved.remedies || []).map(item => `Remedy: ${item}`),
+      ]));
       return host;
     }
     if (paidReportBusy[key] === 'failed') {
@@ -2735,7 +2765,9 @@
           `Fate line reading: ${reading.fate}`,
           `Today's date: ${localIso(new Date())}`,
         ].filter(fact => !/undefined$|null$/.test(fact));
-        showPage('chat'); ask(question, question, true, facts);
+        const contextId = `${localIso(new Date())}-${palmState.hand}`;
+        const paidAccess = hasEntitlement('palm_detailed', contextId) ? { productId: 'palm_detailed', contextId } : null;
+        showPage('chat'); ask(question, question, true, facts, paidAccess);
       });
       const share = el('button', 'chip-btn', `↗ ${copy.share}`); share.type = 'button';
       share.addEventListener('click', () => { void shareText(`✋ ${copy.title}`, lines.join('\n\n')); });
@@ -3469,7 +3501,12 @@
     const askAi = el('button', 'rashi-ask', `✨ ${copy.askAi}`); askAi.type = 'button';
     askAi.addEventListener('click', () => {
       const question = fill(copy.askQ, { cards: cards.map(card => tarotName(card.id)).join(', '), topic: copy.topics[tarot.topic] });
-      showPage('chat'); ask(question, question, true);
+      const facts = [
+        `Tarot topic: ${copy.topics[tarot.topic]}`,
+        ...cards.map((card, index) => `${copy.positions[index]} card: ${tarotName(card.id)}${card.reversed ? ' (reversed)' : ''}`),
+        ...(reading ? [`Past: ${reading.past}`, `Present: ${reading.present}`, `Future: ${reading.future}`, `Advice: ${reading.advice}`] : []),
+      ];
+      showPage('chat'); ask(question, question, true, facts, { productId: 'tarot_detailed', contextId: tarotContext });
     });
     const share = el('button', 'chip-btn', `↗ ${copy.share}`); share.type = 'button';
     share.addEventListener('click', () => { void shareText(`🃏 ${copy.title}: ${copy.topics[tarot.topic]}`, lines.join('\n\n')); });
@@ -3917,9 +3954,13 @@
     renderRashi();
   }
   // A bought week / month forecast: a Download PDF button in the reading area, printing the forecast cards.
-  function rashiDownload(title) {
+  function rashiDownload(title, kind) {
     const list = $('rashi-list');
-    $('rashi-reading').appendChild(paidDownloadButton(title, () => Array.from(list.children)));
+    const productId = RASHI_PAID[kind], contextId = rashiForecastContext(kind);
+    $('rashi-reading').append(
+      paidDownloadButton(title, () => Array.from(list.children)),
+      paidContextAskButton(productId, contextId, () => [`Paid ${kind} Rashiphal: ${title}`, domToText(list)]),
+    );
   }
   function renderRashiWeek() {
     const key = `${state.city}|${weekForecastStart()}`;
@@ -3929,7 +3970,7 @@
     if (!days.length) { $('rashi-moon').textContent = t('dpUnavailable'); return; }
     const range = `${calendarUI.formatDate(state.lang, days[0].date, 'dayMonth')} – ${calendarUI.formatDate(state.lang, days[days.length - 1].date, 'dayMonth')}`;
     $('rashi-moon').textContent = `${t('viewWeek')}: ${range}`;
-    if (productOffered(RASHI_PAID.week)) rashiDownload(`${t('rashiphal')} · ${signName(state.rashiPick)} · ${t('viewWeek')}: ${range}`);
+    if (productOffered(RASHI_PAID.week)) rashiDownload(`${t('rashiphal')} · ${signName(state.rashiPick)} · ${t('viewWeek')}: ${range}`, 'week');
     const mine = state.chart ? state.chart.positions.Moon.rashi_index : 0;
     for (const item of chartUI.weekOutlook(days, state.lang, dayLabel)) {
       if (state.rashiPick && item.rashi !== state.rashiPick) continue;
@@ -3961,7 +4002,7 @@
     const days = month.days.filter(row => row.moon_rashi_index && row.planet_rashis).map(row => ({ date: row.date, moon_rashi: [{ index: row.moon_rashi_index }], planet_rashis: row.planet_rashis }));
     if (!days.length) { $('rashi-moon').textContent = t('dpUnavailable'); return; }
     $('rashi-moon').textContent = `${t('viewMonth')}: ${calendarUI.monthTitle(month.year, month.month, state.lang)}`;
-    if (productOffered(RASHI_PAID.month)) rashiDownload(`${t('rashiphal')} · ${signName(state.rashiPick)} · ${$('rashi-moon').textContent}`);
+    if (productOffered(RASHI_PAID.month)) rashiDownload(`${t('rashiphal')} · ${signName(state.rashiPick)} · ${$('rashi-moon').textContent}`, 'month');
     const dayNumber = iso => String(Number(iso.slice(8)));
     const moves = el('div', 'rashi-moves');
     moves.appendChild(el('h4', null, chartUI.monthMovesHead(state.lang)));
@@ -5201,7 +5242,12 @@
     return { date: today, used: 0, bonus: 0 };
   }
   function writeQuota(quota) { try { window.localStorage.setItem(QUOTA_KEY, JSON.stringify(quota)); } catch (_error) { /* not persisted */ } }
-  async function aiQuestionAllowed() {
+  const paidContextActive = access => !!(access && access.productId
+    && (access.contextId ? hasEntitlement(access.productId, access.contextId) : dayPassActive(access.productId)));
+  async function aiQuestionAllowed(paidAccess) {
+    // Only an explicit "Ask AI about this" action carries paidAccess. General Chat never receives it, so unrelated
+    // questions continue to consume the free/paid question allowance even while another detailed result is owned.
+    if (paidContextActive(paidAccess)) return true;
     const { config, admob } = appAds;
     const paidChat = paidAddonsActive();
     if (!paidChat && (!config || !admob || !config.chat_free_questions || !adUnitOk(config.rewarded_id))) return true;
@@ -5366,6 +5412,24 @@
   function removeChatChips() { try { Array.from(chatLog.children).filter(item => item.className === 'chat-chips').forEach(item => chatLog.removeChild(item)); } catch (_error) { /* optional */ } }
   const history = [];   // recent turns sent to the assistant so the chat continues instead of restarting
   let readingContextFacts = null;   // a completed Palm (and later other readings) can answer without a birth chart
+  let readingContextPaidAccess = null;
+  const PAID_CONTEXT_TERMS = {
+    palm_detailed: /\b(palm|hand|heart line|head line|life line|fate line|mount)\b|అరచేతి|హస్త|చేతి రేఖ|హృదయ రేఖ|జీవిత రేఖ|भाग्य रेखा|जीवन रेखा|हथेली|हस्त/i,
+    tarot_detailed: /\b(tarot|card|spread|past card|present card|future card)\b|టారో|కార్డు|భూత|వర్తమాన|భవిష్య|टैरो|कार्ड/i,
+    rashiphal_forecast_7d: /\b(rashiphal|horoscope|forecast|this week|weekly|seven days|7 days)\b|రాశిఫల|ఈ వారం|వారపు|ఏడు రోజ|राशिफल|इस सप्ताह|साप्ताहिक|सात दिन/i,
+    rashiphal_forecast_month: /\b(rashiphal|horoscope|forecast|this month|monthly)\b|రాశిఫల|ఈ నెల|నెలవారీ|राशिफल|इस महीने|मासिक/i,
+    kundli_complete: /\b(kundli|birth chart|natal chart|planet|house|lagna|dasha|navamsa)\b|కుండలి|జాతకం|గ్రహ|భావ|లగ్న|దశ|నవాంశ|कुंडली|जन्मपत्री|ग्रह|भाव|लग्न|दशा|नवांश/i,
+    kundli_doshas: /\b(dosha|remedy|manglik|kaal sarp|pitru)\b|దోష|పరిహార|మాంగళిక|కాలసర్ప|పితృ|दोष|उपाय|मांगलिक|कालसर्प|पितृ/i,
+    sign_match_full: /\b(sign match|compatibility|zodiac match|relationship match)\b|రాశి జోడీ|అనుకూలత|राशि मिलान|अनुकूलता/i,
+    kundli_match_full: /\b(kundli match|horoscope match|guna|compatibility|marriage match)\b|కుండలి జోడీ|గుణ మేళనం|వివాహ జోడీ|कुंडली मिलान|गुण मिलान|विवाह मिलान/i,
+    partner_portrait: /\b(partner|portrait|seventh house|7th house|venus|wife|husband|spouse)\b|భాగస్వామి|జీవిత భాగస్వామి|ఏడవ భావ|శుక్ర|భర్త|భార్య|जीवनसाथी|सातवां भाव|शुक्र|पति|पत्नी/i,
+  };
+  const PAID_CONTEXT_FOLLOWUP = /\b(this|that|it|result|reading|detail|explain|meaning|tell me more|remedy|advice)\b|ఇది|దీని|ఫలితం|వివరించ|అర్థం|మరింత|పరిహారం|సలహా|यह|इसका|परिणाम|समझा|मतलब|और बत|उपाय|सलाह/i;
+  function paidContextMatchesQuestion(query) {
+    if (!paidContextActive(readingContextPaidAccess)) return false;
+    const terms = PAID_CONTEXT_TERMS[readingContextPaidAccess.productId];
+    return !!((terms && terms.test(query)) || PAID_CONTEXT_FOLLOWUP.test(query));
+  }
   async function askAssistant(query, factsOverride) {
     removeChatChips();
     const pending = el('div', 'chat-message assistant', '…'); chatLog.appendChild(pending); chatLog.scrollTop = chatLog.scrollHeight;
@@ -5455,13 +5519,14 @@
     }
     return false;
   }
-  function ask(shown, query, fromPrompt, contextFacts) {
+  function ask(shown, query, fromPrompt, contextFacts, paidAccess) {
     if (Array.isArray(contextFacts) && contextFacts.length) {
       readingContextFacts = contextFacts;
+      readingContextPaidAccess = paidContextActive(paidAccess) ? paidAccess : null;
       // This came from an already completed reading's own Ask AI button. Do not reinterpret words such as
       // "palm reading" as a request to reopen the scanner, and do not replace its facts with chart intake.
       addMessage('user', shown);
-      route(query, readingContextFacts);
+      route(query, readingContextFacts, paidAccess);
       return;
     }
     // Normally gated on having no chart yet; "recalculating" additionally covers typing a new birth date below,
@@ -5471,6 +5536,7 @@
       // user through DOB / place / time intake. Keep that context for natural follow-up questions in the same chat.
       if (!intake.recalculating && readingContextFacts && fromPrompt !== true) {
         addMessage('user', shown);
+        if (paidContextMatchesQuestion(query)) { route(query, readingContextFacts, readingContextPaidAccess); return; }
         if (routeSpecialIntent(query)) return;
         route(query, readingContextFacts);
         return;
@@ -5479,6 +5545,7 @@
       addMessage('user', shown); void intakeInput(query, fromPrompt === true); return;
     }
     addMessage('user', shown);
+    if (readingContextFacts && paidContextMatchesQuestion(query)) { route(query, readingContextFacts, readingContextPaidAccess); return; }
     if (routeSpecialIntent(query)) return;
     // A bare birth date typed with a chart already on hand means a different Kundli, not a question about this
     // one — recalculate instead of asking the AI assistant, which would otherwise answer from the old chart's
@@ -5524,10 +5591,10 @@
       }
     } catch (_error) { chatLog.removeChild(pending); state.partnerPortrait = { status: previous ? 'ok' : 'unavailable', image: previous || null, notice: previous ? 'failed' : null }; addMessage('assistant', copy.traitsPortraitUnavailable); }
   }
-  function route(query, factsOverride) {
+  function route(query, factsOverride, paidAccess) {
     if (state.assistant && !chartUI.isJathakamRequest(query) && !/^(What is my Lagna\?|Where is the Moon\?|Which planets are in house 1\?)$/.test(query)) {
       void (async () => {
-        if (!(await aiQuestionAllowed())) { if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query); return; }
+        if (!(await aiQuestionAllowed(paidAccess))) { if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query); return; }
         if (!(await askAssistant(query, factsOverride))) { if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query); }
       })();
       return;
