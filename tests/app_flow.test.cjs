@@ -181,7 +181,7 @@ function boot(setup = {}) {
     if (url === '/api/payment/create-order') { (setup.paymentOrders || (setup.paymentOrders = [])).push(JSON.parse(options.body)); return reply(setup.paymentOrder || { status: 'ok', order_id: 'order_test', amount: 900, currency: 'INR', key_id: 'rzp_test_abc' }); }
     if (url === '/api/payment/verify') { const body = JSON.parse(options.body); (setup.paymentVerifies || (setup.paymentVerifies = [])).push(body); return reply(setup.paymentVerify || { status: 'ok', feature: body.feature, product_id: body.product_id, questions: quotaGrant(body, body.order_id) }); }
     if (url === '/api/play-purchase/verify') { const body = JSON.parse(options.body); (setup.playVerifies || (setup.playVerifies = [])).push(body); return reply(setup.playVerify || { status: 'ok', product_id: body.product_id, questions: quotaGrant(body, body.purchase_token) }); }
-    if (url === '/api/month-calendar') return reply(month);
+    if (url === '/api/month-calendar') return reply(setup.month || month);
     if (url === '/api/day-panchang') return reply({ day: { ...day, ...(setup.dayExtra || {}), date: JSON.parse(options.body).date } });
     if (url === '/api/birth-chart') return reply(setup.birth || {});
     if (url === '/api/nearby-place') return reply({ status: 'candidate', candidate: { value: setup.nearby || 'Mysuru, IN' } });
@@ -1007,7 +1007,7 @@ test('Home offers tool cards and the Kundli shows one view at a time, including 
   await settle();
   assert.equal(app.element('tool-grid').children.length, 3);                  // three short groups of tiles
   assert.deepEqual(app.element('tool-grid').children.map(section => section.children[0].textContent), ['For you today', 'Palm, tarot & fun', 'Marriage & Kundli']);
-  assert.deepEqual(homeCards(app).map(card => card.children[1].textContent), ['Rashiphal', 'Daily Mantra', 'Today’s Panchang', 'Festivals', 'Life Guide', 'Moon sign', 'Numerology', 'Palm reading', 'Tarot', 'Sign match', 'Kundli matching', 'Doshas', 'Dasha periods']);
+  assert.deepEqual(homeCards(app).map(card => card.children[1].textContent), ['Rashiphal', 'Complete Month Guide', 'Daily Mantra', 'Today’s Panchang', 'Festivals', 'Life Guide', 'Moon sign', 'Numerology', 'Palm reading', 'Tarot', 'Sign match', 'Kundli matching', 'Doshas', 'Dasha periods']);
   assert.ok(homeCards(app)[0].children[0].innerHTML.startsWith('<svg'));       // an illustration on each card
   assert.equal(homeCard(app, 'Rashiphal').children[3].textContent, 'Daily');
   // Cards show something about the user: the Doshas card says Sade Sati is running; with a chart there is no Kundli nudge.
@@ -1097,6 +1097,33 @@ const rashiPayments = () => ({ provider: 'google_play', products: {
   rashiphal_forecast_7d: { title: 'Personalized 7-day forecast', price_rs: 9 }, rashiphal_forecast_month: { title: 'Personalized monthly forecast', price_rs: 19 } } });
 const rashiPlay = (extra = {}) => ({ getProducts: async () => ({ products: [{ productId: 'rashiphal_forecast_7d', formattedPrice: '₹9.00' }, { productId: 'rashiphal_forecast_month', formattedPrice: '₹19.00' }] }),
   restorePurchases: async () => ({ purchases: [] }), ...extra });
+
+test('the separate ₹70 month guide opens every date with times, color, mantra and steps after one purchase', async () => {
+  const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.rashi.v1', '1');
+  const keys = [], read = storage.getItem;
+  storage.getItem = key => { if (key.startsWith('jyotisha.play.v1:monthly_complete_guide:')) keys.push(key); return read(key); };
+  const monthDay = { date: '2026-12-01', moon_rashi_index: day.moon_rashi[0].index, planet_rashis: { Sun: 8, Mars: 4, Mercury: 7, Jupiter: 4, Venus: 7, Saturn: 12, Rahu: 11, Ketu: 5 },
+    tithi_index: day.tithi[0].index, nakshatra_index: day.nakshatra[0].index, timings: day.timings };
+  const guideMonth = { ...month, year: 2026, month: 12, today_local_date: '2026-12-01', days: [monthDay] };
+  const payments = { provider: 'google_play', products: { monthly_complete_guide: { price_rs: 70, title: 'Complete Month Guide' } } };
+  const app = boot({ storage, month: guideMonth, dayExtra: { today_local_date: '2026-12-01' }, payments, capacitor: { Plugins: { PlayBilling: rashiPlay() } } });
+  await settle(); await settle();
+  homeCard(app, 'సంపూర్ణ నెలవారీ మార్గదర్శిని').listeners.click(); await settle();
+  const report = app.element('top').children.find(item => item.id === 'page-report');
+  const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
+  assert.equal(report.hidden, false);
+  assert.match(contents(report), /₹70/);
+  assert.ok(!contents(report).includes('రాహుకాలం'), 'locked report does not expose the paid schedule');
+  assert.match(keys.at(-1), /2026-12/, 'purchase context is the current calendar month');
+  storage.setItem(keys.at(-1), '1');
+  homeCard(app, 'సంపూర్ణ నెలవారీ మార్గదర్శిని').listeners.click(); await settle();
+  assert.match(contents(report), /రాహు/);
+  assert.match(contents(report), /మంత్రం/);
+  assert.match(contents(report), /పరిహారాలు/);
+  assert.ok(contents(report).includes('PDF'));
+  assert.ok(report.children[0].children.some(item => /paid-context-ask/.test(item.className || '')), 'an on-topic AI follow-up is included');
+});
 
 test('Rashiphal opens on the sign grid with your sign chosen and one "see today" button; today has week and month buttons that lead to the pay screen', async () => {
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });

@@ -406,7 +406,7 @@ AD_FORMATS = ("banner", "interstitial", "rewarded")
 AD_EVENTS = ("requested", "shown", "rewarded", "dismissed", "failed")
 PAYMENT_FEATURES = (
     "chat_bonus", "unlock", "dosha_remedies", "kundli_complete", "ai_questions_5", "ai_action_plan_7d",
-    "rashiphal_forecast_7d", "rashiphal_forecast_month", "tarot_detailed", "palm_detailed", "sign_match_full", "partner_portrait",
+    "rashiphal_forecast_7d", "rashiphal_forecast_month", "monthly_complete_guide", "tarot_detailed", "palm_detailed", "sign_match_full", "partner_portrait",
     "kundli_match_full",
 )
 PAYMENT_EVENTS = ("orders", "successful", "failed")

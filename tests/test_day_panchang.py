@@ -139,6 +139,8 @@ def test_month_calendar_rows_carry_moon_and_planet_signs_for_the_month_outlook()
     assert set(first["planet_rashis"]) == {"Sun", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"}
     day = day_panchang(Path(__file__).resolve().parents[1], first["date"], "Bengaluru, IN")
     assert day["planet_rashis"] == first["planet_rashis"] and day["moon_rashi"][0]["index"] == first["moon_rashi_index"]
+    for key in ("abhijit", "vijaya_muhurta", "rahu_kalam", "yamaganda"):
+        assert first["timings"][key] == day["timings"][key]
 
 
 @pytest.fixture(scope="module")
