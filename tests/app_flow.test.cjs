@@ -188,7 +188,7 @@ function boot(setup = {}) {
     return reply({ suggestions: [] });
   };
   const context = {
-    document, fetch, Intl, Date, console, setTimeout, clearTimeout, navigator: setup.navigator || {}, FormData: class {}, crypto: webcrypto, TextEncoder,
+    document, fetch, Intl, Date: setup.Date || Date, console, setTimeout, clearTimeout, navigator: setup.navigator || {}, FormData: class {}, crypto: webcrypto, TextEncoder,
     window: { JyotishaCalendar: calendar, JyotishaPanchangNames: names, JyotishaChart: chart, matchUI: match, JyotishaNudges: nudges, JyotishaArt: art, JyotishaNumerology: numerologyTool, scrollTo() {}, history: setup.history, addEventListener: setup.windowEvents ? (name, fn) => { setup.windowEvents[name] = fn; } : undefined, localStorage: setup.storage, Capacitor: setup.capacitor, confirm: setup.confirm, matchMedia: () => ({ matches: false }), Razorpay: setup.razorpay },
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), context);
@@ -1007,7 +1007,7 @@ test('Home offers tool cards and the Kundli shows one view at a time, including 
   await settle();
   assert.equal(app.element('tool-grid').children.length, 3);                  // three short groups of tiles
   assert.deepEqual(app.element('tool-grid').children.map(section => section.children[0].textContent), ['For you today', 'Palm, tarot & fun', 'Marriage & Kundli']);
-  assert.deepEqual(homeCards(app).map(card => card.children[1].textContent), ['Rashiphal', 'Today’s Panchang', 'Festivals', 'Life Guide', 'Moon sign', 'Numerology', 'Palm reading', 'Tarot', 'Sign match', 'Kundli matching', 'Doshas', 'Dasha periods']);
+  assert.deepEqual(homeCards(app).map(card => card.children[1].textContent), ['Rashiphal', 'Daily Mantra', 'Today’s Panchang', 'Festivals', 'Life Guide', 'Moon sign', 'Numerology', 'Palm reading', 'Tarot', 'Sign match', 'Kundli matching', 'Doshas', 'Dasha periods']);
   assert.ok(homeCards(app)[0].children[0].innerHTML.startsWith('<svg'));       // an illustration on each card
   assert.equal(homeCard(app, 'Rashiphal').children[3].textContent, 'Daily');
   // Cards show something about the user: the Doshas card says Sade Sati is running; with a chart there is no Kundli nudge.
@@ -2876,9 +2876,9 @@ test('the side menu lists every feature, opens one, and Back closes the menu fir
   assert.equal(app.element('side-menu').hidden, false);
   assert.equal(stack.length, 2);                                        // home + the open menu
   const labels = items().map(item => item.children[1].textContent);
-  assert.deepEqual(labels, ['Home', 'Panchang & festivals', 'Rashiphal', 'Ask AI', 'Jathakam', 'Kundli matching', 'Palm reading', 'Tarot',
+  assert.deepEqual(labels, ['Home', 'Panchang & festivals', 'Rashiphal', 'Daily Mantra', 'Ask AI', 'Jathakam', 'Kundli matching', 'Palm reading', 'Tarot',
     'Appearance', 'Share app', 'Rate app', 'Privacy and terms']);                // short: the rest are tiles on Home
-  assert.equal(items()[8].className, 'side-item minor');                // app settings are the smaller group
+  assert.equal(items()[9].className, 'side-item minor');                // app settings are the smaller group
   assert.equal(items()[0].className, 'side-item on');                  // Home is the current page
   items().find(item => item.children[1].textContent === 'Tarot').listeners.click();
   assert.equal(app.element('side-menu').hidden, true);
@@ -2894,6 +2894,48 @@ test('the side menu lists every feature, opens one, and Back closes the menu fir
   app.element('side-scrim').listeners.click();
   assert.equal(app.element('side-menu').hidden, true);
   assert.equal(stack.length, 2);
+});
+
+test('Daily Mantra shows only the local weekday, keeps its 108-tap count, resets manually and when the day changes', async () => {
+  let time = new Date(2026, 11, 1, 10).getTime(); // Tuesday in the device's local time
+  class Clock extends Date {
+    constructor(...args) { super(...(args.length ? args : [time])); }
+    static now() { return time; }
+  }
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  const events = {};
+  const app = boot({ storage, Date: Clock, windowEvents: events });
+  await settle();
+  homeCard(app, 'Daily Mantra').listeners.click();
+  const card = () => app.element('daily-mantra').children.find(item => item.className === 'mantra-card');
+  const counter = () => card().children.find(item => item.className === 'mantra-counter');
+  assert.match(card().children[1].textContent, /Tuesday · Hanuman \/ Mars/);
+  assert.equal(card().children[4].children[0].textContent, 'ॐ हं हनुमते नमः');
+  assert.equal(counter().children[1].textContent, '0');
+  for (let n = 0; n < 108; n += 1) counter().children[0].listeners.click();
+  assert.equal(counter().children[1].textContent, '108');
+  assert.equal(counter().children[2].textContent, '108 of 108');
+  assert.match(counter().children[4].textContent, /completed/);
+  const reopened = boot({ storage, Date: Clock });
+  await settle();
+  homeCard(reopened, 'Daily Mantra').listeners.click();
+  const reopenCount = () => reopened.element('daily-mantra').children.find(item => item.className === 'mantra-card').children.find(item => item.className === 'mantra-counter');
+  assert.equal(reopenCount().children[1].textContent, '108', 'today’s counter survives an app restart');
+  reopenCount().children[5].listeners.click();
+  assert.equal(reopenCount().children[1].textContent, '0');
+  assert.equal(JSON.parse(storage.getItem('jyotisha.daily-mantra.v1')).count, 0);
+  counter().children[0].listeners.click();
+  time = new Date(2026, 11, 2, 0, 1).getTime();
+  events.focus(); // the app was left open overnight
+  assert.match(card().children[1].textContent, /Wednesday · Ganesha \/ Mercury/);
+  assert.equal(card().children[4].children[0].textContent, 'ॐ गं गणपतये नमः');
+  assert.equal(counter().children[1].textContent, '0', 'a new local date starts at zero');
+  counter().children[0].listeners.click();
+  assert.equal(JSON.parse(storage.getItem('jyotisha.daily-mantra.v1')).date, '2026-12-02');
+  assert.equal(counter().children[1].textContent, '1');
+  app.element('language-switch').listeners.change({ target: { value: 'te' } });
+  assert.match(card().children[1].textContent, /బుధవారం · గణేశుడు/);
+  assert.equal(counter().children[1].textContent, '1', 'changing language keeps today’s count');
 });
 
 test('Home starts with today: date, weekday, year, tithi and nakshatra, and a tap opens the full Panchang', async () => {
@@ -3198,7 +3240,7 @@ test('Life Guide: tabs, six balance bars and the by-area list from the server’
   const lifeGuide = { yesterday: period([5, 5, 5, 5, 5, 5]), today: period([8, 6, 4, 7, 5, 3]), tomorrow: period([6, 6, 6, 6, 6, 6]), month: period([4, 4, 4, 4, 4, 4]), year: period([9, 9, 9, 9, 9, 9]) };
   const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }), birth: syntheticBirth, lifeGuide });
   await settle();
-  assert.equal(homeCards(app)[3].children[1].textContent, 'Life Guide');
+  assert.equal(homeCard(app, 'Life Guide').children[1].textContent, 'Life Guide');
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
   const own = boot({ storage, birth: syntheticBirth, lifeGuide });
