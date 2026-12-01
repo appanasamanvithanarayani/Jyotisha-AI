@@ -110,10 +110,12 @@
     if (how.back) { if (navStack.length) navStack.pop(); }
     else if (chosen !== currentPage) { if (currentPage !== null) navStack.push(currentPage); remember(chosen, currentPage === null || replaceNext); }
     const leavingMantra = currentPage === 'mantra' && chosen !== 'mantra';
+    const returningHome = chosen === 'home' && currentPage !== null;
     const enteringRashi = chosen === 'rashi' && currentPage !== 'rashi';
     const enteringPanchang = chosen === 'calendar' && currentPage !== 'calendar', enteringKundli = chosen === 'kundli' && currentPage !== 'kundli';
     currentPage = chosen;
     for (const [key, page] of Object.entries(pages)) page.hidden = key !== chosen;
+    if (returningHome) renderHomeMantra();
     if (chosen === 'mantra') renderDailyMantra();
     else if (leavingMantra && mantraTimer) { clearTimeout(mantraTimer); mantraTimer = null; }
     if (enteringRashi && state.rashiScreen !== 'pick') { state.rashiScreen = 'pick'; state.rashiMode = 'day'; try { renderRashi(); } catch (_error) { /* not ready yet */ } }
@@ -142,22 +144,22 @@
   /* ---- Daily mantra: the device's local weekday and one saved counter per local date ---- */
   const MANTRA_STORAGE = 'jyotisha.daily-mantra.v1';
   const MANTRAS = [
-    { deity: ['Surya', 'సూర్యుడు', 'सूर्य'], planet: ['Sun', 'సూర్యుడు', 'सूर्य'], sanskrit: 'ॐ सूर्याय नमः', roman: 'Om Suryaya Namah' },
-    { deity: ['Shiva', 'శివుడు', 'शिव'], planet: ['Moon', 'చంద్రుడు', 'चंद्र'], sanskrit: 'ॐ नमः शिवाय', roman: 'Om Namah Shivaya' },
-    { deity: ['Hanuman', 'హనుమంతుడు', 'हनुमान'], planet: ['Mars', 'కుజుడు', 'मंगल'], sanskrit: 'ॐ हं हनुमते नमः', roman: 'Om Han Hanumate Namah' },
-    { deity: ['Ganesha', 'గణేశుడు', 'गणेश'], planet: ['Mercury', 'బుధుడు', 'बुध'], sanskrit: 'ॐ गं गणपतये नमः', roman: 'Om Gam Ganapataye Namah' },
-    { deity: ['Vishnu', 'విష్ణువు', 'विष्णु'], planet: ['Jupiter', 'గురుడు', 'गुरु'], sanskrit: 'ॐ नमो भगवते वासुदेवाय', roman: 'Om Namo Bhagavate Vasudevaya' },
-    { deity: ['Lakshmi', 'లక్ష్మీదేవి', 'लक्ष्मी'], planet: ['Venus', 'శుక్రుడు', 'शुक्र'], sanskrit: 'ॐ श्रीं ह्रीं श्रीं महालक्ष्म्यै नमः', roman: 'Om Shreem Hreem Shreem Mahalakshmyai Namah' },
-    { deity: ['Shani', 'శని దేవుడు', 'शनि देव'], planet: ['Saturn', 'శని', 'शनि'], sanskrit: 'ॐ शं शनैश्चराय नमः', roman: 'Om Sham Shanaishcharaya Namah' },
+    { deity: ['Surya', 'సూర్యుడు', 'सूर्य'], planet: ['Sun', 'సూర్యుడు', 'सूर्य'], sanskrit: 'ॐ सूर्याय नमः', telugu: 'ఓం సూర్యాయ నమః', roman: 'Om Suryaya Namah' },
+    { deity: ['Shiva', 'శివుడు', 'शिव'], planet: ['Moon', 'చంద్రుడు', 'चंद्र'], sanskrit: 'ॐ नमः शिवाय', telugu: 'ఓం నమః శివాయ', roman: 'Om Namah Shivaya' },
+    { deity: ['Hanuman', 'హనుమంతుడు', 'हनुमान'], planet: ['Mars', 'కుజుడు', 'मंगल'], sanskrit: 'ॐ हं हनुमते नमः', telugu: 'ఓం హం హనుమతే నమః', roman: 'Om Han Hanumate Namah' },
+    { deity: ['Ganesha', 'గణేశుడు', 'गणेश'], planet: ['Mercury', 'బుధుడు', 'बुध'], sanskrit: 'ॐ गं गणपतये नमः', telugu: 'ఓం గం గణపతయే నమః', roman: 'Om Gam Ganapataye Namah' },
+    { deity: ['Vishnu', 'విష్ణువు', 'विष्णु'], planet: ['Jupiter', 'గురుడు', 'गुरु'], sanskrit: 'ॐ नमो भगवते वासुदेवाय', telugu: 'ఓం నమో భగవతే వాసుదేవాయ', roman: 'Om Namo Bhagavate Vasudevaya' },
+    { deity: ['Lakshmi', 'లక్ష్మీదేవి', 'लक्ष्मी'], planet: ['Venus', 'శుక్రుడు', 'शुक्र'], sanskrit: 'ॐ श्रीं ह्रीं श्रीं महालक्ष्म्यै नमः', telugu: 'ఓం శ్రీం హ్రీం శ్రీం మహాలక్ష్మ్యై నమః', roman: 'Om Shreem Hreem Shreem Mahalakshmyai Namah' },
+    { deity: ['Shani', 'శని దేవుడు', 'शनि देव'], planet: ['Saturn', 'శని', 'शनि'], sanskrit: 'ॐ शं शनैश्चराय नमः', telugu: 'ఓం శం శనైశ్చరాయ నమః', roman: 'Om Sham Shanaishcharaya Namah' },
   ];
   const MANTRA_COPY = {
-    en: { card: ['Daily Mantra', 'Today’s chant · 108-tap counter'], title: 'Daily Mantra', intro: 'Read today’s mantra at your own pace. Tap once for each repetition.',
+    en: { card: ['Daily Mantra', 'Today’s chant · 108-tap counter'], title: 'Daily Mantra', homeTitle: 'Today’s Mantra', homeRead: 'Read ›', intro: 'Read today’s mantra at your own pace. Tap once for each repetition.',
       why: ['Sunday is traditionally associated with Surya and the Sun.', 'Monday is traditionally associated with Shiva and the Moon.', 'Tuesday is traditionally associated with Hanuman and Mars.', 'Wednesday is traditionally associated with Ganesha and Mercury.', 'Thursday is traditionally associated with Vishnu and Jupiter.', 'Friday is traditionally associated with Lakshmi and Venus.', 'Saturday is traditionally associated with Shani and Saturn.'],
       weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], forDay: '{day} · {deity} / {planet}', tap: 'Tap to count', reset: 'Reset count', progress: '{n} of 108', rounds: '{n} rounds of 108 completed', done: 'One round of 108 completed ✨', resetAria: 'Reset today’s mantra count', tapAria: 'Count one mantra repetition' },
-    te: { card: ['రోజువారీ మంత్రం', 'నేటి మంత్రం · 108 జపాల లెక్క'], title: 'రోజువారీ మంత్రం', intro: 'నేటి మంత్రాన్ని మీకు అనుకూలమైన వేగంతో జపించండి. ప్రతి జపానికి ఒకసారి నొక్కండి.',
+    te: { card: ['రోజువారీ మంత్రం', 'నేటి మంత్రం · 108 జపాల లెక్క'], title: 'రోజువారీ మంత్రం', homeTitle: 'నేటి మంత్రం', homeRead: 'చదవండి ›', intro: 'నేటి మంత్రాన్ని మీకు అనుకూలమైన వేగంతో జపించండి. ప్రతి జపానికి ఒకసారి నొక్కండి.',
       why: ['ఆదివారం సూర్యుడికి సంబంధించిన రోజు.', 'సోమవారం శివుడు, చంద్రుడికి సంబంధించిన రోజు.', 'మంగళవారం హనుమంతుడు, కుజుడికి సంబంధించిన రోజు.', 'బుధవారం గణేశుడు, బుధుడికి సంబంధించిన రోజు.', 'గురువారం విష్ణువు, గురుడికి సంబంధించిన రోజు.', 'శుక్రవారం లక్ష్మీదేవి, శుక్రుడికి సంబంధించిన రోజు.', 'శనివారం శని దేవుడికి సంబంధించిన రోజు.'],
       weekdays: ['ఆదివారం', 'సోమవారం', 'మంగళవారం', 'బుధవారం', 'గురువారం', 'శుక్రవారం', 'శనివారం'], forDay: '{day} · {deity} / {planet}', tap: 'జపం లెక్కించు', reset: 'లెక్కను రీసెట్ చేయండి', progress: '108లో {n}', rounds: '108 జపాల {n} రౌండ్లు పూర్తయ్యాయి', done: '108 జపాల ఒక రౌండ్ పూర్తయింది ✨', resetAria: 'నేటి మంత్ర లెక్కను రీసెట్ చేయండి', tapAria: 'ఒక మంత్ర జపాన్ని లెక్కించండి' },
-    hi: { card: ['दैनिक मंत्र', 'आज का मंत्र · 108 जप की गिनती'], title: 'दैनिक मंत्र', intro: 'आज का मंत्र अपनी गति से जपें। हर जप के लिए एक बार टैप करें।',
+    hi: { card: ['दैनिक मंत्र', 'आज का मंत्र · 108 जप की गिनती'], title: 'दैनिक मंत्र', homeTitle: 'आज का मंत्र', homeRead: 'पढ़ें ›', intro: 'आज का मंत्र अपनी गति से जपें। हर जप के लिए एक बार टैप करें।',
       why: ['रविवार का संबंध सूर्य देव से माना जाता है।', 'सोमवार का संबंध शिव और चंद्र से माना जाता है।', 'मंगलवार का संबंध हनुमान और मंगल से माना जाता है।', 'बुधवार का संबंध गणेश और बुध से माना जाता है।', 'गुरुवार का संबंध विष्णु और गुरु से माना जाता है।', 'शुक्रवार का संबंध लक्ष्मी और शुक्र से माना जाता है।', 'शनिवार का संबंध शनि देव से माना जाता है।'],
       weekdays: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'], forDay: '{day} · {deity} / {planet}', tap: 'जप गिनें', reset: 'गिनती रीसेट करें', progress: '108 में {n}', rounds: '108 जप के {n} चक्र पूरे हुए', done: '108 जप का एक चक्र पूरा हुआ ✨', resetAria: 'आज की मंत्र गिनती रीसेट करें', tapAria: 'एक मंत्र जप गिनें' },
   };
@@ -181,7 +183,7 @@
     const language = state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0;
     const date = localIso(now), title = fill(copy.forDay, { day: copy.weekdays[now.getDay()], deity: item.deity[language], planet: item.planet[language] });
     const verse = el('div', 'mantra-verse');
-    verse.append(el('span', 'mantra-script', item.sanskrit), el('span', 'mantra-roman', item.roman));
+    verse.append(el('span', 'mantra-script', state.lang === 'te' ? item.telugu : item.sanskrit), el('span', 'mantra-roman', item.roman));
     const countBox = el('div', 'mantra-counter');
     const tap = el('button', 'mantra-tap', copy.tap); tap.type = 'button'; tap.setAttribute('aria-label', copy.tapAria);
     const countLabel = el('strong', 'mantra-total');
@@ -220,9 +222,11 @@
   }
   if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => {
     if (currentPage === 'mantra' && !document.hidden) renderDailyMantra();
+    if (currentPage === 'home' && !document.hidden) renderHomeMantra();
   });
   if (typeof window.addEventListener === 'function') window.addEventListener('focus', () => {
     if (currentPage === 'mantra') renderDailyMantra();
+    if (currentPage === 'home') renderHomeMantra();
   });
 
   // Labels are author-written UI text; the rules behind them are conventional and not expert-reviewed.
@@ -1285,6 +1289,7 @@
         card('doshas', copy.doshas[0], needs('doshas'), open('kundli', 'doshas'), { premium: premium && !!state.chart }),
         card('dasha', copy.dasha[0], needs('dasha'), open('kundli', 'dasha'), { premium: premium && !!state.chart })]));
     renderHomeRashi();
+    renderHomeMantra();
     panchangScreen(state.panchangScreen || 'main', true);   // relabel the Panchang and Kundli buttons in the new language
     kundliScreen(state.kundliScreen || (state.chart ? 'home' : 'form'), true);
     renderGreeting();
@@ -1306,6 +1311,18 @@
       showPage('rashi');
       if (sign && (!rewardedFor('rashiphal') || rashiUnlocked())) { state.rashiPick = sign; openRashiScreen('today'); }
     };
+  }
+  // A one-tap Home shortcut above AI Chat, matching the Today’s Rashiphal strip.
+  function renderHomeMantra() {
+    const box = $('home-mantra');
+    if (!box) return;
+    const copy = mantraText(), today = MANTRAS[new Date().getDay()];
+    const deity = today.deity[state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0];
+    const text = el('span', 'hr-text');
+    text.append(el('small', null, copy.homeTitle), el('b', null, deity));
+    box.replaceChildren(el('span', 'hr-icon', '🕉️'), text, el('span', 'cute-btn hr-go', copy.homeRead));
+    box.hidden = false;
+    box.onclick = openDailyMantra;
   }
   // Home greeting: "Good afternoon" and the user's name (or Namaste when we do not know it).
   function renderGreeting() {
