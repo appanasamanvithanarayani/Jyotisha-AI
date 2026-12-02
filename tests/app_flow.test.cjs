@@ -1125,6 +1125,9 @@ test('the complete month guide is free for valued customers with every day and P
   assert.equal(dailyCards.length, 2);
   assert.equal(dailyCards[0].open, true, 'today opens immediately');
   assert.notEqual(contents(dailyCards[0].children[1].children.at(-1)), contents(dailyCards[1].children[1].children.at(-1)), 'the daily action and mantra change with the day');
+  assert.match(contents(dailyCards[0]), /హనుమాన్ ఆలయానికి/);
+  assert.match(contents(dailyCards[1]), /గణేశుడి ఆలయానికి/);
+  assert.match(contents(dailyCards[1]), /వెళ్లలేకపోతే/, 'an at-home alternative appears in the PDF-ready day card');
 });
 
 test('Rashiphal opens on the sign grid with your sign chosen and one "see today" button; today has week and month buttons that lead to the pay screen', async () => {
@@ -1199,7 +1202,7 @@ test('weekly and monthly Rashiphal payments stay open only for their calendar co
   assert.ok(!monthly.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'going back to the paid month remains open');
 });
 
-test('four seconds into today’s Rashiphal a centred Yes / No pop-up offers this week’s; No dismisses, Yes goes to pay and the paid week opens', async () => {
+test('the weekly Rashiphal pop-up appears once per edition; dismissing it leaves the weekly button available', async () => {
   const bought = [];
   const play = rashiPlay({ purchase: async input => { bought.push(input.productId); return { purchaseToken: 'tok-week-flow', products: [input.productId] }; }, completePurchase: async input => input });
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
@@ -1223,11 +1226,13 @@ test('four seconds into today’s Rashiphal a centred Yes / No pop-up offers thi
   actions.children[0].listeners.click();
   assert.ok(!confirm(), 'No just closes it');
   assert.equal(app.element('rashi-list').children.at(-1).className, 'rashi-more', 'and stays on today');
-  app.context.window.__jyotishaBack(); seeToday(app); await settle();   // not capped: next visit asks again
+  const shownDate = new Date(`${dayRequests(app).at(-1).body.date}T12:00:00Z`);
+  shownDate.setUTCDate(shownDate.getUTCDate() - ((shownDate.getUTCDay() + 6) % 7));
+  assert.equal(storage.getItem(`jyotisha.rashi-popup.v1:week:${shownDate.toISOString().slice(0, 10)}-1`), '1', 'the edition is remembered across app launches');
+  app.context.window.__jyotishaBack(); seeToday(app); await settle();
   await new Promise(resolve => setTimeout(resolve, 4100));
-  popup = confirm();
-  assert.ok(popup, 'asks again on the next visit to today');
-  popup.children[0].children[2].children[1].listeners.click();   // Yes
+  assert.ok(!confirm(), 'does not ask again on the next visit');
+  app.element('rashi-list').children.at(-1).children[1].children[0].listeners.click();
   await settle();
   const pay = app.element('rashi-reading').children[0].children.find(item => /rashi-pay/.test(item.className));
   assert.equal(pay.textContent, 'Pay ₹9.00');
@@ -1237,7 +1242,7 @@ test('four seconds into today’s Rashiphal a centred Yes / No pop-up offers thi
   assert.ok(!app.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'once paid the pay screen is gone and the week opens');
 });
 
-test('the week pop-up uses today’s AI-written lines for the sign, a different one each time', async () => {
+test('the one weekly pop-up uses today’s AI-written line for the sign', async () => {
   const lines = ['🌟 Aries, your week hides two golden days. Want to know which?', '🪔 A remedy could make this week glow, Aries. Curious?', '💫 Aries, love and luck line up this week. Peek inside?'];
   const teasers = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [String(i + 1), i === 0 ? lines : ['Other sign line, long enough to pass.']]));
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
@@ -1247,17 +1252,30 @@ test('the week pop-up uses today’s AI-written lines for the sign, a different 
   homeCard(app, 'Rashiphal').listeners.click();
   await settle();
   const confirm = () => app.context.document.body.children.find(item => /engagement-confirm/.test(item.className || ''));
-  const seen = [];
-  for (let round = 0; round < 2; round += 1) {
-    seeToday(app); await settle();
-    await new Promise(resolve => setTimeout(resolve, 4100));
-    const popup = confirm();
-    seen.push(popup.children[0].children[1].textContent);
-    popup.children[0].children[2].children[0].listeners.click();   // No
-    app.context.window.__jyotishaBack();
-  }
-  assert.ok(seen.every(line => lines.includes(line)), 'lines come from the AI batch for Aries');
-  assert.notEqual(seen[0], seen[1], 'never the same line twice in a row');
+  seeToday(app); await settle();
+  await new Promise(resolve => setTimeout(resolve, 4100));
+  const popup = confirm();
+  assert.ok(popup);
+  assert.ok(lines.includes(popup.children[0].children[1].textContent), 'the line comes from the AI batch for Aries');
+});
+
+test('the monthly Rashiphal prompt also appears only once for its sign and calendar month', async () => {
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.rashi.v1', '1');
+  const app = boot({ storage, payments: rashiPayments(), capacitor: { Plugins: { PlayBilling: rashiPlay() } } });
+  await settle(); await settle();
+  const selected = new Date(`${dayRequests(app).at(-1).body.date}T12:00:00Z`);
+  selected.setUTCDate(selected.getUTCDate() - ((selected.getUTCDay() + 6) % 7));
+  storage.setItem(`jyotisha.play.v1:rashiphal_forecast_7d:${selected.toISOString().slice(0, 10)}-1`, '1');
+  homeCard(app, 'Rashiphal').listeners.click(); await settle(); seeToday(app); await settle();
+  const confirm = () => app.context.document.body.children.find(item => /engagement-confirm/.test(item.className || ''));
+  await new Promise(resolve => setTimeout(resolve, 4100));
+  assert.ok(confirm(), 'the month can be offered after the week is open');
+  assert.equal(storage.getItem(`jyotisha.rashi-popup.v1:month:${dayRequests(app).at(-1).body.date.slice(0, 7)}-1`), '1');
+  confirm().children[0].children[2].children[0].listeners.click();
+  app.context.window.__jyotishaBack(); seeToday(app); await settle();
+  await new Promise(resolve => setTimeout(resolve, 4100));
+  assert.ok(!confirm(), 'the same month is not prompted again');
 });
 
 test('Palm: free shows 2-3 lines per section and a locked Remedies tab; paid shows the detailed text plus mounts and remedies', async () => {
