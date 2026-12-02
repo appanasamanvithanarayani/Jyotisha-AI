@@ -1098,11 +1098,9 @@ const rashiPayments = () => ({ provider: 'google_play', products: {
 const rashiPlay = (extra = {}) => ({ getProducts: async () => ({ products: [{ productId: 'rashiphal_forecast_7d', formattedPrice: '₹9.00' }, { productId: 'rashiphal_forecast_month', formattedPrice: '₹19.00' }] }),
   restorePurchases: async () => ({ purchases: [] }), ...extra });
 
-test('the separate ₹70 month guide opens every date with times, color, mantra and steps after one purchase', async () => {
+test('the complete month guide is free for valued customers with every day and PDF, even under stale payment config', async () => {
   const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.rashi.v1', '1');
-  const keys = [], read = storage.getItem;
-  storage.getItem = key => { if (key.startsWith('jyotisha.play.v1:monthly_complete_guide:')) keys.push(key); return read(key); };
   const monthDay = { date: '2026-12-01', moon_rashi_index: day.moon_rashi[0].index, planet_rashis: { Sun: 8, Mars: 4, Mercury: 7, Jupiter: 4, Venus: 7, Saturn: 12, Rahu: 11, Ketu: 5 },
     tithi_index: day.tithi[0].index, nakshatra_index: day.nakshatra[0].index, timings: day.timings };
   const guideMonth = { ...month, year: 2026, month: 12, today_local_date: '2026-12-01', days: [monthDay, { ...monthDay, date: '2026-12-02' }] };
@@ -1114,15 +1112,14 @@ test('the separate ₹70 month guide opens every date with times, color, mantra 
   const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
   assert.equal(report.hidden, false);
   assert.match(contents(report), /₹70/);
-  assert.ok(!contents(report).includes('రాహుకాలం'), 'locked report does not expose the paid schedule');
-  assert.match(keys.at(-1), /2026-12/, 'purchase context is the current calendar month');
-  storage.setItem(keys.at(-1), '1');
-  homeCard(app, 'సంపూర్ణ నెలవారీ మార్గదర్శిని').listeners.click(); await settle();
+  assert.match(contents(report), /విలువైన కస్టమర్/);
+  assert.match(contents(report), /ఉచితంగా/);
   assert.match(contents(report), /రాహు/);
   assert.match(contents(report), /మంత్రం/);
   assert.match(contents(report), /పరిహారాలు/);
   assert.ok(contents(report).includes('PDF'));
-  assert.ok(report.children[0].children.some(item => /paid-context-ask/.test(item.className || '')), 'an on-topic AI follow-up is included');
+  assert.ok(!report.children[0].children.some(item => /guide-unlock|paid-context-ask/.test(item.className || '')), 'no checkout or paid AI promise');
+  assert.match(contents(homeCard(app, 'సంపూర్ణ నెలవారీ మార్గదర్శిని')), /₹70 → ఉచితం/);
   const guide = report.children[0].children.find(item => item.className === 'month-guide-days');
   const dailyCards = guide.children.filter(item => /^month-guide-day /.test(item.className || ''));
   assert.equal(dailyCards.length, 2);
