@@ -1130,6 +1130,36 @@ test('the complete month guide is free for valued customers with every day and P
   assert.match(contents(dailyCards[1]), /వెళ్లలేకపోతే/, 'an at-home alternative appears in the PDF-ready day card');
 });
 
+test('free monthly Panchangam popup uses an AI line once per month and opens the guide without checkout', async () => {
+  const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
+  const line = 'ఈ నెల పంచాంగం ఉచితంగా చూడాలనుకుంటున్నారా? మీ రోజువారీ మంచి సమయాలు, మంత్రాలు, పరిహారాలు చూడండి.';
+  const app = boot({ storage, popupTeasers: { status: 'ok', teasers: { monthly_complete_guide_free: [line] } } });
+  await settle();
+  const openChat = () => { app.element('menu-btn').listeners.click(); app.element('side-list').children[4].listeners.click(); };
+  openChat(); await settle();
+  assert.ok(app.requests.some(r => r.url === '/api/popup-teasers'), 'AI lines load even when payments are off');
+  await new Promise(resolve => setTimeout(resolve, 4100));
+  const confirm = () => app.context.document.body.children.find(item => /engagement-confirm/.test(item.className || ''));
+  assert.equal(confirm().children[0].children[1].textContent, line);
+  const monthKey = `jyotisha.month-guide-prompt.v2:${dayRequests(app).at(-1).body.date.slice(0, 7)}`;
+  assert.equal(storage.getItem(monthKey), '1');
+  confirm().children[0].children[2].children[1].listeners.click();
+  const report = app.element('top').children.find(item => item.id === 'page-report');
+  assert.equal(report.hidden, false);
+  assert.match(report.children[0].children.find(item => item.className === 'month-guide-offer').textContent, /ఉచితంగా/);
+  openChat(); await settle(); await new Promise(resolve => setTimeout(resolve, 4100));
+  assert.ok(!confirm(), 'the same monthly guide does not interrupt again');
+});
+
+test('the free monthly Panchangam popup has a Telugu fallback when AI lines are unavailable', async () => {
+  const app = boot({ storage: memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false }) });
+  await settle();
+  app.element('menu-btn').listeners.click(); app.element('side-list').children[4].listeners.click();
+  await new Promise(resolve => setTimeout(resolve, 4100));
+  const popup = app.context.document.body.children.find(item => /engagement-confirm/.test(item.className || ''));
+  assert.match(popup.children[0].children[1].textContent, /ఈ నెల పంచాంగం ఉచితంగా/);
+});
+
 test('Rashiphal opens on the sign grid with your sign chosen and one "see today" button; today has week and month buttons that lead to the pay screen', async () => {
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.rashi.v1', '1');

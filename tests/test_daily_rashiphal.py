@@ -136,4 +136,5 @@ def test_product_pop_up_lines_cover_the_paid_add_ons(monkeypatch, tmp_path):
     today = datetime.now(timezone.utc).date().isoformat()
     first = popup_teasers_status({"date": today, "language": "en"})
     assert first["status"] == "ok" and first["teasers"]["tarot_detailed"] == LINES and "partner_portrait" in calls[0]
+    assert "monthly_complete_guide_free" in calls[0]
     assert popup_teasers_status({"date": today, "language": "en"})["teasers"] == first["teasers"] and len(calls) == 1
