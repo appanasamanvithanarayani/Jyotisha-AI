@@ -184,6 +184,7 @@ function boot(setup = {}) {
     if (url === '/api/month-calendar') return reply(setup.month || month);
     if (url === '/api/day-panchang') return reply({ day: { ...day, ...(setup.dayExtra || {}), date: JSON.parse(options.body).date } });
     if (url === '/api/birth-chart') return reply(setup.birth || {});
+    if (url === '/api/chakra-forecast') return reply(setup.chakraForecast || { status: 'unavailable' });
     if (url === '/api/nearby-place') return reply({ status: 'candidate', candidate: { value: setup.nearby || 'Mysuru, IN' } });
     return reply({ suggestions: [] });
   };
@@ -1020,7 +1021,7 @@ test('Home offers tool cards and the Kundli shows one view at a time, including 
   const pageOf = name => app.element('top').children.find(item => item.id === `page-${name}`);
   assert.equal(pageOf('chat').hidden, false);
   assert.ok(app.element('chat-log').children.some(item => item.textContent === 'Will I get a job this year?'));
-  assert.equal(app.element('kundli-views').children.length, 6);   // chart, planets, dasha, doshas, birth Panchang, the detailed PDF
+  assert.equal(app.element('kundli-views').children.length, 8);   // includes Sudarshana and birth-star timing
   // Upcoming festivals read this month and the next two, and the list shows a row or a "none" line.
   assert.ok(app.requests.filter(r => r.url === '/api/month-calendar').length >= 3);
   assert.ok(app.element('festival-list').children.length > 0);
@@ -1756,19 +1757,41 @@ test('Kundli tab: the form until there is a chart, then the chart’s summary an
   const page = app.element('top').children.find(item => item.id === 'page-kundli');
   assert.equal(page.getAttribute('data-kscreen'), 'home');
   const tiles = app.element('kundli-menu').children;
-  assert.deepEqual(tiles.map(tile => tile.children[1].textContent), ['Birth chart', 'Planet details', 'Dasha periods', 'Doshas', 'Panchang at birth', 'Detailed Kundli PDF', 'Change birth details']);
+  assert.deepEqual(tiles.map(tile => tile.children[1].textContent), ['Birth chart', 'Planet details', 'Dasha periods', 'Doshas', 'Panchang at birth', 'Sudarshana · 10 years', 'Chakra timing · 10 years', 'Detailed Kundli PDF', 'Change birth details']);
   tiles[2].listeners.click();                                                       // Dasha on its own screen
   assert.equal(page.getAttribute('data-kscreen'), 'view');
   assert.equal(app.element('kundli-back').textContent, '‹ My Kundli');
   assert.equal(app.context.window.__jyotishaBack(), true);
   assert.equal(page.getAttribute('data-kscreen'), 'home');
-  app.element('kundli-menu').children[6].listeners.click();                         // change birth details: the form
+  app.element('kundli-menu').children[8].listeners.click();                         // change birth details: the form
   assert.equal(page.getAttribute('data-kscreen'), 'form');
   assert.equal(app.element('kundli-back').hidden, false);
   app.element('kundli-back').onclick();
   assert.equal(page.getAttribute('data-kscreen'), 'home');
   homeCard(app, 'Doshas').listeners.click();                                        // a Home tile goes straight to that part
   assert.equal(page.getAttribute('data-kscreen'), 'view');
+});
+
+test('Kundli Chakra views show ten birthday periods and share one chart-based request', async () => {
+  const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', tob: '06:30', pob: 'Hyderabad, IN' }));
+  const periods = Array.from({ length: 10 }, (_, n) => ({ start: `${2026 + n}-08-15`, end: `${2027 + n}-08-15`, house: n % 12 + 1,
+    rings: ['Lagna', 'Moon', 'Sun'].map(anchor => ({ anchor, sign: 2, occupants: [], aspects: [], lord: 'Venus', lord_sign: 3 })),
+    dasha_lord: 'Saturn', slow_transits: [{ planet: 'Saturn', sign: 4, house_from_moon: 3, traditional_support: true }] }));
+  const app = boot({ storage, birth: syntheticBirth, chakraForecast: { status: 'ok', sudarshana: periods, birth_star: 9,
+    today_moon_star: 11, tara: { index: 3, name: 'Vipat' }, conventions: { sudarshana: 'Birthday year' } } });
+  await settle(); await settle();
+  app.element('menu-btn').listeners.click();
+  app.element('side-list').children.find(item => item.children[1].textContent === 'జాతకం').listeners.click();
+  app.element('kundli-menu').children[5].listeners.click();
+  await settle(); await settle();
+  assert.equal(app.element('sudarshana-forecast').children[2].children.length, 10);
+  assert.equal(app.element('sudarshana-forecast').children[2].children[0].children.length, 7);
+  app.element('kundli-back').onclick();
+  app.element('kundli-menu').children[6].listeners.click();
+  await settle();
+  assert.equal(app.element('chakra-forecast').children[5].children.length, 10);
+  assert.equal(app.requests.filter(req => req.url === '/api/chakra-forecast').length, 1);
 });
 
 test('Home has a Today’s Rashiphal card for your sign that opens today’s reading in one tap', async () => {
