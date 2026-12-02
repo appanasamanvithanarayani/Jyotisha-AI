@@ -1073,6 +1073,8 @@
       ['dasha', '⏳', views.dasha, () => openKundliView('dasha')],
       ['doshas', '🧿', views.doshas, () => openKundliView('doshas')],
       ['panchang', '🌅', views.panchang, () => openKundliView('panchang')],
+      ['sudarshana', '☸️', chakraCopy().sudarshana, () => openKundliView('sudarshana')],
+      ['chakra', '🌀', chakraCopy().chakra, () => openKundliView('chakra')],
       ['report', '📄', paidAddonsActive() && !contentUnlocked('kundli_complete', kundliReportContext()) && productPrice('kundli_complete')
         ? `${copy.report} · ${productPrice('kundli_complete')}` : copy.report, () => openKundliView('report')],
       ['edit', '✏️', copy.editBirth, () => kundliScreen('form')]]));
@@ -1171,12 +1173,12 @@
     return true;
   }
   /* ---- Kundli: one view at a time (chart, planets, dasha, doshas, birth Panchang) ---- */
-  const KUNDLI_VIEWS = ['chart', 'planets', 'dasha', 'doshas', 'panchang', 'report'];
+  const KUNDLI_VIEWS = ['chart', 'planets', 'dasha', 'doshas', 'panchang', 'sudarshana', 'chakra', 'report'];
   function showKundliView(name) {
     state.kundliView = KUNDLI_VIEWS.includes(name) ? name : 'chart';
     const copy = toolText();
     $('kundli-views').replaceChildren(...KUNDLI_VIEWS.map(view => {
-      const button = el('button', view === state.kundliView ? 'on' : '', copy.views[view]);
+      const button = el('button', view === state.kundliView ? 'on' : '', copy.views[view] || chakraCopy()[view]);
       button.type = 'button'; button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', view === state.kundliView ? 'true' : 'false');
       button.addEventListener('click', () => showKundliView(view));
       return button;
@@ -1184,6 +1186,96 @@
     const chartCard = $('chart');
     const panes = chartCard.querySelectorAll ? chartCard.querySelectorAll('.kview') : [];
     panes.forEach(pane => { pane.hidden = pane.dataset.kview !== state.kundliView; });
+    if (state.kundliView === 'sudarshana' || state.kundliView === 'chakra') renderChakraForecast(state.kundliView);
+  }
+  const CHAKRA_COPY = {
+    en: { sudarshana: 'Sudarshana · 10 years', chakra: 'Chakra timing · 10 years',
+      sudarshanaIntro: 'One house advances on each birthday. Open a year to compare that house from Lagna, Moon and Sun independently.',
+      chakraIntro: 'Your birth-star Tara today and annual Jupiter, Saturn, Rahu and Ketu sign snapshots. These are timing prompts, not event promises.',
+      method: 'Method', unavailable: 'Enter and save exact birth date, time and city in Kundli first.', loading: 'Calculating your chart-based forecast…', failed: 'This forecast is unavailable right now.', retry: 'Try again',
+      house: 'House', ring: 'From', occupants: 'Planets here', aspects: 'Natal aspects', lord: 'Sign ruler', dasha: 'Dasha at period start', none: 'None',
+      birthStar: 'Birth Moon star', todayStar: 'Today’s Moon star', tara: 'Tara relation', supportive: 'Traditional support', careful: 'Review with care',
+      sample: 'Planetary positions sampled once at the start of each birthday year. Changes within the year are not shown.',
+      limitation: 'This uses 27-star Navatara and slow-planet gochara. It does not calculate the 28-star Sarvatobhadra rays, Kota or Trishula.',
+      action: 'Plan', caution: 'Check', topics: ['self and direction', 'resources and speech', 'effort and communication', 'home and roots', 'learning and creativity', 'work and routine', 'partnerships', 'change and shared matters', 'belief and mentors', 'career and public work', 'friends and gains', 'rest and expenses'],
+      actions: ['Set one realistic personal goal.', 'Review your budget and keep a written plan.', 'Practice a skill and finish a conversation.', 'Make time for home and family needs.', 'Set aside regular study or creative time.', 'Build a steady routine around your responsibilities.', 'Talk through expectations with a partner.', 'Organize shared documents and obligations.', 'Seek advice from a teacher you trust.', 'Write down a work goal and its next step.', 'Reconnect with a supportive friend or group.', 'Plan rest and check recurring expenses.'],
+      cautions: ['Avoid deciding from one transit alone.', 'Check costs before making commitments.', 'Recheck messages and travel plans.', 'Keep home decisions practical.', 'Avoid overcommitting to a new idea.', 'Leave room for rest in your schedule.', 'Clarify terms before agreeing.', 'Verify shared accounts and paperwork.', 'Check sources before following advice.', 'Do not promise more than you can deliver.', 'Keep boundaries clear in groups.', 'Avoid rushed spending or withdrawals.'] },
+    te: { sudarshana: 'సుదర్శన చక్రం · 10 ఏళ్లు', chakra: 'చక్ర కాలసూచనలు · 10 ఏళ్లు',
+      sudarshanaIntro: 'ప్రతి పుట్టినరోజుకు ఒక భావం ముందుకు వెళ్తుంది. లగ్నం, చంద్రుడు, సూర్యుడు నుంచి అదే భావాన్ని విడివిడిగా చూడండి.',
+      chakraIntro: 'జన్మ నక్షత్రంతో నేటి తారా సంబంధం, ప్రతి పుట్టినరోజు ప్రారంభంలో గురు, శని, రాహు, కేతు స్థితుల సూచనలు.',
+      method: 'పద్ధతి', unavailable: 'ముందుగా జాతకంలో ఖచ్చితమైన పుట్టిన తేదీ, సమయం, ఊరిని నమోదు చేయండి.', loading: 'మీ జాతకం ఆధారంగా లెక్కిస్తున్నాం…', failed: 'ఇప్పుడు ఈ వివరాలు అందుబాటులో లేవు.', retry: 'మళ్లీ ప్రయత్నించండి',
+      house: 'భావం', ring: 'నుంచి', occupants: 'ఈ రాశిలో గ్రహాలు', aspects: 'జన్మ దృష్టులు', lord: 'రాశి అధిపతి', dasha: 'ఈ కాలం ఆరంభంలోని దశ', none: 'లేవు',
+      birthStar: 'జన్మ నక్షత్రం', todayStar: 'నేటి చంద్ర నక్షత్రం', tara: 'తారా సంబంధం', supportive: 'సంప్రదాయ అనుకూల సూచన', careful: 'జాగ్రత్తగా పరిశీలించండి',
+      sample: 'ప్రతి పుట్టినరోజు కాలం ప్రారంభంలో గ్రహస్థితిని ఒక్కసారి చూస్తాం. మధ్యలో మార్పులను ఇది చూపదు.',
+      limitation: 'ఇది 27 నక్షత్రాల నవతార, నెమ్మదిగా కదిలే గ్రహాల గోచారం. 28 నక్షత్రాల సర్వతోభద్ర వేధ, కోట, త్రిశూల లెక్కలు ఇందులో లేవు.',
+      action: 'చేయదగిన పని', caution: 'జాగ్రత్త', topics: ['స్వయం, దిశ', 'ధనం, మాట', 'ప్రయత్నం, సంభాషణ', 'ఇల్లు, కుటుంబం', 'విద్య, సృజన', 'పని, అలవాట్లు', 'భాగస్వామ్యం', 'మార్పులు, ఉమ్మడి విషయాలు', 'విశ్వాసం, గురువులు', 'వృత్తి, ప్రజా జీవితం', 'స్నేహితులు, లాభాలు', 'విశ్రాంతి, ఖర్చులు'],
+      actions: ['వాస్తవికమైన వ్యక్తిగత లక్ష్యం ఒకటి పెట్టుకోండి.', 'బడ్జెట్‌ను చూసి రాతపూర్వక ప్రణాళిక వేసుకోండి.', 'ఒక నైపుణ్యాన్ని అభ్యసించి, ముఖ్యమైన సంభాషణ పూర్తి చేయండి.', 'ఇంటి, కుటుంబ అవసరాలకు సమయం కేటాయించండి.', 'చదువు లేదా సృజనకు రోజూ కొంత సమయం పెట్టండి.', 'బాధ్యతలకు సరిపోయే స్థిరమైన దినచర్య పెట్టుకోండి.', 'భాగస్వామితో అంచనాలను స్పష్టంగా మాట్లాడండి.', 'ఉమ్మడి పత్రాలు, బాధ్యతలను క్రమబద్ధం చేయండి.', 'నమ్మకమైన గురువు సలహా తీసుకోండి.', 'పని లక్ష్యాన్ని రాసి తదుపరి దశ నిర్ణయించండి.', 'నమ్మకమైన స్నేహితుడు లేదా బృందంతో మళ్లీ మాట్లాడండి.', 'విశ్రాంతికి సమయం, పునరావృత ఖర్చులను పరిశీలించండి.'],
+      cautions: ['ఒక్క గోచారాన్ని బట్టి నిర్ణయం తీసుకోవద్దు.', 'ఖర్చును పరిశీలించి మాట ఇవ్వండి.', 'సందేశాలు, ప్రయాణ ప్రణాళికలను మరోసారి చూసుకోండి.', 'ఇంటి నిర్ణయాల్లో ఆచరణ సాధ్యత చూడండి.', 'కొత్త ఆలోచనకు మించి బాధ్యతలు తీసుకోవద్దు.', 'పనితో పాటు విశ్రాంతికి చోటు ఉంచండి.', 'ఒప్పుకునే ముందు షరతులు తెలుసుకోండి.', 'ఉమ్మడి ఖాతాలు, పత్రాలు ధృవీకరించండి.', 'సలహా పాటించే ముందు ఆధారాలు చూడండి.', 'చేయగలిగిన దానికంటే ఎక్కువ హామీ ఇవ్వవద్దు.', 'బృందాల్లో హద్దులు స్పష్టంగా ఉంచండి.', 'తొందరపడి ఖర్చు చేయవద్దు.'] },
+    hi: { sudarshana: 'सुदर्शन चक्र · 10 वर्ष', chakra: 'चक्र समय-संकेत · 10 वर्ष',
+      sudarshanaIntro: 'हर जन्मदिन पर एक भाव आगे बढ़ता है। उसी भाव को लग्न, चंद्र और सूर्य से अलग-अलग देखें।',
+      chakraIntro: 'जन्म नक्षत्र से आज का तारा संबंध और हर जन्मवर्ष की शुरुआत में गुरु, शनि, राहु, केतु की स्थिति।',
+      method: 'विधि', unavailable: 'पहले कुंडली में सही जन्म तिथि, समय और शहर दर्ज करें।', loading: 'जन्म कुंडली से गणना हो रही है…', failed: 'अभी यह जानकारी उपलब्ध नहीं है।', retry: 'फिर कोशिश करें',
+      house: 'भाव', ring: 'से', occupants: 'इस राशि में ग्रह', aspects: 'जन्म दृष्टियाँ', lord: 'राशि स्वामी', dasha: 'अवधि की शुरुआत में दशा', none: 'नहीं',
+      birthStar: 'जन्म नक्षत्र', todayStar: 'आज का चंद्र नक्षत्र', tara: 'तारा संबंध', supportive: 'पारंपरिक अनुकूल संकेत', careful: 'ध्यान से देखें',
+      sample: 'हर जन्मवर्ष की शुरुआत में एक बार ग्रह स्थिति देखी जाती है; बीच के बदलाव इसमें नहीं हैं।',
+      limitation: 'यह 27 नक्षत्रों की नवतारा और मंद ग्रहों का गोचर है; 28 नक्षत्रों का सर्वतोभद्र वेध, कोटा या त्रिशूल नहीं।',
+      action: 'करें', caution: 'ध्यान रखें', topics: ['स्वयं और दिशा', 'संसाधन और वाणी', 'प्रयास और संवाद', 'घर और परिवार', 'शिक्षा और रचना', 'काम और दिनचर्या', 'साझेदारी', 'बदलाव और साझा मामले', 'आस्था और गुरु', 'करियर और सार्वजनिक काम', 'मित्र और लाभ', 'आराम और खर्च'],
+      actions: ['एक वास्तविक निजी लक्ष्य तय करें।', 'बजट देखें और योजना लिखें।', 'एक कौशल सीखें और ज़रूरी बात करें।', 'घर और परिवार को समय दें।', 'पढ़ाई या रचना के लिए समय रखें।', 'ज़िम्मेदारियों की नियमित दिनचर्या बनाएं।', 'साथी से अपेक्षाएँ स्पष्ट करें।', 'साझा कागज़ और दायित्व व्यवस्थित करें।', 'विश्वसनीय शिक्षक से सलाह लें।', 'काम का अगला कदम लिखें।', 'सहायक मित्र या समूह से जुड़ें।', 'आराम और बार-बार होने वाले खर्च देखें।'],
+      cautions: ['एक गोचर पर फैसला न करें।', 'वचन देने से पहले खर्च देखें।', 'संदेश और यात्रा योजना दोबारा देखें।', 'घर के निर्णय व्यावहारिक रखें।', 'बहुत ज़िम्मेदारी न लें।', 'आराम का समय भी रखें।', 'सहमति से पहले शर्तें जानें।', 'साझा खाते और कागज़ जाँचें।', 'सलाह का आधार जाँचें।', 'क्षमता से अधिक वादा न करें।', 'समूह में सीमाएँ स्पष्ट रखें।', 'जल्दबाज़ी में खर्च न करें।'] },
+  };
+  const chakraCopy = () => CHAKRA_COPY[state.lang] || CHAKRA_COPY.en;
+  let chakraCacheKey = '', chakraResult = null, chakraBusy = false;
+  function renderChakraForecast(view) {
+    const copy = chakraCopy(), host = $(view === 'sudarshana' ? 'sudarshana-forecast' : 'chakra-forecast');
+    host.replaceChildren(el('h3', 'sub-h', view === 'sudarshana' ? copy.sudarshana : copy.chakra),
+      el('p', 'section-intro', view === 'sudarshana' ? copy.sudarshanaIntro : copy.chakraIntro));
+    const profile = loadProfile();
+    if (!profile) { host.appendChild(el('p', 'muted-note', copy.unavailable)); return; }
+    const key = `${profile.dob}|${profile.tob}|${profile.pob}|${state.todayIso || localIso(new Date())}`;
+    if (chakraCacheKey !== key) { chakraCacheKey = key; chakraResult = null; chakraBusy = false; }
+    if (!chakraResult) {
+      host.appendChild(el('p', 'muted-note', copy.loading));
+      if (!chakraBusy) {
+        chakraBusy = true;
+        void post('/api/chakra-forecast', profile).then(({ ok, body }) => { chakraResult = ok && body && body.status === 'ok' ? body : { status: 'unavailable' }; })
+          .catch(() => { chakraResult = { status: 'unavailable' }; }).finally(() => {
+            chakraBusy = false; if (currentPage === 'kundli' && (state.kundliView === 'sudarshana' || state.kundliView === 'chakra')) renderChakraForecast(state.kundliView);
+          });
+      }
+      return;
+    }
+    if (chakraResult.status !== 'ok') {
+      host.appendChild(el('p', 'muted-note', copy.failed));
+      const retry = el('button', 'chip-btn', copy.retry); retry.type = 'button'; retry.addEventListener('click', () => { chakraResult = null; renderChakraForecast(view); }); host.appendChild(retry); return;
+    }
+    const data = chakraResult, list = el('div', 'chakra-periods');
+    if (view === 'chakra') {
+      host.append(el('p', null, `${copy.birthStar}: ${names.nakshatraName(data.birth_star, state.lang)} · ${copy.todayStar}: ${names.nakshatraName(data.today_moon_star, state.lang)}`),
+        el('p', 'muted-note', `${copy.tara}: ${data.tara.name} (${data.tara.index}/9)`), el('p', 'muted-note', copy.sample));
+    }
+    data.sudarshana.forEach((period, index) => {
+      const block = el('details', 'fold chakra-period'), head = el('summary', null, `${period.start} – ${period.end} · ${copy.house} ${period.house}: ${copy.topics[period.house - 1]}`);
+      block.open = index === 0; block.appendChild(head);
+      if (view === 'sudarshana') {
+        for (const ring of period.rings) {
+          const card = el('section', 'dosha-card');
+          card.append(el('h4', null, `${copy.ring} ${ring.anchor}: ${signName(ring.sign)}`),
+            el('p', null, `${copy.occupants}: ${ring.occupants.map(bodyName).join(', ') || copy.none}`),
+            el('p', null, `${copy.aspects}: ${ring.aspects.map(bodyName).join(', ') || copy.none}`),
+            el('p', null, `${copy.lord}: ${bodyName(ring.lord)} (${signName(ring.lord_sign)})`));
+          block.appendChild(card);
+        }
+        if (period.dasha_lord) block.appendChild(el('p', 'muted-note', `${copy.dasha}: ${bodyName(period.dasha_lord)}`));
+        block.append(el('p', null, `${copy.action}: ${copy.actions[period.house - 1]}`), el('p', 'muted-note', `${copy.caution}: ${copy.cautions[period.house - 1]}`));
+      } else {
+        const rows = el('ul', 'rashi-practice-steps');
+        for (const transit of period.slow_transits) rows.appendChild(el('li', null,
+          `${bodyName(transit.planet)} · ${signName(transit.sign)} · ${copy.house} ${transit.house_from_moon} · ${transit.traditional_support ? copy.supportive : copy.careful}`));
+        block.appendChild(rows);
+      }
+      list.appendChild(block);
+    });
+    host.append(list, el('p', 'muted-note', view === 'sudarshana' ? data.conventions.sudarshana : copy.limitation));
   }
   function renderDoshas() {
     const copy = toolText(), host = $('dosha-body'); host.replaceChildren();

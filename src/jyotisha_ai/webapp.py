@@ -25,7 +25,7 @@ from urllib.parse import urlsplit
 import urllib.error
 import urllib.request
 
-from jyotisha_ai import admin, assistant, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot
+from jyotisha_ai import admin, assistant, chakra_forecast, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot
 from jyotisha_ai.ayanamsha import AyanamshaUnavailableError, TRUE_METHOD_ID, true_lahiri_for_utc
 from jyotisha_ai.birth_resolution import BirthResolutionError, _approved_catalog, _matching_places, _pinned_zone, nearby_place, resolve_birth, suggest_places
 from jyotisha_ai.chart import calculate_chart
@@ -43,7 +43,7 @@ PUBLIC_ASK_PER_DAY = 60
 VISITOR_COOKIE = "jyotisha_visitor"
 VISITOR_MAX_AGE = 365 * 24 * 60 * 60
 OBSERVABILITY_ROUTES = {
-    "/api/chart": "research_chart", "/api/birth-chart": "kundli", "/api/panchang-noon": "panchang",
+    "/api/chart": "research_chart", "/api/birth-chart": "kundli", "/api/chakra-forecast": "kundli", "/api/panchang-noon": "panchang",
     "/api/panchang-month": "calendar", "/api/day-panchang": "panchang", "/api/month-calendar": "calendar",
     "/api/places": "place_search", "/api/nearby-place": "nearby_place", "/api/ask": "ai_chat", "/api/nudges": "nudges",
     "/api/rashiphal": "rashiphal", "/api/rashiphal-teasers": "rashiphal", "/api/popup-teasers": "rashiphal", "/api/life-guide": "life_guide", "/api/life-guide-text": "life_guide_text",
@@ -506,6 +506,15 @@ def birth_input_status(payload: object, root: Path | None = None) -> dict:
         "status": "experimental_chart", "chart": chart, "details": details, "resolved_birth": resolved,
         "message": "Experimental local chart calculated. Do not treat it as a verified Jathakam or prediction.",
     }
+
+
+def chakra_forecast_status(payload: object, root: Path | None = None) -> dict:
+    """Recalculate from the three birth inputs, without storing them or trusting client-supplied chart positions."""
+    result = birth_input_status(payload, root)
+    if result["status"] != "experimental_chart":
+        return {"status": "unavailable", "message": result["message"]}
+    today = datetime.now(chakra_forecast.IST).date()
+    return chakra_forecast.calculate(result["chart"], result["details"], date.fromisoformat(payload["dob"]), today)
 
 
 def panchang_noon_status(payload: object, root: Path | None = None) -> dict:
@@ -1228,7 +1237,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             if observed_feature:
                 store.analytics.observe(self._visitor(), observed_feature, success, round((clock_time.monotonic() - observed_at) * 1000))
 
-        if path not in ("/api/chart", "/api/birth-chart", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/palm-lines", "/api/paid-report", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/chat-quota", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
+        if path not in ("/api/chart", "/api/birth-chart", "/api/chakra-forecast", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/palm-lines", "/api/paid-report", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/chat-quota", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
             self._json(404, {"error": "not found"})
             return
         if not self._origin_ok():
@@ -1286,6 +1295,8 @@ class LocalHandler(BaseHTTPRequestHandler):
                                 "/api/places": "places", "/api/ask": "ai_questions"}.get(path, "other"), self._client())
             if path == "/api/birth-chart":
                 result = birth_input_status(payload, self.server.project_root)
+            elif path == "/api/chakra-forecast":
+                result = chakra_forecast_status(payload, self.server.project_root)
             elif path == "/api/panchang-noon":
                 result = panchang_noon_status(payload, self.server.project_root)
             elif path == "/api/panchang-month":
