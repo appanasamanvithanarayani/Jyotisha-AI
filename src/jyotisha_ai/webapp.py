@@ -708,7 +708,7 @@ def rashiphal_teasers_status(payload: object) -> dict:
 
 
 def popup_teasers_status(payload: object) -> dict:
-    """AI-written lines for the pop-ups of every paid add-on (shared by everyone; no personal data)."""
+    """AI-written lines for feature pop-ups (shared by everyone; no personal data)."""
     language, chosen = _rashiphal_request(payload)
     if not popup_teasers.enabled():
         return {"status": "off", "teasers": None}

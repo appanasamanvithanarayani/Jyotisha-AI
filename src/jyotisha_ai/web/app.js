@@ -4276,9 +4276,9 @@
     hi: { title: 'पूरे महीने की मार्गदर्शिका', home: 'हर दिन के समय, रंग, मंत्र और उपाय', intro: 'आपकी चंद्र राशि और शहर के अनुसार महीने की योजना। विवरण के लिए दिन खोलें।', prompt: 'हर दिन के अच्छे और सावधानी के समय, रंग, मंत्र और उपाय वाली पूरी महीने की मार्गदर्शिका देखें?', choose: 'चंद्र राशि', signNote: 'चुनी हुई चंद्र राशि के अनुसार; समय आपके शहर के हैं।', offer: '₹70 में इस राशि के लिए पूरा कैलेंडर महीना खुलता है। PDF सहेजें।', included: 'इसमें: महीने का सार और जीवन क्षेत्र · हर तारीख की स्थिति · शहर के अच्छे और सावधानी के समय · ग्रह बदलाव · रंग, मंत्र और उपाय · PDF और इस रिपोर्ट पर AI सवाल।', day: 'हर दिन', good: 'अनुकूल', mixed: 'मिश्रित', caution: 'सावधानी', goodTime: 'अच्छा समय', avoid: 'नया महत्वपूर्ण काम शुरू करने से बचें', colour: 'वार का पारंपरिक रंग', mantra: 'पढ़ने का मंत्र', why: 'यह सुझाव क्यों', steps: 'सरल उपाय', step1: 'अपनी राशि के दिन का संकेत देखकर जरूरी काम सोच समझकर तय करें।', step2: 'चाहें तो सुझाया रंग अपनाएँ और किसी की मदद करें।', step3: 'अपनी सुविधा से मंत्र पढ़ें; जप की संख्या वैकल्पिक है।', note: 'ये पारंपरिक संकेत हैं, पक्के नतीजे नहीं। समय चुने हुए शहर के लिए हैं। बुधवार को अभिजित नहीं दिखाया जाता।', noTimes: 'इस शहर और तारीख के लिए समय उपलब्ध नहीं हैं।', place: 'शहर', download: 'पूरा PDF डाउनलोड करें', view: 'मार्गदर्शिका देखें', back: '‹ होम', timeNote: 'अभिजित / विजय सामान्य पंचांग समय हैं। राहुकाल / यमगंड नए काम के लिए पारंपरिक रूप से टाले जाते हैं; व्यक्तिगत भविष्यवाणी नहीं।' },
   };
   const MONTH_GUIDE_FREE = {
-    en: { freeBadge: '₹70 → Free', prompt: 'As a valued customer, your ₹70 Complete Month Guide is free right now. Want to see it?', offer: 'You are a valued Jyotirmaya customer. We are offering this ₹70 Complete Month Guide to you for free right now. Open every day and save the full PDF.', included: 'Your free guide includes the month overview, each day’s good and careful times, color, mantra and remedy steps, and a downloadable PDF.' },
-    te: { freeBadge: '₹70 → ఉచితం', prompt: 'మీరు మా విలువైన కస్టమర్. ₹70 విలువైన సంపూర్ణ నెలవారీ మార్గదర్శిని ప్రస్తుతం మీకు ఉచితం. చూడాలా?', offer: 'మీరు మా విలువైన కస్టమర్. ₹70 విలువైన ఈ సంపూర్ణ నెలవారీ మార్గదర్శిని ప్రస్తుతం మీకు ఉచితంగా అందిస్తున్నాం. ప్రతి రోజు వివరాలు చూడండి, పూర్తి PDFని డౌన్‌లోడ్ చేసుకోండి.', included: 'మీ ఉచిత గైడ్‌లో నెల సారాంశం, ప్రతి రోజు మంచి మరియు జాగ్రత్త సమయాలు, రంగు, మంత్రం, పరిహార దశలు, డౌన్‌లోడ్ చేసుకునే PDF ఉంటాయి.' },
-    hi: { freeBadge: '₹70 → मुफ़्त', prompt: 'आप हमारे मूल्यवान ग्राहक हैं। ₹70 की पूरे महीने की मार्गदर्शिका अभी आपके लिए मुफ़्त है। देखना चाहेंगे?', offer: 'आप हमारे मूल्यवान ग्राहक हैं। ₹70 की यह पूरे महीने की मार्गदर्शिका अभी आपके लिए मुफ़्त है। हर दिन का विवरण देखें और पूरा PDF सहेजें।', included: 'मुफ़्त गाइड में महीने का सार, हर दिन के अच्छे और सावधानी के समय, रंग, मंत्र, उपाय और डाउनलोड करने योग्य PDF है।' },
+    en: { freeBadge: '₹70 → Free', prompt: 'Want to explore this month’s Panchangam for free? See each day’s good times, mantra and simple remedies in your Complete Month Guide.', offer: 'You are a valued Jyotirmaya customer. We are offering this ₹70 Complete Month Guide to you for free right now. Open every day and save the full PDF.', included: 'Your free guide includes the month overview, each day’s good and careful times, color, mantra and remedy steps, and a downloadable PDF.' },
+    te: { freeBadge: '₹70 → ఉచితం', prompt: 'ఈ నెల పంచాంగం ఉచితంగా చూడాలనుకుంటున్నారా? రోజువారీ మంచి సమయాలు, మంత్రాలు, సులభ పరిహారాలు మీ సంపూర్ణ నెలవారీ మార్గదర్శినిలో చూడండి.', offer: 'మీరు మా విలువైన కస్టమర్. ₹70 విలువైన ఈ సంపూర్ణ నెలవారీ మార్గదర్శిని ప్రస్తుతం మీకు ఉచితంగా అందిస్తున్నాం. ప్రతి రోజు వివరాలు చూడండి, పూర్తి PDFని డౌన్‌లోడ్ చేసుకోండి.', included: 'మీ ఉచిత గైడ్‌లో నెల సారాంశం, ప్రతి రోజు మంచి మరియు జాగ్రత్త సమయాలు, రంగు, మంత్రం, పరిహార దశలు, డౌన్‌లోడ్ చేసుకునే PDF ఉంటాయి.' },
+    hi: { freeBadge: '₹70 → मुफ़्त', prompt: 'इस महीने का पंचांग मुफ़्त देखना चाहेंगे? रोज़ के अच्छे समय, मंत्र और सरल उपाय अपनी पूरी महीने की मार्गदर्शिका में देखें।', offer: 'आप हमारे मूल्यवान ग्राहक हैं। ₹70 की यह पूरे महीने की मार्गदर्शिका अभी आपके लिए मुफ़्त है। हर दिन का विवरण देखें और पूरा PDF सहेजें।', included: 'मुफ़्त गाइड में महीने का सार, हर दिन के अच्छे और सावधानी के समय, रंग, मंत्र, उपाय और डाउनलोड करने योग्य PDF है।' },
   };
   const monthGuideCopy = () => ({ ...(MONTH_GUIDE_WORDS[state.lang] || MONTH_GUIDE_WORDS.en), ...(MONTH_GUIDE_FREE[state.lang] || MONTH_GUIDE_FREE.en) });
   const MONTH_GUIDE_ACTIONS = {
@@ -4312,12 +4312,10 @@
     showPage('report'); renderMonthGuide();
   }
   function scheduleMonthGuidePopup() {
-    let last = 0;
-    try { last = Number(window.localStorage.getItem('jyotisha.month-guide-prompt.v1') || 0); } catch (_error) { /* optional */ }
-    if (Date.now() - last < 86400000) return;
     scheduleEngagementPopup('monthguide', {
-      free: true, cooldownMs: 86400000,
-      text: () => monthGuideCopy().prompt,
+      free: true,
+      onceKey: () => `jyotisha.month-guide-prompt.v2:${(state.todayIso || localIso(new Date())).slice(0, 7)}`,
+      text: () => productAsk('monthly_complete_guide_free') || monthGuideCopy().prompt,
       stillRelevant: () => currentPage === 'chat' || currentPage === 'kundli',
       onAction: openMonthGuide,
     });
@@ -5191,7 +5189,7 @@
   let lastProductAsk = '';
   async function loadProductTeasers() {
     const date = state.todayIso || localIso(new Date()), key = `${date}|${state.lang}`;
-    if (!paidAddonsActive() || key in state.productTeasers) return;
+    if (key in state.productTeasers) return;
     state.productTeasers[key] = null;
     try {
       const { ok, body } = await post('/api/popup-teasers', { date, language: state.lang });
@@ -5221,7 +5219,6 @@
     if (!text) return;
     engagementPopupLastShown[id] = Date.now();
     if (onceKey) try { window.localStorage.setItem(onceKey, '1'); } catch (_error) { /* optional storage */ }
-    if (id === 'monthguide') try { window.localStorage.setItem('jyotisha.month-guide-prompt.v1', String(Date.now())); } catch (_error) { /* optional */ }
     // A centred card: a sparkle, the line, and two small buttons. Yes opens the offer, No closes it.
     const words = { ...TOOLS_COPY.en.rashi, ...(toolText().rashi || {}) };
     const overlay = el('div', 'update-popup engagement-confirm'), card = el('div', 'update-popup-card');

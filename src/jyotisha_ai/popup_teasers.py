@@ -144,8 +144,9 @@ def teasers(day: date, language: str) -> dict | None:
     return generate(day, language)
 
 
-# ---- Lines for the pop-ups of every paid add-on (not sign-specific): a few per product, per language, per day ----
+# ---- Lines for add-on pop-ups (not sign-specific): a few per item, per language, per day ----
 PRODUCTS = {
+    "monthly_complete_guide_free": "FREE complete month guide: daily Panchangam good and careful times, colors, mantras, temple or at-home remedies, and PDF",
     "dosha_remedies": "detailed remedies for the doshas in the reader's own Kundli (Kuja dosha, Sade Sati)",
     "kundli_complete": "a complete personal Kundli report: career, marriage, money and wellbeing from the reader's own chart",
     "ai_questions_5": "seven more questions to the AI astrologer about the reader's own chart",
@@ -160,8 +161,10 @@ PRODUCTS = {
 }
 MIN_PRODUCTS = 7
 PRODUCT_SYSTEM = (
-    "You write short, irresistible pop-up lines for a Vedic astrology app. Each line invites the reader to unlock one paid "
-    "extra. For each extra write {count} different lines in {language}, each 10 to 22 words: warm, curious and personal (a "
+    "You write short, inviting pop-up lines for a Vedic astrology app. Each line invites the reader to explore the named "
+    "feature. The monthly_complete_guide_free item is free: clearly say it is free, and mention the monthly Panchangam or "
+    "daily good times, mantras and simple remedies. Other items are paid extras. For each item write {count} different "
+    "lines in {language}, each 10 to 22 words: warm, curious and personal (a "
     "question or a teaser), making the reader want to see it now. Make the {count} lines feel different from each other. "
     "Never mention prices, payment, numbers, dates, guarantees, death, illness, accidents or gemstones, and never promise a "
     "specific outcome. At most one emoji, only at the start. Reply with JSON only."
@@ -175,7 +178,7 @@ _product_running: set = set()
 
 
 def _product_path(day: date, language: str):
-    return store.data_dir() / "popup-teasers" / f"products-{day.isoformat()}-{language}.json"
+    return store.data_dir() / "popup-teasers" / f"products-v2-{day.isoformat()}-{language}.json"
 
 
 def validate_products(raw: object, report: list | None = None) -> dict | None:
@@ -226,7 +229,7 @@ def generate_products(day: date, language: str, force: bool = False) -> dict | N
 
 
 def product_teasers(day: date, language: str) -> dict | None:
-    """Today's pop-up lines for every paid add-on: from the cache, or written now."""
+    """Today's pop-up lines for the free month guide and paid add-ons: from the cache, or written now."""
     try:
         return json.loads(_product_path(day, language).read_text(encoding="utf-8"))["products"]
     except (OSError, ValueError, KeyError, TypeError):
