@@ -4284,16 +4284,22 @@
   const MONTH_GUIDE_ACTIONS = {
     en: {
       today: 'What to do today', todayButton: 'Jump to today', focus: 'Planet to take care with',
+      temple: 'Temple visit or home practice',
+      temples: ['If you wish, visit a Surya shrine; otherwise offer water to the morning Sun at home.', 'If you wish, visit a Shiva temple; otherwise sit quietly and read Om Namah Shivaya at home.', 'If you wish, visit a Hanuman temple; otherwise read today’s mantra and help someone with a task.', 'If you wish, visit a Ganesha temple; otherwise read today’s mantra and help someone learn.', 'If you wish, visit a Vishnu temple; otherwise read today’s mantra and share food with someone.', 'If you wish, visit a Lakshmi temple; otherwise tidy your space and read today’s mantra.', 'If you wish, visit a Shani temple; otherwise read today’s mantra and help an older person or worker.'],
       days: ['After sunrise, take a moment outdoors and set one clear intention.', 'Check in kindly with someone at home and make space to rest.', 'Pause before reacting and help someone finish a practical task.', 'Review one important message carefully and help someone learn.', 'Thank a teacher or mentor and set aside time to study.', 'Tidy one space and speak gently with a loved one.', 'Help an older person or a worker with something useful.'],
       planets: { Sun: 'Offer water to the Sun after sunrise if that is part of your practice.', Mars: 'Take a breath before acting in anger.', Mercury: 'Double-check a message or agreement before sending it.', Jupiter: 'Seek thoughtful advice before a major decision.', Venus: 'Be kind in a relationship and keep spending measured.', Saturn: 'Work steadily and help someone carrying a heavy task.', Rahu: 'Avoid a rushed or risky choice; verify the facts first.', Ketu: 'Slow down and give yourself quiet time to reflect.' },
     },
     te: {
       today: 'ఈ రోజు ఏం చేయాలి?', todayButton: 'ఈ రోజుకు వెళ్లండి', focus: 'జాగ్రత్త సూచించిన గ్రహం',
+      temple: 'వెళ్లదగిన ఆలయం లేదా ఇంట్లో చేయగల పరిహారం',
+      temples: ['ఇష్టమైతే సూర్యుని ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే ఉదయం ఇంటి దగ్గర సూర్యుడికి నీటితో అర్ఘ్యం ఇవ్వండి.', 'ఇష్టమైతే శివాలయానికి వెళ్లండి. వెళ్లలేకపోతే ఇంట్లో ప్రశాంతంగా ఓం నమః శివాయ చదవండి.', 'ఇష్టమైతే హనుమాన్ ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా పనిలో సహాయం చేయండి.', 'ఇష్టమైతే గణేశుడి ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా నేర్చుకోవడంలో సహాయం చేయండి.', 'ఇష్టమైతే విష్ణు ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా ఆహారం పంచండి.', 'ఇష్టమైతే లక్ష్మీదేవి ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే ఇంటిని శుభ్రంగా ఉంచి, నేటి మంత్రం చదవండి.', 'ఇష్టమైతే శని దేవుని ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, వృద్ధులకు లేదా శ్రామికులకు సహాయం చేయండి.'],
       days: ['సూర్యోదయం తర్వాత కాసేపు బయట ఉండి ఒక స్పష్టమైన లక్ష్యం పెట్టుకోండి.', 'ఇంట్లో ఒకరిని ప్రేమగా పలకరించి, విశ్రాంతికి సమయం కేటాయించండి.', 'కోపంలో వెంటనే స్పందించకుండా, ఎవరికైనా పనిలో సహాయం చేయండి.', 'ముఖ్యమైన సందేశాన్ని మరోసారి చూసి, ఎవరికైనా నేర్చుకోవడంలో సహాయం చేయండి.', 'గురువు లేదా మార్గదర్శకుడికి కృతజ్ఞత చెప్పి కొంతసేపు చదవండి.', 'ఇంట్లో ఒక చోటు శుభ్రపరచి, ఆత్మీయులతో ప్రేమగా మాట్లాడండి.', 'వృద్ధులకు లేదా శ్రామికులకు ఉపయోగపడే పనిలో సహాయం చేయండి.'],
       planets: { Sun: 'మీ ఆచారంలో ఉంటే సూర్యోదయం తర్వాత సూర్యుడికి నీటితో అర్ఘ్యం ఇవ్వండి.', Mars: 'కోపంలో నిర్ణయం తీసుకునే ముందు కాసేపు ఆగండి.', Mercury: 'సందేశం లేదా ఒప్పందాన్ని పంపే ముందు మరోసారి పరిశీలించండి.', Jupiter: 'ముఖ్యమైన నిర్ణయానికి ముందు ఆలోచించి సలహా తీసుకోండి.', Venus: 'బంధాల్లో ప్రేమగా ఉండి, ఖర్చును అదుపులో ఉంచండి.', Saturn: 'పనిని స్థిరంగా చేసి, కష్టపడుతున్న వారికి సహాయం చేయండి.', Rahu: 'తొందరపాటు లేదా ప్రమాదకర నిర్ణయానికి ముందు వివరాలు ధృవీకరించండి.', Ketu: 'కాసేపు ప్రశాంతంగా ఉండి మీ ఆలోచనలను గమనించండి.' },
     },
     hi: {
       today: 'आज क्या करें', todayButton: 'आज पर जाएँ', focus: 'जिस ग्रह पर सावधानी का संकेत है',
+      temple: 'मंदिर जाएँ या घर पर करें',
+      temples: ['चाहें तो सूर्य मंदिर जाएँ; नहीं जा सकते तो सुबह घर से सूर्य को जल अर्पित करें।', 'चाहें तो शिव मंदिर जाएँ; नहीं जा सकते तो घर पर शांत मन से ॐ नमः शिवाय पढ़ें।', 'चाहें तो हनुमान मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी की मदद करें।', 'चाहें तो गणेश मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी को सीखने में मदद करें।', 'चाहें तो विष्णु मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी से भोजन बाँटें।', 'चाहें तो लक्ष्मी मंदिर जाएँ; नहीं जा सकते तो घर साफ रखें और आज का मंत्र पढ़ें।', 'चाहें तो शनि मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी बुज़ुर्ग या श्रमिक की मदद करें।'],
       days: ['सूर्योदय के बाद कुछ देर बाहर रहें और एक स्पष्ट लक्ष्य तय करें।', 'घर में किसी से प्रेम से बात करें और विश्राम का समय रखें।', 'गुस्से में तुरंत जवाब न दें और किसी काम में सहायता करें।', 'महत्वपूर्ण संदेश फिर से जाँचें और किसी को सीखने में मदद करें।', 'शिक्षक या मार्गदर्शक को धन्यवाद दें और थोड़ा अध्ययन करें।', 'घर का एक हिस्सा साफ करें और अपनों से नरमी से बोलें।', 'किसी बुज़ुर्ग या श्रमिक की उपयोगी सहायता करें।'],
       planets: { Sun: 'आपकी परंपरा में हो तो सूर्योदय के बाद सूर्य को जल अर्पित करें।', Mars: 'क्रोध में फैसला लेने से पहले थोड़ा ठहरें।', Mercury: 'संदेश या समझौता भेजने से पहले फिर जाँचें।', Jupiter: 'बड़े फैसले से पहले सोच समझकर सलाह लें।', Venus: 'रिश्तों में नरमी और खर्च में संयम रखें।', Saturn: 'काम नियमित करें और मेहनत करने वाले की मदद करें।', Rahu: 'जल्दबाजी या जोखिम से पहले तथ्यों की पुष्टि करें।', Ketu: 'धीरे चलें और कुछ समय शांत चिंतन करें।' },
     },
@@ -4382,7 +4388,9 @@
       steps.appendChild(el('li', null, actionCopy.days[weekday]));
       steps.appendChild(el('li', null, planet ? `${actionCopy.focus}: ${bodyName(planet.name)}. ${actionCopy.planets[planet.name]}` : copy.step2));
       steps.appendChild(el('li', null, `${copy.mantra}: ${state.lang === 'te' ? mantra.telugu : mantra.sanskrit}. ${copy.step3}`));
-      body.append(el('h4', null, `🪔 ${row.date === todayIso ? actionCopy.today : copy.steps}`), steps); day.appendChild(body); wrapper.appendChild(day);
+      body.append(el('h4', null, `🪔 ${row.date === todayIso ? actionCopy.today : copy.steps}`), steps,
+        el('h4', null, `🛕 ${actionCopy.temple}`), el('p', null, actionCopy.temples[weekday]));
+      day.appendChild(body); wrapper.appendChild(day);
     }
     todayJump.addEventListener('click', () => { if (!todayCard) return; todayCard.open = true; try { todayCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_error) { /* optional */ } });
     reportHost.append(wrapper, el('p', 'muted-note', copy.note), paidDownloadButton(title, () => [head, wrapper]));

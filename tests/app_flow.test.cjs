@@ -1125,6 +1125,9 @@ test('the complete month guide is free for valued customers with every day and P
   assert.equal(dailyCards.length, 2);
   assert.equal(dailyCards[0].open, true, 'today opens immediately');
   assert.notEqual(contents(dailyCards[0].children[1].children.at(-1)), contents(dailyCards[1].children[1].children.at(-1)), 'the daily action and mantra change with the day');
+  assert.match(contents(dailyCards[0]), /హనుమాన్ ఆలయానికి/);
+  assert.match(contents(dailyCards[1]), /గణేశుడి ఆలయానికి/);
+  assert.match(contents(dailyCards[1]), /వెళ్లలేకపోతే/, 'an at-home alternative appears in the PDF-ready day card');
 });
 
 test('Rashiphal opens on the sign grid with your sign chosen and one "see today" button; today has week and month buttons that lead to the pay screen', async () => {
