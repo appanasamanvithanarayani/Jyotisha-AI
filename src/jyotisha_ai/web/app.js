@@ -4283,25 +4283,46 @@
   const monthGuideCopy = () => ({ ...(MONTH_GUIDE_WORDS[state.lang] || MONTH_GUIDE_WORDS.en), ...(MONTH_GUIDE_FREE[state.lang] || MONTH_GUIDE_FREE.en) });
   const MONTH_GUIDE_ACTIONS = {
     en: {
-      today: 'What to do today', todayButton: 'Jump to today', focus: 'Planet to take care with',
-      temple: 'Temple visit or home practice',
+      todayButton: 'Jump to today', focus: 'Planet to take care with',
       temples: ['If you wish, visit a Surya shrine; otherwise offer water to the morning Sun at home.', 'If you wish, visit a Shiva temple; otherwise sit quietly and read Om Namah Shivaya at home.', 'If you wish, visit a Hanuman temple; otherwise read today’s mantra and help someone with a task.', 'If you wish, visit a Ganesha temple; otherwise read today’s mantra and help someone learn.', 'If you wish, visit a Vishnu temple; otherwise read today’s mantra and share food with someone.', 'If you wish, visit a Lakshmi temple; otherwise tidy your space and read today’s mantra.', 'If you wish, visit a Shani temple; otherwise read today’s mantra and help an older person or worker.'],
-      days: ['After sunrise, take a moment outdoors and set one clear intention.', 'Check in kindly with someone at home and make space to rest.', 'Pause before reacting and help someone finish a practical task.', 'Review one important message carefully and help someone learn.', 'Thank a teacher or mentor and set aside time to study.', 'Tidy one space and speak gently with a loved one.', 'Help an older person or a worker with something useful.'],
-      planets: { Sun: 'Offer water to the Sun after sunrise if that is part of your practice.', Mars: 'Take a breath before acting in anger.', Mercury: 'Double-check a message or agreement before sending it.', Jupiter: 'Seek thoughtful advice before a major decision.', Venus: 'Be kind in a relationship and keep spending measured.', Saturn: 'Work steadily and help someone carrying a heavy task.', Rahu: 'Avoid a rushed or risky choice; verify the facts first.', Ketu: 'Slow down and give yourself quiet time to reflect.' },
+      remedies: [
+        ['After bathing, offer water to the morning Sun and read today’s mantra 11 times if you wish.', 'Share drinking water or fruit with someone who needs it.'],
+        ['If it is part of your custom, take a head bath, offer water to Shiva and light a lamp safely.', 'If you observe a vegetarian Monday, skip meat today; this is a personal choice.', 'Offer fodder through a nearby gaushala or donate to one.'],
+        ['After bathing, light a lamp for Hanuman and read today’s mantra 11 times if you wish.', 'If your family observes a vegetarian Tuesday, avoid meat today; it is optional.', 'Donate a meal to someone in need.'],
+        ['After bathing, offer a flower to Ganesha and light a lamp safely at home.', 'Donate a notebook or pens to a student who can use them.'],
+        ['Offer a lamp for Vishnu and read today’s mantra 11 times if you wish.', 'If you observe a vegetarian Thursday, avoid meat today; it is optional.', 'Share a meal or donate food to a community kitchen.'],
+        ['Tidy your prayer space and light a lamp for Lakshmi safely.', 'If your custom calls for a Friday head bath, you may do that before prayer.', 'Offer suitable fodder through a gaushala or donate to one.'],
+        ['Light a lamp for Shani in a safe place and read today’s mantra 11 times if you wish.', 'If you observe a vegetarian Saturday, avoid meat today; it is optional.', 'Give food through a local dog rescue or help an older worker with a needed item.'],
+      ],
+      planets: { Sun: 'Offer water to the morning Sun.', Moon: 'Offer water at a Shiva shrine or at home.', Mars: 'Light a lamp for Hanuman safely.', Mercury: 'Donate a notebook to a student.', Jupiter: 'Contribute a meal to a community kitchen.', Venus: 'Donate clean clothes to someone who needs them.', Saturn: 'Give a useful item to an older worker.', Rahu: 'Support a local dog rescue with suitable food.', Ketu: 'Support a local dog rescue with suitable food.' },
     },
     te: {
-      today: 'ఈ రోజు ఏం చేయాలి?', todayButton: 'ఈ రోజుకు వెళ్లండి', focus: 'జాగ్రత్త సూచించిన గ్రహం',
-      temple: 'వెళ్లదగిన ఆలయం లేదా ఇంట్లో చేయగల పరిహారం',
+      todayButton: 'ఈ రోజుకు వెళ్లండి', focus: 'జాగ్రత్త సూచించిన గ్రహం',
       temples: ['ఇష్టమైతే సూర్యుని ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే ఉదయం ఇంటి దగ్గర సూర్యుడికి నీటితో అర్ఘ్యం ఇవ్వండి.', 'ఇష్టమైతే శివాలయానికి వెళ్లండి. వెళ్లలేకపోతే ఇంట్లో ప్రశాంతంగా ఓం నమః శివాయ చదవండి.', 'ఇష్టమైతే హనుమాన్ ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా పనిలో సహాయం చేయండి.', 'ఇష్టమైతే గణేశుడి ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా నేర్చుకోవడంలో సహాయం చేయండి.', 'ఇష్టమైతే విష్ణు ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా ఆహారం పంచండి.', 'ఇష్టమైతే లక్ష్మీదేవి ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే ఇంటిని శుభ్రంగా ఉంచి, నేటి మంత్రం చదవండి.', 'ఇష్టమైతే శని దేవుని ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, వృద్ధులకు లేదా శ్రామికులకు సహాయం చేయండి.'],
-      days: ['సూర్యోదయం తర్వాత కాసేపు బయట ఉండి ఒక స్పష్టమైన లక్ష్యం పెట్టుకోండి.', 'ఇంట్లో ఒకరిని ప్రేమగా పలకరించి, విశ్రాంతికి సమయం కేటాయించండి.', 'కోపంలో వెంటనే స్పందించకుండా, ఎవరికైనా పనిలో సహాయం చేయండి.', 'ముఖ్యమైన సందేశాన్ని మరోసారి చూసి, ఎవరికైనా నేర్చుకోవడంలో సహాయం చేయండి.', 'గురువు లేదా మార్గదర్శకుడికి కృతజ్ఞత చెప్పి కొంతసేపు చదవండి.', 'ఇంట్లో ఒక చోటు శుభ్రపరచి, ఆత్మీయులతో ప్రేమగా మాట్లాడండి.', 'వృద్ధులకు లేదా శ్రామికులకు ఉపయోగపడే పనిలో సహాయం చేయండి.'],
-      planets: { Sun: 'మీ ఆచారంలో ఉంటే సూర్యోదయం తర్వాత సూర్యుడికి నీటితో అర్ఘ్యం ఇవ్వండి.', Mars: 'కోపంలో నిర్ణయం తీసుకునే ముందు కాసేపు ఆగండి.', Mercury: 'సందేశం లేదా ఒప్పందాన్ని పంపే ముందు మరోసారి పరిశీలించండి.', Jupiter: 'ముఖ్యమైన నిర్ణయానికి ముందు ఆలోచించి సలహా తీసుకోండి.', Venus: 'బంధాల్లో ప్రేమగా ఉండి, ఖర్చును అదుపులో ఉంచండి.', Saturn: 'పనిని స్థిరంగా చేసి, కష్టపడుతున్న వారికి సహాయం చేయండి.', Rahu: 'తొందరపాటు లేదా ప్రమాదకర నిర్ణయానికి ముందు వివరాలు ధృవీకరించండి.', Ketu: 'కాసేపు ప్రశాంతంగా ఉండి మీ ఆలోచనలను గమనించండి.' },
+      remedies: [
+        ['స్నానం తర్వాత ఉదయపు సూర్యుడికి నీటితో అర్ఘ్యం ఇచ్చి, ఇష్టమైతే నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'అవసరమైన వారికి తాగునీరు లేదా పండ్లు అందించండి.'],
+        ['మీ ఇంటి ఆచారం ఉంటే తలస్నానం చేసి, శివుడికి నీరు సమర్పించి, సురక్షితంగా దీపం వెలిగించండి.', 'సోమవారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'దగ్గరలోని గోశాలకు పశుగ్రాసం అందించండి లేదా అక్కడ దానం చేయండి.'],
+        ['స్నానం తర్వాత హనుమంతుడి ముందు సురక్షితంగా దీపం వెలిగించి, ఇష్టమైతే నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'మంగళవారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'అవసరమైన ఒకరికి భోజనం అందించండి.'],
+        ['స్నానం తర్వాత గణేశుడికి పువ్వు సమర్పించి, ఇంట్లో సురక్షితంగా దీపం వెలిగించండి.', 'అవసరమైన విద్యార్థికి నోట్‌బుక్ లేదా పెన్నులు దానం చేయండి.'],
+        ['విష్ణువుకు సురక్షితంగా దీపం వెలిగించి, ఇష్టమైతే నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'గురువారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'ఎవరికైనా భోజనం అందించండి లేదా అన్నదానానికి సహాయం చేయండి.'],
+        ['పూజ చేసే ప్రదేశాన్ని శుభ్రం చేసి, లక్ష్మీదేవికి సురక్షితంగా దీపం వెలిగించండి.', 'మీ ఆచారంలో శుక్రవారం తలస్నానం ఉంటే పూజకు ముందు చేసుకోవచ్చు.', 'గోశాలకు తగిన పశుగ్రాసం అందించండి లేదా అక్కడ దానం చేయండి.'],
+        ['శని దేవుడి ముందు సురక్షితమైన చోట దీపం వెలిగించి, ఇష్టమైతే నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'శనివారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'స్థానిక కుక్కల సంరక్షణ సంస్థ ద్వారా ఆహారం అందించండి లేదా వృద్ధ శ్రామికుడికి అవసరమైన వస్తువు ఇవ్వండి.'],
+      ],
+      planets: { Sun: 'ఉదయపు సూర్యుడికి నీటితో అర్ఘ్యం ఇవ్వండి.', Moon: 'శివాలయంలో లేదా ఇంట్లో శివుడికి నీరు సమర్పించండి.', Mars: 'హనుమంతుడి ముందు సురక్షితంగా దీపం వెలిగించండి.', Mercury: 'అవసరమైన విద్యార్థికి నోట్‌బుక్ దానం చేయండి.', Jupiter: 'అన్నదానానికి ఒక భోజనం అందించండి.', Venus: 'అవసరమైన వారికి శుభ్రమైన దుస్తులు ఇవ్వండి.', Saturn: 'వృద్ధ శ్రామికుడికి ఉపయోగపడే వస్తువు ఇవ్వండి.', Rahu: 'స్థానిక కుక్కల సంరక్షణ సంస్థకు తగిన ఆహారం అందించండి.', Ketu: 'స్థానిక కుక్కల సంరక్షణ సంస్థకు తగిన ఆహారం అందించండి.' },
     },
     hi: {
-      today: 'आज क्या करें', todayButton: 'आज पर जाएँ', focus: 'जिस ग्रह पर सावधानी का संकेत है',
-      temple: 'मंदिर जाएँ या घर पर करें',
+      todayButton: 'आज पर जाएँ', focus: 'जिस ग्रह पर सावधानी का संकेत है',
       temples: ['चाहें तो सूर्य मंदिर जाएँ; नहीं जा सकते तो सुबह घर से सूर्य को जल अर्पित करें।', 'चाहें तो शिव मंदिर जाएँ; नहीं जा सकते तो घर पर शांत मन से ॐ नमः शिवाय पढ़ें।', 'चाहें तो हनुमान मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी की मदद करें।', 'चाहें तो गणेश मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी को सीखने में मदद करें।', 'चाहें तो विष्णु मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी से भोजन बाँटें।', 'चाहें तो लक्ष्मी मंदिर जाएँ; नहीं जा सकते तो घर साफ रखें और आज का मंत्र पढ़ें।', 'चाहें तो शनि मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी बुज़ुर्ग या श्रमिक की मदद करें।'],
-      days: ['सूर्योदय के बाद कुछ देर बाहर रहें और एक स्पष्ट लक्ष्य तय करें।', 'घर में किसी से प्रेम से बात करें और विश्राम का समय रखें।', 'गुस्से में तुरंत जवाब न दें और किसी काम में सहायता करें।', 'महत्वपूर्ण संदेश फिर से जाँचें और किसी को सीखने में मदद करें।', 'शिक्षक या मार्गदर्शक को धन्यवाद दें और थोड़ा अध्ययन करें।', 'घर का एक हिस्सा साफ करें और अपनों से नरमी से बोलें।', 'किसी बुज़ुर्ग या श्रमिक की उपयोगी सहायता करें।'],
-      planets: { Sun: 'आपकी परंपरा में हो तो सूर्योदय के बाद सूर्य को जल अर्पित करें।', Mars: 'क्रोध में फैसला लेने से पहले थोड़ा ठहरें।', Mercury: 'संदेश या समझौता भेजने से पहले फिर जाँचें।', Jupiter: 'बड़े फैसले से पहले सोच समझकर सलाह लें।', Venus: 'रिश्तों में नरमी और खर्च में संयम रखें।', Saturn: 'काम नियमित करें और मेहनत करने वाले की मदद करें।', Rahu: 'जल्दबाजी या जोखिम से पहले तथ्यों की पुष्टि करें।', Ketu: 'धीरे चलें और कुछ समय शांत चिंतन करें।' },
+      remedies: [
+        ['स्नान के बाद सुबह सूर्य को जल अर्पित करें और चाहें तो आज का मंत्र 11 बार पढ़ें।', 'किसी ज़रूरतमंद को पीने का पानी या फल दें।'],
+        ['घर की परंपरा हो तो सिर धोकर शिव को जल अर्पित करें और सुरक्षित जगह दीपक जलाएँ।', 'सोमवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह अनिवार्य नहीं है।', 'किसी गौशाला में चारा पहुँचाएँ या दान करें।'],
+        ['स्नान के बाद हनुमान जी के सामने सुरक्षित जगह दीपक जलाएँ और चाहें तो मंत्र 11 बार पढ़ें।', 'मंगलवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह वैकल्पिक है।', 'किसी ज़रूरतमंद को भोजन दें।'],
+        ['स्नान के बाद गणेश जी को फूल चढ़ाएँ और घर में सुरक्षित जगह दीपक जलाएँ।', 'किसी ज़रूरतमंद विद्यार्थी को कॉपी या कलम दें।'],
+        ['विष्णु जी के लिए सुरक्षित जगह दीपक जलाएँ और चाहें तो आज का मंत्र 11 बार पढ़ें।', 'गुरुवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह वैकल्पिक है।', 'किसी को भोजन दें या अन्नदान में सहयोग करें।'],
+        ['पूजा की जगह साफ करें और लक्ष्मी जी के लिए सुरक्षित जगह दीपक जलाएँ।', 'आपकी परंपरा में शुक्रवार को सिर धोते हों तो पूजा से पहले ऐसा कर सकते हैं।', 'गौशाला को उचित चारा दें या वहाँ दान करें।'],
+        ['शनि देव के लिए सुरक्षित जगह दीपक जलाएँ और चाहें तो मंत्र 11 बार पढ़ें।', 'शनिवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह वैकल्पिक है।', 'स्थानीय कुत्ता बचाव संस्था को भोजन दें या किसी बुज़ुर्ग श्रमिक की मदद करें।'],
+      ],
+      planets: { Sun: 'सुबह सूर्य को जल अर्पित करें।', Moon: 'शिव मंदिर में या घर पर शिव को जल अर्पित करें।', Mars: 'हनुमान जी के सामने सुरक्षित जगह दीपक जलाएँ।', Mercury: 'किसी विद्यार्थी को कॉपी दान करें।', Jupiter: 'अन्नदान में एक भोजन का सहयोग दें।', Venus: 'किसी ज़रूरतमंद को साफ कपड़े दें।', Saturn: 'किसी बुज़ुर्ग श्रमिक को उपयोगी वस्तु दें।', Rahu: 'स्थानीय कुत्ता बचाव संस्था को उचित भोजन दें।', Ketu: 'स्थानीय कुत्ता बचाव संस्था को उचित भोजन दें।' },
     },
   };
   function openMonthGuide() {
@@ -4383,11 +4404,12 @@
       const careful = daily.rows.filter(planet => !planet.good);
       const planet = careful.find(item => MANTRA_PLANETS[item.name] === weekday) || careful[n % careful.length];
       const steps = el('ol', 'rashi-practice-steps');
-      steps.appendChild(el('li', null, actionCopy.days[weekday]));
-      steps.appendChild(el('li', null, planet ? `${actionCopy.focus}: ${bodyName(planet.name)}. ${actionCopy.planets[planet.name]}` : copy.step2));
-      steps.appendChild(el('li', null, `${copy.mantra}: ${state.lang === 'te' ? mantra.telugu : mantra.sanskrit}. ${copy.step3}`));
-      body.append(el('h4', null, `🪔 ${row.date === todayIso ? actionCopy.today : copy.steps}`), steps,
-        el('h4', null, `🛕 ${actionCopy.temple}`), el('p', null, actionCopy.temples[weekday]));
+      steps.appendChild(el('li', null, actionCopy.temples[weekday]));
+      for (const remedy of actionCopy.remedies[weekday]) steps.appendChild(el('li', null, remedy));
+      if (planet && MANTRA_PLANETS[planet.name] !== weekday && actionCopy.planets[planet.name]) {
+        steps.appendChild(el('li', null, `${actionCopy.focus}: ${bodyName(planet.name)} — ${actionCopy.planets[planet.name]}`));
+      }
+      body.append(el('h4', null, `🪔 ${copy.steps}`), steps);
       day.appendChild(body); wrapper.appendChild(day);
     }
     todayJump.addEventListener('click', () => { if (!todayCard) return; todayCard.open = true; try { todayCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_error) { /* optional */ } });
