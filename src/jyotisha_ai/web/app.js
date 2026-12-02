@@ -4088,7 +4088,8 @@
   // Four seconds into today's reading, a centred "see this week's too?" question. Yes goes to the pay screen.
   function scheduleWeekForecastPopup() {
     scheduleEngagementPopup('week', {
-      productId: RASHI_PAID.week, cooldownMs: 0,
+      productId: RASHI_PAID.week,
+      onceKey: () => `jyotisha.rashi-popup.v1:week:${weekForecastContext()}`,
       // Re-checked at fire time: by now the user may have left the screen or already bought the week.
       stillRelevant: () => currentPage === 'rashi' && state.rashiScreen === 'today' && !!state.rashiPick && !rashiForecastOpen('week'),
       text: weekAskText,
@@ -4098,7 +4099,8 @@
   // The month's forecast, offered on the week screen, or on today's screen once the week is already bought.
   function scheduleMonthForecastPopup() {
     scheduleEngagementPopup('month', {
-      productId: RASHI_PAID.month, cooldownMs: 0,
+      productId: RASHI_PAID.month,
+      onceKey: () => `jyotisha.rashi-popup.v1:month:${monthForecastContext()}`,
       stillRelevant: () => currentPage === 'rashi' && !!state.rashiPick && !rashiForecastOpen('month')
         && (state.rashiScreen === 'week' || (state.rashiScreen === 'today' && rashiForecastOpen('week'))),
       onAction: () => openRashiScreen('unlock-month'),
@@ -5205,9 +5207,12 @@
   function showEngagementPopup(id, config) {
     delete engagementPopupTimers[id];
     if ((!paidAddonsActive() && !config.free) || !config.stillRelevant() || engagementOpen) return;
+    const onceKey = config.onceKey && config.onceKey();
+    if (onceKey) try { if (window.localStorage.getItem(onceKey)) return; } catch (_error) { /* optional storage */ }
     const text = config.text ? config.text() : productAsk(config.productId);
     if (!text) return;
     engagementPopupLastShown[id] = Date.now();
+    if (onceKey) try { window.localStorage.setItem(onceKey, '1'); } catch (_error) { /* optional storage */ }
     if (id === 'monthguide') try { window.localStorage.setItem('jyotisha.month-guide-prompt.v1', String(Date.now())); } catch (_error) { /* optional */ }
     // A centred card: a sparkle, the line, and two small buttons. Yes opens the offer, No closes it.
     const words = { ...TOOLS_COPY.en.rashi, ...(toolText().rashi || {}) };
@@ -5223,6 +5228,7 @@
   }
   function scheduleEngagementPopup(id, config) {
     void loadProductTeasers();   // today's AI lines, ready by the time the pop-up shows
+    if (config.onceKey) try { if (window.localStorage.getItem(config.onceKey())) return; } catch (_error) { /* optional storage */ }
     const cooldown = config.cooldownMs === undefined ? ENGAGEMENT_POPUP_COOLDOWN_MS : config.cooldownMs;
     if (engagementPopupTimers[id] || Date.now() - (engagementPopupLastShown[id] || 0) < cooldown) return;
     engagementPopupTimers[id] = setTimeout(() => showEngagementPopup(id, config), ENGAGEMENT_POPUP_DELAY_MS);
