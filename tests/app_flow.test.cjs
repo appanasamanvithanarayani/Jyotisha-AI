@@ -1103,7 +1103,7 @@ test('the complete month guide is free for valued customers with every day and P
   storage.setItem('jyotisha.rashi.v1', '1');
   const monthDay = { date: '2026-12-01', moon_rashi_index: day.moon_rashi[0].index, planet_rashis: { Sun: 8, Mars: 4, Mercury: 7, Jupiter: 4, Venus: 7, Saturn: 12, Rahu: 11, Ketu: 5 },
     tithi_index: day.tithi[0].index, nakshatra_index: day.nakshatra[0].index, timings: day.timings };
-  const guideMonth = { ...month, year: 2026, month: 12, today_local_date: '2026-12-01', days: [monthDay, { ...monthDay, date: '2026-12-02' }] };
+  const guideMonth = { ...month, year: 2026, month: 12, today_local_date: '2026-12-01', days: [monthDay, { ...monthDay, date: '2026-12-02' }, { ...monthDay, date: '2026-12-05' }] };
   const payments = { provider: 'google_play', products: { monthly_complete_guide: { price_rs: 70, title: 'Complete Month Guide' } } };
   const app = boot({ storage, month: guideMonth, dayExtra: { today_local_date: '2026-12-01' }, payments, capacitor: { Plugins: { PlayBilling: rashiPlay() } } });
   await settle(); await settle();
@@ -1122,12 +1122,16 @@ test('the complete month guide is free for valued customers with every day and P
   assert.match(contents(homeCard(app, 'సంపూర్ణ నెలవారీ మార్గదర్శిని')), /₹70 → ఉచితం/);
   const guide = report.children[0].children.find(item => item.className === 'month-guide-days');
   const dailyCards = guide.children.filter(item => /^month-guide-day /.test(item.className || ''));
-  assert.equal(dailyCards.length, 2);
+  assert.equal(dailyCards.length, 3);
   assert.equal(dailyCards[0].open, true, 'today opens immediately');
   assert.notEqual(contents(dailyCards[0].children[1].children.at(-1)), contents(dailyCards[1].children[1].children.at(-1)), 'the daily action and mantra change with the day');
   assert.match(contents(dailyCards[0]), /హనుమాన్ ఆలయానికి/);
   assert.match(contents(dailyCards[1]), /గణేశుడి ఆలయానికి/);
   assert.match(contents(dailyCards[1]), /వెళ్లలేకపోతే/, 'an at-home alternative appears in the PDF-ready day card');
+  assert.match(contents(dailyCards[0]), /మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు/);
+  assert.match(contents(dailyCards[1]), /నోట్‌బుక్ లేదా పెన్నులు దానం/);
+  assert.match(contents(dailyCards[2]), /కుక్కల సంరక్షణ సంస్థ/);
+  assert.match(contents(dailyCards[2]), /దీపం వెలిగించి/);
 });
 
 test('free monthly Panchangam popup uses an AI line once per month and opens the guide without checkout', async () => {
