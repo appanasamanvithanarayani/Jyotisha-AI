@@ -1366,7 +1366,7 @@
     $('tool-grid').replaceChildren(
       section(sections.today || TOOLS_COPY.en.sections.today, [
         card('rashi', copy.rashi[0], live.rashi || copy.rashi[1], open('rashi'), { badge: text.daily || TOOLS_COPY.en.daily, premium }),
-        card('report', monthGuideCopy().title, monthGuideCopy().home, openMonthGuide, { emoji: '📘', badge: premium ? '₹70' : '', premium }),
+        card('report', monthGuideCopy().title, monthGuideCopy().home, openMonthGuide, { emoji: '📘', badge: monthGuideCopy().freeBadge }),
         card('mantra', mantraText().card[0], mantraText().card[1], openDailyMantra, { emoji: '🕉️' }),
         card('panchang', panchangCard[0], todayTithi || panchangCard[1], toPanchang),
         card('festivals', copy.festivals[0], live.festivals || copy.festivals[1], toFestivals),
@@ -4268,13 +4268,17 @@
       $('rashi-list').appendChild(card);
     }
   }
-  const MONTH_GUIDE_PRODUCT = 'monthly_complete_guide';
   const MONTH_GUIDE_WORDS = {
     en: { title: 'Complete Month Guide', home: 'Every day, good and avoid times, colors, mantras & remedies', intro: 'A personal month planner for your Moon sign and city. Open each date for clear steps.', prompt: 'Want your complete month guide with every day’s best and careful times, colors, mantras and remedies?', choose: 'Moon sign', signNote: 'Based on the selected Moon sign; city times follow your saved place.', offer: 'One ₹70 purchase opens this sign’s guide for the calendar month. Download it as a PDF.', included: 'Includes: month overview and life areas · every date’s rating · city based good and avoid times · planet changes · color, mantra, and remedy steps · PDF and an on-topic AI follow-up.', day: 'Day by day', good: 'Supportive', mixed: 'Mixed', caution: 'Take care', goodTime: 'Good time', avoid: 'Avoid starting important work', colour: 'Traditional weekday color', mantra: 'Mantra to read', why: 'Why this guidance', steps: 'Simple remedy steps', step1: 'Notice the day’s tone for your sign and plan important work with care.', step2: 'If you wish, wear or use the suggested color and do one kind act.', step3: 'Read the mantra at your own pace; repetition is optional.', note: 'These are traditional planning cues, not guaranteed outcomes. Muhurta times depend on your selected city. Abhijit is not shown on Wednesdays.', noTimes: 'Times unavailable for this place and date.', place: 'City', download: 'Download complete PDF', view: 'View guide', back: '‹ Home', timeNote: 'Abhijit / Vijaya are general Panchang windows. Rahu Kalam / Yamagandam are traditionally avoided for new starts; they are not personal predictions.' },
     te: { title: 'సంపూర్ణ నెలవారీ మార్గదర్శిని', home: 'ప్రతి రోజు సమయాలు, రంగులు, మంత్రాలు, పరిహారాలు', intro: 'మీ చంద్రరాశి, నగరం ప్రకారం నెల ప్రణాళిక. వివరాలకు రోజును తెరవండి.', prompt: 'నెలలో ప్రతి రోజూ మంచి, జాగ్రత్త సమయాలు, రంగులు, మంత్రాలు, పరిహారాలతో పూర్తి మార్గదర్శిని కావాలా?', choose: 'చంద్రరాశి', signNote: 'ఎంచుకున్న చంద్రరాశి ప్రకారం; సమయాలు మీ నగరం ప్రకారం.', offer: '₹70 ఒక్కసారి చెల్లిస్తే ఈ రాశికి ఈ నెల మొత్తం అందుబాటులో ఉంటుంది. PDFగా సేవ్ చేసుకోవచ్చు.', included: 'ఇందులో: నెల సారాంశం, జీవన అంశాలు · ప్రతి రోజు సూచన · నగరం ప్రకారం మంచి, జాగ్రత్త సమయాలు · గ్రహ మార్పులు · రంగు, మంత్రం, పరిహార దశలు · PDF, ఈ నివేదికపై AI ప్రశ్న.', day: 'రోజువారీ వివరాలు', good: 'అనుకూలం', mixed: 'మిశ్రమం', caution: 'జాగ్రత్త', goodTime: 'మంచి సమయం', avoid: 'ముఖ్యమైన పనుల ప్రారంభానికి నివారించాల్సిన సమయం', colour: 'ఆ రోజు సంప్రదాయ రంగు', mantra: 'చదవాల్సిన మంత్రం', why: 'ఈ సూచన ఎందుకు?', steps: 'సులభ పరిహారాలు', step1: 'మీ రాశికి ఆ రోజు సూచనను చూసి ముఖ్యమైన పనులను ఆలోచించి ప్లాన్ చేయండి.', step2: 'ఇష్టమైతే సూచించిన రంగును వాడండి; ఎవరికైనా సహాయం చేయండి.', step3: 'మీకు వీలైనంత మంత్రాన్ని చదవండి; జపాల సంఖ్య మీ ఇష్టం.', note: 'ఇవి సంప్రదాయ సూచనలు మాత్రమే; ఫలితానికి హామీ కాదు. సమయాలు ఎంచుకున్న నగరానికి సంబంధించినవి. బుధవారం అభిజిత్ చూపించము.', noTimes: 'ఈ నగరం, తేదీకి సమయాలు అందుబాటులో లేవు.', place: 'నగరం', download: 'పూర్తి PDF డౌన్‌లోడ్', view: 'మార్గదర్శిని చూడండి', back: '‹ హోమ్', timeNote: 'అభిజిత్ / విజయ సాధారణ పంచాంగ సమయాలు. రాహుకాలం / యమగండం కొత్త పనుల ప్రారంభానికి సంప్రదాయంగా నివారిస్తారు; ఇవి వ్యక్తిగత జోస్యం కాదు.' },
     hi: { title: 'पूरे महीने की मार्गदर्शिका', home: 'हर दिन के समय, रंग, मंत्र और उपाय', intro: 'आपकी चंद्र राशि और शहर के अनुसार महीने की योजना। विवरण के लिए दिन खोलें।', prompt: 'हर दिन के अच्छे और सावधानी के समय, रंग, मंत्र और उपाय वाली पूरी महीने की मार्गदर्शिका देखें?', choose: 'चंद्र राशि', signNote: 'चुनी हुई चंद्र राशि के अनुसार; समय आपके शहर के हैं।', offer: '₹70 में इस राशि के लिए पूरा कैलेंडर महीना खुलता है। PDF सहेजें।', included: 'इसमें: महीने का सार और जीवन क्षेत्र · हर तारीख की स्थिति · शहर के अच्छे और सावधानी के समय · ग्रह बदलाव · रंग, मंत्र और उपाय · PDF और इस रिपोर्ट पर AI सवाल।', day: 'हर दिन', good: 'अनुकूल', mixed: 'मिश्रित', caution: 'सावधानी', goodTime: 'अच्छा समय', avoid: 'नया महत्वपूर्ण काम शुरू करने से बचें', colour: 'वार का पारंपरिक रंग', mantra: 'पढ़ने का मंत्र', why: 'यह सुझाव क्यों', steps: 'सरल उपाय', step1: 'अपनी राशि के दिन का संकेत देखकर जरूरी काम सोच समझकर तय करें।', step2: 'चाहें तो सुझाया रंग अपनाएँ और किसी की मदद करें।', step3: 'अपनी सुविधा से मंत्र पढ़ें; जप की संख्या वैकल्पिक है।', note: 'ये पारंपरिक संकेत हैं, पक्के नतीजे नहीं। समय चुने हुए शहर के लिए हैं। बुधवार को अभिजित नहीं दिखाया जाता।', noTimes: 'इस शहर और तारीख के लिए समय उपलब्ध नहीं हैं।', place: 'शहर', download: 'पूरा PDF डाउनलोड करें', view: 'मार्गदर्शिका देखें', back: '‹ होम', timeNote: 'अभिजित / विजय सामान्य पंचांग समय हैं। राहुकाल / यमगंड नए काम के लिए पारंपरिक रूप से टाले जाते हैं; व्यक्तिगत भविष्यवाणी नहीं।' },
   };
-  const monthGuideCopy = () => MONTH_GUIDE_WORDS[state.lang] || MONTH_GUIDE_WORDS.en;
+  const MONTH_GUIDE_FREE = {
+    en: { freeBadge: '₹70 → Free', prompt: 'As a valued customer, your ₹70 Complete Month Guide is free right now. Want to see it?', offer: 'You are a valued Jyotirmaya customer. We are offering this ₹70 Complete Month Guide to you for free right now. Open every day and save the full PDF.', included: 'Your free guide includes the month overview, each day’s good and careful times, color, mantra and remedy steps, and a downloadable PDF.' },
+    te: { freeBadge: '₹70 → ఉచితం', prompt: 'మీరు మా విలువైన కస్టమర్. ₹70 విలువైన సంపూర్ణ నెలవారీ మార్గదర్శిని ప్రస్తుతం మీకు ఉచితం. చూడాలా?', offer: 'మీరు మా విలువైన కస్టమర్. ₹70 విలువైన ఈ సంపూర్ణ నెలవారీ మార్గదర్శిని ప్రస్తుతం మీకు ఉచితంగా అందిస్తున్నాం. ప్రతి రోజు వివరాలు చూడండి, పూర్తి PDFని డౌన్‌లోడ్ చేసుకోండి.', included: 'మీ ఉచిత గైడ్‌లో నెల సారాంశం, ప్రతి రోజు మంచి మరియు జాగ్రత్త సమయాలు, రంగు, మంత్రం, పరిహార దశలు, డౌన్‌లోడ్ చేసుకునే PDF ఉంటాయి.' },
+    hi: { freeBadge: '₹70 → मुफ़्त', prompt: 'आप हमारे मूल्यवान ग्राहक हैं। ₹70 की पूरे महीने की मार्गदर्शिका अभी आपके लिए मुफ़्त है। देखना चाहेंगे?', offer: 'आप हमारे मूल्यवान ग्राहक हैं। ₹70 की यह पूरे महीने की मार्गदर्शिका अभी आपके लिए मुफ़्त है। हर दिन का विवरण देखें और पूरा PDF सहेजें।', included: 'मुफ़्त गाइड में महीने का सार, हर दिन के अच्छे और सावधानी के समय, रंग, मंत्र, उपाय और डाउनलोड करने योग्य PDF है।' },
+  };
+  const monthGuideCopy = () => ({ ...(MONTH_GUIDE_WORDS[state.lang] || MONTH_GUIDE_WORDS.en), ...(MONTH_GUIDE_FREE[state.lang] || MONTH_GUIDE_FREE.en) });
   const MONTH_GUIDE_ACTIONS = {
     en: {
       today: 'What to do today', todayButton: 'Jump to today', focus: 'Planet to take care with',
@@ -4292,7 +4296,6 @@
       planets: { Sun: 'आपकी परंपरा में हो तो सूर्योदय के बाद सूर्य को जल अर्पित करें।', Mars: 'क्रोध में फैसला लेने से पहले थोड़ा ठहरें।', Mercury: 'संदेश या समझौता भेजने से पहले फिर जाँचें।', Jupiter: 'बड़े फैसले से पहले सोच समझकर सलाह लें।', Venus: 'रिश्तों में नरमी और खर्च में संयम रखें।', Saturn: 'काम नियमित करें और मेहनत करने वाले की मदद करें।', Rahu: 'जल्दबाजी या जोखिम से पहले तथ्यों की पुष्टि करें।', Ketu: 'धीरे चलें और कुछ समय शांत चिंतन करें।' },
     },
   };
-  const monthGuideContext = () => `${state.view.year}-${String(state.view.month).padStart(2, '0')}-${state.rashiPick || 'all'}`;
   function openMonthGuide() {
     const today = state.todayIso || localIso(new Date());
     if (state.view.year !== Number(today.slice(0, 4)) || state.view.month !== Number(today.slice(5, 7))) {
@@ -4301,14 +4304,13 @@
     showPage('report'); renderMonthGuide();
   }
   function scheduleMonthGuidePopup() {
-    if (!productOffered(MONTH_GUIDE_PRODUCT)) return;
     let last = 0;
     try { last = Number(window.localStorage.getItem('jyotisha.month-guide-prompt.v1') || 0); } catch (_error) { /* optional */ }
     if (Date.now() - last < 86400000) return;
     scheduleEngagementPopup('monthguide', {
-      productId: MONTH_GUIDE_PRODUCT, cooldownMs: 86400000,
+      free: true, cooldownMs: 86400000,
       text: () => monthGuideCopy().prompt,
-      stillRelevant: () => (currentPage === 'chat' || currentPage === 'kundli') && !hasEntitlement(MONTH_GUIDE_PRODUCT, monthGuideContext()),
+      stillRelevant: () => currentPage === 'chat' || currentPage === 'kundli',
       onAction: openMonthGuide,
     });
   }
@@ -4323,12 +4325,7 @@
     picker.value = String(state.rashiPick); picker.addEventListener('change', () => { state.rashiPick = Number(picker.value); renderMonthGuide(); });
     sign.append(picker); reportHost.append(sign, el('p', 'muted-note', `${copy.signNote} ${copy.place}: ${state.city || '—'}`));
     const title = `${copy.title} · ${signName(state.rashiPick)} · ${calendarUI.monthTitle(state.view.year, state.view.month, state.lang)}`;
-    if (productOffered(MONTH_GUIDE_PRODUCT) && !hasEntitlement(MONTH_GUIDE_PRODUCT, monthGuideContext())) {
-      reportHost.append(el('p', 'month-guide-offer', copy.offer), el('p', 'muted-note', copy.included));
-      const pay = el('button', 'cute-btn', `${paidCopy(MONTH_GUIDE_PRODUCT).button} · ${productPrice(MONTH_GUIDE_PRODUCT)}`); pay.type = 'button';
-      pay.addEventListener('click', async () => { pay.disabled = true; const ok = await purchaseProduct(MONTH_GUIDE_PRODUCT, monthGuideContext()); pay.disabled = false; if (ok) { clearPurchaseResume(MONTH_GUIDE_PRODUCT); renderMonthGuide(); } });
-      reportHost.appendChild(pay); return;
-    }
+    reportHost.append(el('p', 'month-guide-offer', copy.offer), el('p', 'muted-note', copy.included));
     const month = state.month;
     if (!month || month.year !== state.view.year || month.month !== state.view.month) {
       const key = `${state.city}|${state.view.year}-${state.view.month}`;
@@ -4386,12 +4383,7 @@
       body.append(el('h4', null, `🪔 ${row.date === todayIso ? actionCopy.today : copy.steps}`), steps); day.appendChild(body); wrapper.appendChild(day);
     }
     todayJump.addEventListener('click', () => { if (!todayCard) return; todayCard.open = true; try { todayCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_error) { /* optional */ } });
-    reportHost.append(wrapper, el('p', 'muted-note', copy.note), paidDownloadButton(title, () => [head, wrapper]),
-      paidContextAskButton(MONTH_GUIDE_PRODUCT, monthGuideContext, () => [
-        `Complete guide for ${signName(state.rashiPick)} in ${state.city}, ${state.view.year}-${state.view.month}. ${outline.verdict}`,
-        `${outline.best}; ${outline.care}`.slice(0, 700),
-        `Daily ratings: ${outline.strip.map(item => `${item.date}:${item.tone}`).join(', ')}`.slice(0, 700),
-      ]));
+    reportHost.append(wrapper, el('p', 'muted-note', copy.note), paidDownloadButton(title, () => [head, wrapper]));
   }
   function renderRashi() {
     $('rashi-list').replaceChildren();
@@ -5103,7 +5095,7 @@
   const dayPassKey = productId => `jyotisha.daypass.v1:${productId}`;
   // Questions are counted. Weekly/monthly Rashiphal use their own content period instead: one payment opens the
   // current Monday-Sunday edition or calendar-month edition, then the next edition asks again.
-  const NO_DAY_PASS = new Set(['ai_questions_5', 'rashiphal_forecast_7d', 'rashiphal_forecast_month', 'monthly_complete_guide']);
+  const NO_DAY_PASS = new Set(['ai_questions_5', 'rashiphal_forecast_7d', 'rashiphal_forecast_month']);
   const dayPassActive = productId => { if (NO_DAY_PASS.has(productId)) return false; try { return window.localStorage.getItem(dayPassKey(productId)) === localIso(new Date()); } catch (_error) { return false; } };
   // Payments made today before day passes existed (their context starts with today's date) count as today's pass.
   const DAY_PASS_LAUNCH_DAY = '2026-12-01';
@@ -5212,12 +5204,12 @@
   let engagementOpen = null;   // never two pop-ups on top of each other
   function showEngagementPopup(id, config) {
     delete engagementPopupTimers[id];
-    if (!paidAddonsActive() || !config.stillRelevant() || engagementOpen) return;
+    if ((!paidAddonsActive() && !config.free) || !config.stillRelevant() || engagementOpen) return;
     const text = config.text ? config.text() : productAsk(config.productId);
     if (!text) return;
     engagementPopupLastShown[id] = Date.now();
     if (id === 'monthguide') try { window.localStorage.setItem('jyotisha.month-guide-prompt.v1', String(Date.now())); } catch (_error) { /* optional */ }
-    // A centred card: a sparkle, the line, and two small buttons. Yes goes to the payment, No just closes it.
+    // A centred card: a sparkle, the line, and two small buttons. Yes opens the offer, No closes it.
     const words = { ...TOOLS_COPY.en.rashi, ...(toolText().rashi || {}) };
     const overlay = el('div', 'update-popup engagement-confirm'), card = el('div', 'update-popup-card');
     const gone = () => { engagementOpen = null; try { document.body.removeChild(overlay); } catch (_error) { /* already gone */ } };
@@ -5255,7 +5247,7 @@
       resume.palm = { hand: palmState.hand, reading: palmState.reading, status: palmState.status,
         preview: typeof palmState.preview === 'string' && palmState.preview.length < 900000 ? palmState.preview : null,
         linesImage: typeof palmState.linesImage === 'string' && palmState.linesImage.length < 1500000 ? palmState.linesImage : null };
-    } else if (productId === 'rashiphal_forecast_7d' || productId === 'rashiphal_forecast_month' || productId === 'monthly_complete_guide') {
+    } else if (productId === 'rashiphal_forecast_7d' || productId === 'rashiphal_forecast_month') {
       resume.rashi = { selectedDate: state.selectedDate, rashiPick: state.rashiPick || null, view: { year: state.view.year, month: state.view.month } };
     } else if (productId === 'tarot_detailed' && tarot.chosen && tarot.chosen.length === 3) {
       resume.tarot = { topic: tarot.topic, spread: tarot.spread, chosen: tarot.chosen, reading: tarot.reading === undefined ? null : tarot.reading };
@@ -5286,11 +5278,6 @@
       palmState.linesImage = typeof resume.palm.linesImage === 'string' && resume.palm.linesImage.startsWith('data:image/') ? resume.palm.linesImage : null;
       palmState.linesStatus = palmState.linesImage ? 'ok' : '';
       showPage('palm'); renderPalm();
-    } else if (productId === 'monthly_complete_guide' && resume.rashi) {
-      const view = resume.rashi.view;
-      if (Number.isInteger(resume.rashi.rashiPick) && resume.rashi.rashiPick >= 1 && resume.rashi.rashiPick <= 12) state.rashiPick = resume.rashi.rashiPick;
-      if (view && Number.isInteger(view.year) && Number.isInteger(view.month) && view.month >= 1 && view.month <= 12) state.view = { year: view.year, month: view.month };
-      showPage('report'); renderMonthGuide();
     } else if ((productId === 'rashiphal_forecast_7d' || productId === 'rashiphal_forecast_month') && resume.rashi) {
       const kind = productId === 'rashiphal_forecast_month' ? 'month' : 'week', view = resume.rashi.view;
       if (/^\d{4}-\d{2}-\d{2}$/.test(resume.rashi.selectedDate || '')) state.selectedDate = resume.rashi.selectedDate;
@@ -5489,11 +5476,6 @@
         te: 'ఒక్కసారి చెల్లిస్తే ఈ నెల ముగిసే వరకు మళ్లీ చెల్లించకుండా చూడండి',
         hi: 'एक बार भुगतान करें और इस महीने के अंत तक बिना दोबारा भुगतान के देखें',
         en: 'Pay once and view it until this month ends, without paying again',
-      },
-      monthly_complete_guide: {
-        te: 'ఈ చంద్రరాశి కోసం ఈ నెల ముగిసే వరకు మళ్లీ చెల్లించకుండా చూడండి',
-        hi: 'इस चंद्र राशि के लिए महीने के अंत तक दोबारा भुगतान किए बिना देखें',
-        en: 'Pay once to view this Moon sign’s complete guide until this month ends',
       },
     }[productId];
     const localized = {
@@ -5873,7 +5855,6 @@
     tarot_detailed: /\b(tarot|card|spread|past card|present card|future card)\b|టారో|కార్డు|భూత|వర్తమాన|భవిష్య|टैरो|कार्ड/i,
     rashiphal_forecast_7d: /\b(rashiphal|horoscope|forecast|this week|weekly|seven days|7 days)\b|రాశిఫల|ఈ వారం|వారపు|ఏడు రోజ|राशिफल|इस सप्ताह|साप्ताहिक|सात दिन/i,
     rashiphal_forecast_month: /\b(rashiphal|horoscope|forecast|this month|monthly)\b|రాశిఫల|ఈ నెల|నెలవారీ|राशिफल|इस महीने|मासिक/i,
-    monthly_complete_guide: /\b(month|monthly|guide|time|mantra|remedy|color|colour|forecast)\b|నెల|సమయ|మంత్ర|పరిహార|రంగు|महीन|समय|मंत्र|उपाय|रंग/i,
     kundli_complete: /\b(kundli|birth chart|natal chart|planet|house|lagna|dasha|navamsa)\b|కుండలి|జాతకం|గ్రహ|భావ|లగ్న|దశ|నవాంశ|कुंडली|जन्मपत्री|ग्रह|भाव|लग्न|दशा|नवांश/i,
     kundli_doshas: /\b(dosha|remedy|manglik|kaal sarp|pitru)\b|దోష|పరిహార|మాంగళిక|కాలసర్ప|పితృ|दोष|उपाय|मांगलिक|कालसर्प|पितृ/i,
     sign_match_full: /\b(sign match|compatibility|zodiac match|relationship match)\b|రాశి జోడీ|అనుకూలత|राशि मिलान|अनुकूलता/i,
