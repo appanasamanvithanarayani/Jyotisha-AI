@@ -19,6 +19,13 @@ def test_catalog_contains_the_approved_products_and_prices() -> None:
     }
 
 
+def test_admin_switch_hides_a_play_product_without_changing_its_store_price(monkeypatch) -> None:
+    monkeypatch.setattr(play_billing.store, "value", lambda name, default="": "0" if name == "JYOTISHA_PRODUCT_PALM_DETAILED_ON" else "27" if name == "JYOTISHA_PRODUCT_TAROT_DETAILED_RS" else default)
+    catalog = play_billing.public_config()["products"]
+    assert "palm_detailed" not in catalog
+    assert catalog["tarot_detailed"]["price_rs"] == 5
+
+
 def test_verification_is_off_without_server_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("JYOTISHA_PLAY_BILLING", "1")
     monkeypatch.setattr(play_billing, "_credentials", lambda: None)

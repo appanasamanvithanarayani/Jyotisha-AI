@@ -54,12 +54,13 @@ def price_paise_for(key: str) -> int:
     """Price in paise for either a legacy feature (chat_bonus/unlock) or a named product id."""
     if key in FEATURES:
         return price_paise(key)
-    return play_billing.PRODUCTS[key]["price_rs"] * 100
+    return play_billing.razorpay_price(key) * 100
 
 
 def product_catalog() -> dict:
     """The same named one-time products Play Billing sells, for display when Razorpay is the active provider."""
-    return {key: dict(value) for key, value in play_billing.PRODUCTS.items()}
+    return {key: {**value, "price_rs": play_billing.razorpay_price(key)}
+            for key, value in play_billing.PRODUCTS.items() if play_billing.product_enabled(key)}
 
 
 def _ledger_path() -> Path:
@@ -105,6 +106,8 @@ def create_order(payload: object) -> dict:
     if not isinstance(payload, dict):
         raise ValueError("JSON object required")
     key = _purchase_key(payload)
+    if key not in FEATURES and not play_billing.product_enabled(key):
+        raise ValueError("this feature is currently free; no payment is required")
     context_id = payload.get("context_id", "")
     if not isinstance(context_id, str) or len(context_id) > 160:
         raise ValueError("invalid purchase context")

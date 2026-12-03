@@ -1214,6 +1214,39 @@ test('Rashiphal opens on the sign grid with your sign chosen and one "see today"
   assert.deepEqual(JSON.parse(storage.getItem('jyotisha.rating.v1')), { completed: 1, lastFeature: 'rashiphal' }, 'finishing today’s reading counts toward the rating prompt');
 });
 
+test('turning off a named add-on removes its checkout while other paid products stay available', async () => {
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.rashi.v1', '1');
+  const app = boot({ storage, payments: { provider: 'google_play', products: {
+    tarot_detailed: { price_rs: 5, title: 'Detailed Tarot' },
+  } }, capacitor: { Plugins: { PlayBilling: rashiPlay() } } });
+  await settle(); await settle();
+  homeCard(app, 'Rashiphal').listeners.click(); await settle(); seeToday(app); await settle();
+  app.element('rashi-list').children.at(-1).children[1].children[0].listeners.click(); await settle();
+  assert.ok(!app.element('rashi-reading').children.some(item => /rashi-unlock/.test(item.className || '')), 'weekly reading opens without a payment prompt');
+  assert.ok(!app.requests.some(item => item.url === '/api/payment/create-order'));
+});
+
+test('an admin-disabled detailed Kundli uses a rewarded ad instead of a payment', async () => {
+  const ad = fakeRewardedAdMob();
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
+  const app = boot({ storage, birth: syntheticBirth, appAds: rewardedConfig,
+    payments: { provider: 'google_play', products: { tarot_detailed: { price_rs: 5 } } },
+    capacitor: { Plugins: { AdMob: ad.plugin, PlayBilling: rashiPlay() } } });
+  await settle(); await settle();
+  app.element('menu-btn').listeners.click();
+  app.element('side-list').children.find(item => item.children[1].textContent === 'Jathakam').listeners.click();
+  app.element('kundli-menu').children[7].listeners.click();
+  const offer = app.element('kundli-report').children.find(item => item.className === 'premium-offer');
+  assert.ok(offer && offer.children[0].textContent.includes('ad'));
+  offer.children[0].listeners.click();
+  await earnReward(ad);
+  assert.ok(!app.element('kundli-report').children.some(item => item.className === 'premium-offer'), 'the ad opens the report without a payment offer');
+  assert.ok(app.element('kundli-report').children.length >= 4);
+  assert.ok(!app.requests.some(item => item.url === '/api/payment/create-order'));
+});
+
 test('weekly and monthly Rashiphal payments stay open only for their calendar content window', async () => {
   const weeklyStorage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   weeklyStorage.setItem('jyotisha.rashi.v1', '1');

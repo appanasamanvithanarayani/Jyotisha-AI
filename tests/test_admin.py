@@ -13,6 +13,16 @@ from jyotisha_ai.webapp import LocalServer, _app_ads, _notice
 PASSWORD = "a-long-test-password"
 
 
+def test_each_named_product_has_an_admin_switch_and_razorpay_price():
+    settings = {item["key"]: item for item in store.describe()}
+    for product, _label, default_price in store.FEATURE_PRODUCTS:
+        prefix = f"JYOTISHA_PRODUCT_{product.upper()}"
+        assert settings[f"{prefix}_ON"]["group"] == "Payments"
+        assert settings[f"{prefix}_ON"]["kind"] == "bool"
+        assert settings[f"{prefix}_RS"]["kind"] == "int"
+        assert settings[f"{prefix}_RS"]["default"] == str(default_price)
+
+
 @pytest.fixture
 def panel(monkeypatch):
     monkeypatch.setenv("JYOTISHA_ADMIN_PASSWORD", PASSWORD)

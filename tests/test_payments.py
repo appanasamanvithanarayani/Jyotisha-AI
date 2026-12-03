@@ -84,6 +84,24 @@ def test_product_catalog_mirrors_play_billing_for_display_when_razorpay_is_activ
     assert payments.product_catalog()["palm_detailed"]["price_rs"] == 5
 
 
+def test_admin_controls_each_razorpay_product_and_disabled_items_cannot_be_ordered(monkeypatch):
+    configure(monkeypatch)
+    original = payments.store.value
+    def selected(name, default=""):
+        if name == "JYOTISHA_PRODUCT_PALM_DETAILED_ON":
+            return "0"
+        if name == "JYOTISHA_PRODUCT_TAROT_DETAILED_RS":
+            return "27"
+        return original(name, default)
+    monkeypatch.setattr(payments.store, "value", selected)
+    catalog = payments.product_catalog()
+    assert "palm_detailed" not in catalog
+    assert catalog["tarot_detailed"]["price_rs"] == 27
+    assert payments.price_paise_for("tarot_detailed") == 2700
+    with pytest.raises(ValueError, match="no payment is required"):
+        payments.create_order({"product_id": "palm_detailed"})
+
+
 def test_create_order_also_accepts_a_named_product_id_priced_from_the_play_billing_catalog(monkeypatch):
     configure(monkeypatch)
     seen = {}

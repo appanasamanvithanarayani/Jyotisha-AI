@@ -230,7 +230,7 @@ def _app_ads() -> dict | None:
 
 def _paid_questions_on() -> bool:
     """AI questions are counted on the server whenever paid add-ons are on (Play Billing or Razorpay)."""
-    return play_billing.enabled() or payments.enabled()
+    return (play_billing.enabled() or payments.enabled()) and play_billing.product_enabled(chat_quota.PRODUCT_ID)
 
 
 def _payments_config() -> dict | None:

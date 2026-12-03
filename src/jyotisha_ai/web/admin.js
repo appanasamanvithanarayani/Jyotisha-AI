@@ -415,6 +415,7 @@
     intro(view, group, `${items.length} live setting${items.length === 1 ? '' : 's'}. Saved changes apply immediately and are recorded in the change log.`);
     const panel = el('div', 'panel'); panel.appendChild(el('h2', null, group));
     panel.appendChild(el('p', 'hint', 'Changes apply immediately, no restart. “Server” means the value comes from the server’s .env file until you change it here.'));
+    if (group === 'Payments') panel.appendChild(el('p', 'hint', 'Each paid-access switch and Razorpay price below controls one add-on. Off removes its payment prompt; the app follows its existing free or rewarded-ad flow. For Google Play purchases, update the actual price in Play Console. Existing verified purchases remain valid.'));
     const inputs = {};
     items.forEach(item => {
       const field = el('div', 'field');
