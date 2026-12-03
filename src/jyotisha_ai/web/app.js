@@ -4679,7 +4679,13 @@
     const actionCopy = MONTH_GUIDE_ACTIONS[state.lang] || MONTH_GUIDE_ACTIONS.en;
     const todayIso = state.todayIso || localIso(new Date());
     const todayJump = el('button', 'cute-btn soft month-guide-today', actionCopy.todayButton); todayJump.type = 'button';
-    let todayCard = null;
+    const dayCards = new Map();
+    const jumpToDay = iso => {
+      const card = dayCards.get(iso);
+      if (!card) return;
+      card.open = true;
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_error) { /* optional */ }
+    };
     if (days.some(row => row.date === todayIso)) wrapper.appendChild(todayJump);
     const outlines = chartUI.monthOutlook(days.map(row => ({ date: row.date, moon_rashi: [{ index: row.moon_rashi_index }], planet_rashis: row.planet_rashis })), state.lang, iso => iso.slice(8));
     const outline = outlines[state.rashiPick - 1];
@@ -4687,7 +4693,13 @@
     forecast.append(el('h3', null, { te: 'ఈ నెల రాశిఫలం', hi: 'इस महीने का राशिफल', en: 'This month’s Rashiphal' }[state.lang]),
       el('p', 'rashi-verdict', outline.verdict));
     const forecastDays = el('div', 'month-strip');
-    for (const day of outline.strip) { const cell = el('span', `month-day ${day.tone}`); cell.append(el('b', null, day.label), el('i', null, tinted(day.tone))); forecastDays.appendChild(cell); }
+    outline.strip.forEach((day, index) => {
+      const iso = days[index].date;
+      const cell = el('button', `month-day month-guide-date ${day.tone}`); cell.type = 'button';
+      cell.setAttribute('aria-label', `${calendarUI.formatDate(state.lang, iso, 'dayMonth')} · ${copy.day}`);
+      cell.append(el('b', null, day.label), el('i', null, tinted(day.tone)));
+      cell.addEventListener('click', () => jumpToDay(iso)); forecastDays.appendChild(cell);
+    });
     forecast.append(forecastDays, el('p', null, outline.best), el('p', null, outline.care), areaBlock(outline.areas));
     const planets = el('ul', 'rashi-planets');
     for (const row of outline.slowRows) planets.appendChild(el('li', row.good ? 'ok' : 'no', row.text));
@@ -4700,7 +4712,7 @@
     for (let n = 0; n < days.length; n += 1) {
       const row = days[n], weekday = new Date(`${row.date}T12:00:00Z`).getUTCDay(), mantra = MANTRAS[weekday], tone = outline.strip[n].tone;
       const day = el('details', `month-guide-day ${tone}`), summary = el('summary');
-      if (row.date === todayIso) { day.open = true; todayCard = day; }
+      if (row.date === todayIso) day.open = true;
       summary.append(el('b', null, calendarUI.formatDate(state.lang, row.date, 'dayMonth')), el('span', `guide-tone ${tone}`, `${tinted(tone)} ${copy[tone]}`)); day.appendChild(summary);
       const body = el('div', 'month-guide-day-body'), time = row.timings || {}, range = span => Array.isArray(span) ? `${clock(span[0], row.date)} – ${clock(span[1], row.date)}` : '';
       const good = [weekday === 3 ? null : time.abhijit && `${t('abhijit')}: ${range(time.abhijit)}`, time.vijaya_muhurta && `${t('vijaya')}: ${range(time.vijaya_muhurta)}`].filter(Boolean);
@@ -4721,9 +4733,9 @@
         steps.appendChild(el('li', null, `${actionCopy.focus}: ${bodyName(planet.name)} — ${actionCopy.planets[planet.name]}`));
       }
       body.append(el('h4', null, `🪔 ${copy.steps}`), steps);
-      day.appendChild(body); wrapper.appendChild(day);
+      day.appendChild(body); wrapper.appendChild(day); dayCards.set(row.date, day);
     }
-    todayJump.addEventListener('click', () => { if (!todayCard) return; todayCard.open = true; try { todayCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_error) { /* optional */ } });
+    todayJump.addEventListener('click', () => jumpToDay(todayIso));
     reportHost.append(wrapper, el('p', 'muted-note', copy.note), paidDownloadButton(title, () => [head, wrapper]));
   }
   function renderRashi() {
