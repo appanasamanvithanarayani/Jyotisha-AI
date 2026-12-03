@@ -12,6 +12,7 @@ import hmac
 import ipaddress
 import html
 import json
+import sqlite3
 import math
 import re
 import time as clock_time
@@ -21,11 +22,11 @@ import os
 from pathlib import Path
 import secrets
 from threading import Timer
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import urllib.error
 import urllib.request
 
-from jyotisha_ai import admin, assistant, chakra_forecast, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot
+from jyotisha_ai import activity_ledger, admin, assistant, chakra_forecast, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot
 from jyotisha_ai.ayanamsha import AyanamshaUnavailableError, TRUE_METHOD_ID, true_lahiri_for_utc
 from jyotisha_ai.birth_resolution import BirthResolutionError, _approved_catalog, _matching_places, _pinned_zone, nearby_place, resolve_birth, suggest_places
 from jyotisha_ai.chart import calculate_chart
@@ -279,14 +280,14 @@ def _privacy_ads_item() -> str:
     if not _adsense_client() and _app_ads():
         return ("<li><b>Advertising.</b> The Android app shows ads from Google AdMob. Google and its partners may use an advertising identifier or similar technologies "
                 "to serve and measure ads and, where you agree, to personalise them. You can reset or opt out of ad personalisation in your Android settings "
-                "(Settings → Google → Ads), and manage consent in the app when asked. We do not run our own analytics and do not sell data. Our hosting provider may keep "
+                "(Settings → Google → Ads), and manage consent in the app when asked. We also keep the first-party activity history described below and do not sell data. Our hosting provider may keep "
                 "standard technical request records (such as IP address and time) for a short period for security.</li>")
     if not _adsense_client():
-        return "<li>We do not run advertising or analytics and do not sell data. Our hosting provider may keep standard technical request records (such as IP address and time) for a short period for security.</li>"
+        return "<li>We do not run advertising or sell data. We keep the first-party activity history described below. Our hosting provider may keep standard technical request records (such as IP address and time) for a short period for security.</li>"
     return ("<li><b>Advertising.</b> This site shows ads from Google AdSense. Google and its partners may use cookies or similar technologies to serve and measure ads, "
             "and, where you agree, to personalise them. You can manage this through the consent message shown to you, and see or change your ad settings at "
             "<a href=\"https://adssettings.google.com\">adssettings.google.com</a>; see also <a href=\"https://policies.google.com/technologies/ads\">how Google uses data from sites that use its services</a>. "
-            "We do not run our own analytics and do not sell data. Our hosting provider may keep standard technical request records (such as IP address and time) for a short period for security.</li>")
+            "We keep the first-party activity history described below and do not sell data. Our hosting provider may keep standard technical request records (such as IP address and time) for a short period for security.</li>")
 
 
 def _asset_links() -> list | None:
@@ -925,6 +926,12 @@ class LocalHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _json(self, status: int, data: object, extra_headers: dict[str, str] | None = None) -> None:
+        if getattr(self, "_activity_path", ""):
+            try:
+                activity_ledger.api_result(self._activity_device, self._activity_path, getattr(self, "_activity_payload", None),
+                                           data, status, round((clock_time.monotonic() - self._activity_at) * 1000))
+            except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
+                print(f"activity ledger write failed: {type(exc).__name__}")
         self._send(status, json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8"), "application/json; charset=utf-8", extra_headers)
 
     # ------------------------------------------------------------------ admin panel (needs JYOTISHA_ADMIN_PASSWORD)
@@ -975,6 +982,12 @@ class LocalHandler(BaseHTTPRequestHandler):
             self._send(200, files("jyotisha_ai.web").joinpath("admin.js").read_bytes(), "application/javascript; charset=utf-8", no_index)
         elif not self._admin_signed_in():
             self._json(401, {"error": "sign in required"}, no_index)
+        elif path == "/api/admin/activity":
+            query = parse_qs(urlsplit(self.path).query)
+            try:
+                self._json(200, activity_ledger.snapshot(query.get("device", [""])[0], 100), no_index)
+            except ValueError as exc:
+                self._json(400, {"error": str(exc)}, no_index)
         else:
             self._json(200, self._admin_state(), no_index)
 
@@ -1070,7 +1083,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             return
         if self._limited(path):
             return
-        if path in ("/admin", "/admin.js", "/api/admin/state"):
+        if path in ("/admin", "/admin.js", "/api/admin/state", "/api/admin/activity"):
             self._admin_get(path)
             return
         if path == "/":
@@ -1232,6 +1245,10 @@ class LocalHandler(BaseHTTPRequestHandler):
         if not self._authorized():
             return
         path = urlsplit(self.path).path
+        if not path.startswith("/api/admin/"):
+            self._activity_path = path
+            self._activity_at = clock_time.monotonic()
+            self._activity_device = activity_ledger.device_key(self.headers.get("X-Jyotisha-Device"), self._visitor())
         observed_feature = OBSERVABILITY_ROUTES.get(path)
         observed_at = clock_time.monotonic()
 
@@ -1239,7 +1256,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             if observed_feature:
                 store.analytics.observe(self._visitor(), observed_feature, success, round((clock_time.monotonic() - observed_at) * 1000))
 
-        if path not in ("/api/chart", "/api/birth-chart", "/api/chakra-forecast", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/palm-lines", "/api/paid-report", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/chat-quota", "/api/usage", "/api/install", "/api/ad-event") and not path.startswith("/api/admin/"):
+        if path not in ("/api/chart", "/api/birth-chart", "/api/chakra-forecast", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/palm-lines", "/api/paid-report", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/chat-quota", "/api/usage", "/api/install", "/api/ad-event", "/api/activity") and not path.startswith("/api/admin/"):
             self._json(404, {"error": "not found"})
             return
         if not self._origin_ok():
@@ -1264,8 +1281,14 @@ class LocalHandler(BaseHTTPRequestHandler):
             return
         try:
             payload = json.loads(self.rfile.read(length))
+            if not path.startswith("/api/admin/"):
+                self._activity_payload = payload
             if path.startswith("/api/admin/"):
                 self._admin_post(path, payload)
+                return
+            if path == "/api/activity":
+                activity_ledger.client_event(self._activity_device, payload)
+                self._json(200, {"ok": True})
                 return
             if path == "/api/usage":
                 feature = payload.get("feature") if isinstance(payload, dict) else None
@@ -1373,7 +1396,7 @@ class LocalHandler(BaseHTTPRequestHandler):
                 key = payment_result.get("feature") or payment_result.get("product_id")
                 if payment_result.get("status") == "ok":
                     store.analytics.payment_event(self._visitor(), key, "successful",
-                                                  payments.price_paise_for(key), payload.get("payment_id", ""),
+                                                  activity_ledger.order_amount(str(payload.get("order_id", "")), self._activity_device, str(key)) or payments.price_paise_for(key), payload.get("payment_id", ""),
                                                   "razorpay")
                     if key == chat_quota.PRODUCT_ID:   # 7 more questions for this phone, once per order
                         payment_result = {**payment_result, "questions": chat_quota.grant(self._chat_device(payload), str(payload.get("order_id", "")))}
