@@ -1347,6 +1347,12 @@ def test_payments_are_off_by_default_and_appear_in_readiness_once_configured(loc
     assert payments()["unlock_rs"] == 14
 
 
+def test_disabling_paid_ai_questions_uses_the_ad_backed_chat_mode(monkeypatch):
+    monkeypatch.setattr(webapp.play_billing, "enabled", lambda: True)
+    monkeypatch.setattr(webapp.play_billing, "product_enabled", lambda key: False)
+    assert webapp._paid_questions_on() is False
+
+
 def test_google_play_and_razorpay_can_be_published_together(monkeypatch):
     monkeypatch.setattr(webapp.play_billing, "enabled", lambda: True)
     monkeypatch.setattr(webapp.play_billing, "public_config", lambda: {

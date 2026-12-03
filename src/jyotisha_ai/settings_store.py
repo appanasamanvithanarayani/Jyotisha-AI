@@ -113,6 +113,19 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("JYOTISHA_CONTACT", "Site details", "Support e-mail", "Shown on the privacy page and used by the \"Report this answer\" link.", "pattern", "", pattern=r"[^@\s<>\"']+@[^@\s<>\"']+\.[^@\s<>\"']+", example="support@example.com"),
     Setting("JYOTISHA_DEVELOPER", "Site details", "Developer name", "Shown on the privacy page.", "text", "Samanvitha", maxlen=80),
 )
+# Each named add-on can be priced and switched off independently. Defaults preserve the existing catalog.
+FEATURE_PRODUCTS = (
+    ("dosha_remedies", "Doshas & remedies", 9), ("kundli_complete", "Complete Kundli", 9),
+    ("ai_questions_5", "7 AI questions", 9), ("ai_action_plan_7d", "AI 7-day plan", 9),
+    ("rashiphal_forecast_7d", "Weekly Rashiphal", 9), ("rashiphal_forecast_month", "Monthly Rashiphal", 19),
+    ("tarot_detailed", "Detailed Tarot", 5), ("palm_detailed", "Detailed Palm", 5),
+    ("sign_match_full", "Full sign match", 3), ("partner_portrait", "Partner portrait", 3),
+    ("kundli_match_full", "Full Kundli match", 9),
+)
+SETTINGS += tuple(setting for product, label, price in FEATURE_PRODUCTS for setting in (
+    Setting(f"JYOTISHA_PRODUCT_{product.upper()}_ON", "Payments", f"{label}: paid access", "Off removes checkout for this feature. The app uses its existing free/ad flow where available.", "bool", "1"),
+    Setting(f"JYOTISHA_PRODUCT_{product.upper()}_RS", "Payments", f"{label}: Razorpay price (₹)", "Used for new Razorpay orders. Google Play prices are managed in Play Console; changing this does not change a Play purchase price.", "int", str(price), minimum=1, maximum=999),
+))
 BY_KEY = {item.key: item for item in SETTINGS}
 SECRET_KEYS = frozenset(item.key for item in SETTINGS if item.kind == "secret")
 

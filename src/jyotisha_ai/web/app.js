@@ -4354,7 +4354,19 @@
     if (screen === 'today') { void loadRashiTeasers(); if (rashiForecastOpen('week')) scheduleMonthForecastPopup(); else scheduleWeekForecastPopup(); }
     if (screen === 'week') scheduleMonthForecastPopup();
   }
-  const openRashiForecast = kind => openRashiScreen(rashiForecastOpen(kind) ? kind : `unlock-${kind}`);
+  const openRashiForecast = kind => {
+    if (productOffered(RASHI_PAID[kind])) { openRashiScreen(rashiForecastOpen(kind) ? kind : `unlock-${kind}`); return; }
+    const adKey = `jyotisha.rashi-ad.v1:${kind}:${rashiForecastContext(kind)}`;
+    void (async () => {
+      let watched = false;
+      try { watched = window.localStorage.getItem(adKey) === '1'; } catch (_error) { /* continue */ }
+      if (rewardedFor('rashiphal') && !watched) {
+        if (!(await watchForResult())) return;
+        try { window.localStorage.setItem(adKey, '1'); } catch (_error) { /* continue */ }
+      }
+      openRashiScreen(kind);
+    })();
+  };
   function rashiStepBack() {
     if (state.rashiScreen === 'pick' || !state.rashiScreen) return false;
     const finishedToday = state.rashiScreen === 'today';
@@ -4787,7 +4799,7 @@
     renderRashiDay();
     $('rashi-list').appendChild(rashiForecastButtons());
   }
-  document.querySelectorAll('#rashi-mode button').forEach(button => button.addEventListener('click', () => { openRashiScreen(button.dataset.rmode === 'day' ? 'today' : button.dataset.rmode); }));
+  document.querySelectorAll('#rashi-mode button').forEach(button => button.addEventListener('click', () => { if (button.dataset.rmode === 'day') openRashiScreen('today'); else openRashiForecast(button.dataset.rmode); }));
   const rashiStep = days => { if (state.rashiMode === 'month') moveMonth(days); else selectDate(shiftIso(state.selectedDate || localIso(new Date()), state.rashiMode === 'week' ? days * 7 : days)); };
   $('rashi-prev').addEventListener('click', () => rashiStep(-1));
   $('rashi-next').addEventListener('click', () => rashiStep(1));
@@ -5468,7 +5480,11 @@
   })();
   const ownsExactly = (productId, contextId) => { try { return window.localStorage.getItem(entitlementKey(productId, contextId)) === '1'; } catch (_error) { return false; } };
   const hasEntitlement = (productId, contextId) => dayPassActive(productId) || ownsExactly(productId, contextId);
-  const contentUnlocked = (productId, contextId) => !paidAddonsActive() || hasEntitlement(productId, contextId);
+  const AD_FALLBACK_REPORTS = new Set(['kundli_complete', 'dosha_remedies', 'kundli_match_full']);
+  const reportAdAvailable = productId => AD_FALLBACK_REPORTS.has(productId) && paidAddonsActive()
+    && !state.payments.products[productId] && !!(appAds.config && admobPlugin() && adUnitOk(appAds.config.rewarded_id));
+  const contentUnlocked = (productId, contextId) => !paidAddonsActive()
+    || (!state.payments.products[productId] && !reportAdAvailable(productId)) || hasEntitlement(productId, contextId);
   const saveEntitlement = (productId, contextId) => {
     try { window.localStorage.setItem(entitlementKey(productId, contextId), '1'); if (!NO_DAY_PASS.has(productId)) window.localStorage.setItem(dayPassKey(productId), localIso(new Date())); }
     catch (_error) { /* current session still proceeds */ }
@@ -5557,7 +5573,7 @@
   let engagementOpen = null;   // never two pop-ups on top of each other
   function showEngagementPopup(id, config) {
     delete engagementPopupTimers[id];
-    if ((!paidAddonsActive() && !config.free) || !config.stillRelevant() || engagementOpen) return;
+    if ((!paidAddonsActive() && !config.free) || (config.productId && !(state.payments && state.payments.products && state.payments.products[config.productId])) || !config.stillRelevant() || engagementOpen) return;
     const onceKey = config.onceKey && config.onceKey();
     if (onceKey) try { if (window.localStorage.getItem(onceKey)) return; } catch (_error) { /* optional storage */ }
     const text = config.text ? config.text() : productAsk(config.productId);
@@ -5851,7 +5867,18 @@
     return true;
   }
   function premiumOffer(productId, contextId, onUnlock) {
-    if (!paidAddonsActive()) return null;
+    if (reportAdAvailable(productId)) {
+      const card = el('section', 'premium-offer'), button = el('button', 'palm-scan reward-btn', t('watchFreeAdBtn'));
+      button.type = 'button';
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        const watched = await watchForResult();
+        button.disabled = false;
+        if (watched) { saveEntitlement(productId, contextId); if (onUnlock) onUnlock(); }
+      });
+      card.appendChild(button); return card;
+    }
+    if (!paidAddonsActive() || !state.payments.products[productId]) return null;
     // Already paid for this card today: no "unlock" step at all, it simply opens.
     if (dayPassActive(productId)) { saveEntitlement(productId, contextId); if (onUnlock) setTimeout(() => onUnlock(), 0); return null; }
     const copy = paidCopy(productId), card = el('section', 'premium-offer');
@@ -5912,11 +5939,12 @@
     });
   }
   async function unlockGate(feature, promptText, startsFreeWindow, ask = true) {
-    if (feature === 'chat_bonus' && paidAddonsActive()) {
+    if (feature === 'chat_bonus' && paidAddonsActive() && state.payments.products.ai_questions_5) {
       const bought = await purchaseProduct('ai_questions_5', localIso(new Date()));
       if (bought) clearPurchaseResume('ai_questions_5');
       return bought;
     }
+    if (feature === 'chat_bonus' && paidAddonsActive()) return watchRewardedAd(promptText, startsFreeWindow, ask);
     if (state.payments && state.payments.key_id) {
       const price = feature === 'chat_bonus' ? state.payments.chat_bonus_rs : state.payments.unlock_rs;
       const choice = await legacyUnlockChooser(promptText || t('unlockPrompt'), price);
@@ -6026,7 +6054,7 @@
     // questions continue to consume the free/paid question allowance even while another detailed result is owned.
     if (paidContextActive(paidAccess)) return true;
     const { config, admob } = appAds;
-    const paidChat = paidAddonsActive();
+    const paidChat = paidAddonsActive() && !!state.payments.products.ai_questions_5;
     if (!paidChat && (!config || !admob || !config.chat_free_questions || !adUnitOk(config.rewarded_id))) return true;
     if (paidChat) {   // counted on the server for this phone (see /api/ask); first time, bring over what the phone had
       let synced = false;
@@ -6145,7 +6173,7 @@
   }
   // Five more AI questions, offered when the free ones are nearly used up today.
   function scheduleMoreQuestionsPopup() {
-    if (!paidAddonsActive()) return false;
+    if (!paidAddonsActive() || !state.payments.products.ai_questions_5) return false;
     const { free, paid } = questionsLeft(), left = free + paid;
     if (left > 1) return false;
     scheduleEngagementPopup('aiquestions', {
@@ -6417,7 +6445,7 @@
     if (state.assistant && !chartUI.isJathakamRequest(query) && !/^(What is my Lagna\?|Where is the Moon\?|Which planets are in house 1\?)$/.test(query)) {
       void (async () => {
         if (!(await aiQuestionAllowed(paidAccess))) {
-          if (paidAddonsActive()) { showQuestionsOffer(() => route(query, factsOverride, paidAccess)); return; }
+          if (paidAddonsActive() && state.payments.products.ai_questions_5) { showQuestionsOffer(() => route(query, factsOverride, paidAccess)); return; }
           if (factsOverride) addMessage('assistant', t('serviceUnavailable')); else askOffline(query);
           return;
         }

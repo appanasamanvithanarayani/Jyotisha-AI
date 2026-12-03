@@ -37,7 +37,18 @@ _lock = threading.RLock()
 
 
 def public_config() -> dict:
-    return {"provider": "google_play", "products": {key: dict(value) for key, value in PRODUCTS.items()}}
+    # Google Play sets the actual charge. The admin switch controls visibility only.
+    return {"provider": "google_play", "products": {key: dict(value) for key, value in PRODUCTS.items() if product_enabled(key)}}
+
+
+def product_enabled(product_id: str) -> bool:
+    return product_id in PRODUCTS and store.value(f"JYOTISHA_PRODUCT_{product_id.upper()}_ON", "1") == "1"
+
+
+def razorpay_price(product_id: str) -> int:
+    default = PRODUCTS[product_id]["price_rs"]
+    raw = store.value(f"JYOTISHA_PRODUCT_{product_id.upper()}_RS", str(default))
+    return int(raw) if raw.isdigit() and 1 <= int(raw) <= 999 else default
 
 
 def _credentials():
