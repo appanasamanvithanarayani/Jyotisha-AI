@@ -56,9 +56,9 @@
   /* ---------------------------------------------------------------- pages */
   const pages = {};
   // Feature pages show their own header (back, title, home, share) instead of the app bar.
-  const FEATURE_PAGES = ['moon', 'tarot', 'palm', 'numbers', 'lifeguide', 'signmatch', 'mantra', 'report'];
+  const FEATURE_PAGES = ['moon', 'tarot', 'palm', 'numbers', 'lifeguide', 'signmatch', 'mantra', 'report', 'reports'];
   const pageHost = $('top');
-  for (const name of ['home', 'calendar', 'kundli', 'relationship', 'chat', 'rashi', 'moon', 'tarot', 'palm', 'numbers', 'lifeguide', 'signmatch', 'mantra', 'report']) {
+  for (const name of ['home', 'calendar', 'kundli', 'relationship', 'chat', 'rashi', 'moon', 'tarot', 'palm', 'numbers', 'lifeguide', 'signmatch', 'mantra', 'report', 'reports']) {
     const page = document.createElement('section');
     page.className = 'app-page'; page.id = `page-${name}`; page.hidden = true;
     pageHost.appendChild(page); pages[name] = page;
@@ -77,6 +77,7 @@
   pages.signmatch.appendChild($('signmatch'));
   pages.mantra.appendChild($('daily-mantra'));
   const reportHost = el('div', 'month-guide'); pages.report.appendChild(reportHost);
+  const reportsHost = el('div', 'report-library'); pages.reports.appendChild(reportsHost);
   // Each page change is a step in the WebView's history, so the phone's Back button returns to the previous screen
   // (Capacitor goes back while there is history and only closes the app from the first screen).
   let currentPage = null;
@@ -113,12 +114,14 @@
     const leavingMantra = currentPage === 'mantra' && chosen !== 'mantra';
     const returningHome = chosen === 'home' && currentPage !== null;
     const enteringRashi = chosen === 'rashi' && currentPage !== 'rashi';
+    if (chosen === 'reports' && currentPage !== 'reports') selectedReport = null;
     const enteringPanchang = chosen === 'calendar' && currentPage !== 'calendar', enteringKundli = chosen === 'kundli' && currentPage !== 'kundli';
     currentPage = chosen;
     for (const [key, page] of Object.entries(pages)) page.hidden = key !== chosen;
     if (returningHome) renderHomeMantra();
     if (chosen === 'mantra') renderDailyMantra();
     if (chosen === 'report') renderMonthGuide();
+    if (chosen === 'reports') renderReportLibrary();
     else if (leavingMantra && mantraTimer) { clearTimeout(mantraTimer); mantraTimer = null; }
     if (enteringRashi && state.rashiScreen !== 'pick') { state.rashiScreen = 'pick'; state.rashiMode = 'day'; try { renderRashi(); } catch (_error) { /* not ready yet */ } }
     // Panchang and Kundli also open on their first screen (the buttons), never mid-way through a sub-screen.
@@ -1430,6 +1433,125 @@
     kundliScreen(state.chart ? 'home' : 'form');
     if (!state.chart) { try { document.querySelector('[name="dob"]').focus(); } catch (_error) { /* optional */ } }
   }
+  const REPORT_CATALOG = [
+    ['kundli', 'life', '🪐', 1, 'Complete Kundli', 'సంపూర్ణ జాతకం', 'संपूर्ण कुंडली'],
+    ['year', 'life', '📅', 10, 'Year overview', 'సంవత్సర మార్గదర్శిని', 'वर्ष मार्गदर्शिका'],
+    ['marriage', 'love', '💍', 7, 'Marriage', 'వివాహం', 'विवाह'],
+    ['love', 'love', '💕', 5, 'Love & relationships', 'ప్రేమ, సంబంధాలు', 'प्रेम और रिश्ते'],
+    ['career', 'career', '☀️', 10, 'Career', 'వృత్తి', 'करियर'],
+    ['government', 'career', '👑', 6, 'Government jobs', 'ప్రభుత్వ ఉద్యోగం', 'सरकारी नौकरी'],
+    ['wealth', 'career', '💰', 2, 'Money & savings', 'ధనం, పొదుపు', 'धन और बचत'],
+    ['abroad', 'career', '✈️', 12, 'Travel & abroad', 'ప్రయాణం, విదేశాలు', 'यात्रा और विदेश'],
+    ['education', 'career', '🎓', 5, 'Education', 'విద్య', 'शिक्षा'],
+    ['health', 'remedies', '🌿', 6, 'Wellbeing', 'ఆరోగ్య అలవాట్లు', 'स्वास्थ्य आदतें'],
+    ['gemstone', 'remedies', '💎', 1, 'Gemstone considerations', 'రత్నాల పరిశీలన', 'रत्न विचार'],
+    ['saturn', 'remedies', '🪐', 1, 'Sade Sati', 'ఏలినాటి శని', 'साढ़ेसाती'],
+    ['nodes', 'remedies', '☯️', 1, 'Rahu–Ketu', 'రాహు–కేతు', 'राहु–केतु'],
+    ['home', 'home', '🏠', 4, 'Home & family', 'ఇల్లు, కుటుంబం', 'घर और परिवार'],
+    ['vastu', 'home', '🧭', 4, 'Home planning checklist', 'ఇంటి ప్రణాళిక సూచనలు', 'घर की योजना'],
+  ];
+  const REPORT_HOUSES = { kundli: [1, 4, 7, 10], year: [1, 10, 11], marriage: [7, 2, 5], love: [5, 7, 11], career: [10, 6, 11], government: [6, 10, 11], wealth: [2, 11, 6], abroad: [12, 9, 7], education: [5, 4, 9], health: [6, 1, 8], gemstone: [1, 5, 9], saturn: [1, 10, 12], nodes: [1, 8, 12], home: [4, 2, 7], vastu: [4, 1, 2] };
+  const REPORT_GROUP_ACTIONS = {
+    en: { life: ['Compare this report with your current dasha dates before planning a year.', 'Review one priority at the end of every month.'], love: ['Make space for an honest conversation without treating a chart as a verdict.', 'Keep a shared list of practical expectations and revisit it together.'], career: ['Keep official deadlines, documents and expenses in one place.', 'Review your plan at a regular time; change it when the facts change.'], remedies: ['Choose a modest, voluntary practice you can sustain without strain.', 'Avoid spending or changing medical care on the strength of a chart alone.'], home: ['Ask household members what changes would genuinely help them.', 'Start with safety, ventilation and affordability before rituals or purchases.'] },
+    te: { life: ['సంవత్సర ప్రణాళికకు ముందు ప్రస్తుత దశ తేదీలను కూడా చూడండి.', 'ప్రతి నెల చివర ఒక ముఖ్యమైన లక్ష్యంపై పురోగతిని సమీక్షించండి.'], love: ['జాతకాన్ని తుది తీర్పుగా తీసుకోకుండా నిజాయితీగా మాట్లాడుకోండి.', 'ఇద్దరి ఆచరణాత్మక అంచనాలను రాసుకుని కలిసి మళ్లీ చూడండి.'], career: ['అధికారిక గడువులు, పత్రాలు, ఖర్చులను ఒకచోట ఉంచండి.', 'నిర్దిష్ట సమయంలో ప్రణాళికను సమీక్షించి అవసరమైతే మార్చండి.'], remedies: ['ఒత్తిడి లేకుండా కొనసాగించగల చిన్న, స్వచ్ఛంద ఆచరణ ఎంచుకోండి.', 'జాతకం ఆధారంగా మాత్రమే ఖరీదైన కొనుగోలు లేదా వైద్య మార్పు చేయవద్దు.'], home: ['ఇంట్లో వారికి ఏ మార్పులు ఉపయోగపడతాయో అడగండి.', 'పూజలు లేదా కొనుగోళ్లకు ముందు భద్రత, గాలి, ఖర్చును పరిశీలించండి.'] },
+    hi: { life: ['वर्ष की योजना से पहले मौजूदा दशा की तारीखें भी देखें।', 'हर महीने के अंत में एक लक्ष्य की प्रगति देखें।'], love: ['कुंडली को अंतिम फैसला न मानकर खुलकर बात करें।', 'दोनों की व्यावहारिक अपेक्षाएँ लिखें और फिर मिलकर देखें।'], career: ['आधिकारिक समयसीमा, कागज़ और खर्च एक जगह रखें।', 'योजना नियमित रूप से जाँचें और तथ्य बदलें तो सुधारें।'], remedies: ['छोटा, स्वेच्छा से किया जा सकने वाला अभ्यास चुनें।', 'केवल कुंडली के आधार पर महँगी खरीद या इलाज में बदलाव न करें।'], home: ['घरवालों से पूछें कि किस बदलाव से मदद मिलेगी।', 'पूजा या खरीद से पहले सुरक्षा, हवा और खर्च देखें।'] },
+  };
+  const REPORT_TEXT = {
+    en: { title: 'Free astrology reports', intro: 'Choose one subject. Read the chart evidence, current timing and practical next steps.', free: 'Free', back: 'All reports', read: 'Read report', pdf: 'Download PDF', need: 'Enter your birth date, time and place in Kundli to read a personal report.', add: 'Add birth details',
+      groups: { life: 'Life & year', love: 'Love & marriage', career: 'Career & money', remedies: 'Wellbeing & remedies', home: 'Home' }, evidence: 'Your chart evidence', timing: 'Current period', steps: 'Practical steps', house: 'House', ruler: 'Sign ruler', occupants: 'Planets in this sign', empty: 'No natal planets here', moon: 'Moon sign', star: 'Birth star', dasha: 'Mahadasha', sub: 'Antardasha', noDasha: 'Dasha dates are unavailable for this chart.', next: 'Next period', scope: 'This reading uses your calculated birth chart and approximate dasha dates. It does not promise an event, a diagnosis or a financial outcome.',
+      yearly: 'For a day-by-day plan, open the free Complete Month Guide on Home.', gem: 'A gemstone cannot be selected safely from a single house or planet. Review the full chart with a qualified practitioner before buying or wearing one.', vastu: 'Room directions and zone scores require your floor plan. This report covers only the fourth-house theme and practical home planning.',
+      areas: ['Write down one clear priority and a small step for it.', 'Talk openly about expectations and listen before deciding.', 'Set a regular time for conversations and shared activities.', 'Make a realistic work plan and track applications or progress.', 'Check the official eligibility and schedule before preparing for an exam.', 'Review spending, savings and commitments in writing.', 'Check documents and budgets before making travel plans.', 'Give study or practice a consistent daily slot.', 'Protect sleep, meals and a sustainable routine; seek medical care for symptoms.', 'Do not buy a stone based on a quick prediction.', 'Keep steady routines and choose a simple voluntary act of service.', 'Pause before decisions driven by fear; focus on what you can verify.', 'Discuss household needs with the people sharing your home.', 'Note light, ventilation and safe access before making changes.'] },
+    te: { title: 'ఉచిత జాతక నివేదికలు', intro: 'ఒక అంశాన్ని ఎంచుకోండి. జాతక ఆధారాలు, ప్రస్తుత దశ, ఆచరణలో పెట్టగల సూచనలు చూడండి.', free: 'ఉచితం', back: 'అన్ని నివేదికలు', read: 'నివేదిక చదవండి', pdf: 'PDF డౌన్‌లోడ్', need: 'వ్యక్తిగత నివేదిక కోసం జాతకంలో పుట్టిన తేదీ, సమయం, ఊరు నమోదు చేయండి.', add: 'పుట్టిన వివరాలు నమోదు',
+      groups: { life: 'జీవితం, సంవత్సరం', love: 'ప్రేమ, వివాహం', career: 'వృత్తి, ధనం', remedies: 'ఆరోగ్యం, పరిహారాలు', home: 'ఇల్లు' }, evidence: 'మీ జాతక ఆధారాలు', timing: 'ప్రస్తుత దశ', steps: 'చేయదగిన పనులు', house: 'భావం', ruler: 'రాశి అధిపతి', occupants: 'ఈ రాశిలో గ్రహాలు', empty: 'ఈ రాశిలో జన్మ గ్రహాలు లేవు', moon: 'చంద్ర రాశి', star: 'జన్మ నక్షత్రం', dasha: 'మహాదశ', sub: 'అంతర్దశ', noDasha: 'ఈ జాతకానికి దశ తేదీలు అందుబాటులో లేవు.', next: 'తర్వాతి కాలం', scope: 'ఇది మీ జన్మ జాతకం, సుమారు దశ తేదీల ఆధారంగా ఇచ్చిన సూచన. సంఘటన, వైద్య ఫలితం లేదా ఆర్థిక ఫలితానికి హామీ కాదు.',
+      yearly: 'రోజువారీ సూచనల కోసం Homeలోని ఉచిత సంపూర్ణ నెలవారీ మార్గదర్శిని చూడండి.', gem: 'ఒక్క భావం లేదా గ్రహాన్ని బట్టి రత్నం నిర్ణయించడం సరికాదు. కొనడానికి లేదా ధరించడానికి ముందు పూర్తి జాతకాన్ని అనుభవజ్ఞుడితో పరిశీలించండి.', vastu: 'ఇంటి దిశలు, జోన్ల వివరాలకు floor plan అవసరం. ఇక్కడ నాలుగో భావం, ఇంటి ప్రణాళికకు సంబంధించిన సూచనలు మాత్రమే ఉన్నాయి.',
+      areas: ['ఒక ముఖ్యమైన లక్ష్యాన్ని రాసుకుని దాని కోసం చిన్న అడుగు వేయండి.', 'అంచనాలను స్పష్టంగా చెప్పండి; నిర్ణయానికి ముందు ఎదుటివారి మాట వినండి.', 'మాట్లాడుకోవడానికి, కలిసి గడపడానికి స్థిరమైన సమయం పెట్టుకోండి.', 'చేయగలిగే వృత్తి ప్రణాళిక వేసుకుని దరఖాస్తులు లేదా పురోగతిని నమోదు చేయండి.', 'పరీక్షకు సిద్ధమయ్యే ముందు అధికారిక అర్హత, తేదీలను పరిశీలించండి.', 'ఖర్చులు, పొదుపు, బాధ్యతలను రాతపూర్వకంగా పరిశీలించండి.', 'ప్రయాణానికి ముందు పత్రాలు, ఖర్చుల ప్రణాళిక తనిఖీ చేయండి.', 'చదువు లేదా అభ్యాసానికి రోజూ ఒకే సమయం కేటాయించండి.', 'నిద్ర, భోజనం, దినచర్యను జాగ్రత్తగా చూసుకోండి; లక్షణాలుంటే వైద్యుణ్ని సంప్రదించండి.', 'ఒక త్వరిత జోస్యం విని రత్నం కొనకండి.', 'స్థిరమైన దినచర్యతో పాటు మీకు వీలైన సేవ చేయండి.', 'భయంతో నిర్ణయం తీసుకోకుండా ధృవీకరించగల విషయాలను పరిశీలించండి.', 'ఇంట్లో అందరితో అవసరాలు మాట్లాడుకుని నిర్ణయం తీసుకోండి.', 'మార్పులకు ముందు వెలుతురు, గాలి, భద్రతను పరిశీలించండి.'] },
+    hi: { title: 'निःशुल्क ज्योतिष रिपोर्ट', intro: 'एक विषय चुनें। कुंडली के आधार, वर्तमान दशा और व्यावहारिक कदम पढ़ें।', free: 'निःशुल्क', back: 'सभी रिपोर्ट', read: 'रिपोर्ट पढ़ें', pdf: 'PDF डाउनलोड', need: 'निजी रिपोर्ट के लिए कुंडली में जन्म की तारीख, समय और स्थान भरें।', add: 'जन्म विवरण भरें',
+      groups: { life: 'जीवन और वर्ष', love: 'प्रेम और विवाह', career: 'करियर और धन', remedies: 'स्वास्थ्य और उपाय', home: 'घर' }, evidence: 'कुंडली का आधार', timing: 'वर्तमान दशा', steps: 'व्यावहारिक कदम', house: 'भाव', ruler: 'राशि स्वामी', occupants: 'इस राशि में ग्रह', empty: 'इस राशि में जन्म ग्रह नहीं हैं', moon: 'चंद्र राशि', star: 'जन्म नक्षत्र', dasha: 'महादशा', sub: 'अंतर्दशा', noDasha: 'इस कुंडली के लिए दशा तारीख उपलब्ध नहीं हैं।', next: 'अगला समय', scope: 'यह जन्म कुंडली और लगभग दशा तारीखों पर आधारित विचार है; घटना, चिकित्सा या आर्थिक परिणाम की गारंटी नहीं।',
+      yearly: 'रोज़ के कदमों के लिए Home पर निःशुल्क मासिक मार्गदर्शिका देखें।', gem: 'एक भाव या ग्रह देखकर रत्न चुनना सही नहीं है। खरीदने या पहनने से पहले पूरी कुंडली विशेषज्ञ से जाँचें।', vastu: 'घर की दिशाएँ और जोन जानने के लिए floor plan चाहिए। यहाँ चौथे भाव और घर की योजना पर ही बात है।',
+      areas: ['एक स्पष्ट लक्ष्य लिखें और उसके लिए छोटा कदम उठाएँ।', 'अपेक्षाएँ खुलकर बताएँ और फैसला करने से पहले सुनें।', 'बातचीत और साथ समय बिताने का नियमित समय रखें।', 'काम की व्यावहारिक योजना और आवेदन दर्ज करें।', 'परीक्षा से पहले आधिकारिक योग्यता और तारीख जाँचें।', 'खर्च, बचत और दायित्व लिखकर देखें।', 'यात्रा से पहले दस्तावेज़ और बजट जाँचें।', 'पढ़ाई या अभ्यास का रोज़ समय तय करें।', 'नींद और भोजन का ध्यान रखें; लक्षण हों तो डॉक्टर से मिलें।', 'जल्दी की भविष्यवाणी पर रत्न न खरीदें।', 'दिनचर्या के साथ अपनी क्षमता अनुसार सेवा करें।', 'डर में फैसला न लें; तथ्य जाँचें।', 'घरवालों की ज़रूरतें पूछकर फैसला करें।', 'बदलाव से पहले रोशनी, हवा और सुरक्षा देखें।'] },
+  };
+  function reportLibraryCopy() { return REPORT_TEXT[state.lang] || REPORT_TEXT.en; }
+  let selectedReport = null;
+  function renderReportLibrary() {
+    const copy = reportLibraryCopy(), host = reportsHost;
+    host.replaceChildren(pageHeader(copy.title, host));
+    if (!selectedReport) {
+      host.append(el('h2', null, copy.title), el('p', 'section-intro', copy.intro));
+      for (const group of ['life', 'love', 'career', 'remedies', 'home']) {
+        const section = el('section', 'report-group'), grid = el('div', 'report-grid');
+        section.append(el('h3', null, copy.groups[group]), grid);
+        for (const row of REPORT_CATALOG.filter(item => item[1] === group)) {
+          const title = row[state.lang === 'te' ? 5 : state.lang === 'hi' ? 6 : 4];
+          const card = el('button', 'report-tile'); card.type = 'button';
+          card.append(el('span', 'report-icon', row[2]), el('span', 'report-name', title), el('span', 'report-free', copy.free));
+          card.addEventListener('click', () => { selectedReport = row[0]; renderReportLibrary(); window.scrollTo(0, 0); });
+          grid.appendChild(card);
+        }
+        host.appendChild(section);
+      }
+      return;
+    }
+    const row = REPORT_CATALOG.find(item => item[0] === selectedReport);
+    if (!row) { selectedReport = null; renderReportLibrary(); return; }
+    const title = row[state.lang === 'te' ? 5 : state.lang === 'hi' ? 6 : 4];
+    const back = el('button', 'chip-btn', `‹ ${copy.back}`); back.type = 'button';
+    back.addEventListener('click', () => { selectedReport = null; renderReportLibrary(); });
+    host.append(back, el('h2', null, `${row[2]} ${title}`), el('p', 'report-free', copy.free));
+    if (!state.chart) {
+      host.appendChild(el('p', 'muted-note', copy.need));
+      const add = el('button', 'cute-btn', copy.add); add.type = 'button'; add.addEventListener('click', openJathakam); host.appendChild(add); return;
+    }
+    const report = el('div', 'report-reading'), chart = state.chart, details = state.details || {};
+    const lagna = chart.ascendant.rashi_index, house = row[3], sign = (lagna + house - 2) % 12 + 1;
+    const lords = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
+    const planets = details.planets || chart.positions || {};
+    const here = Object.entries(planets).filter(([, planet]) => planet.rashi_index === sign).map(([name]) => bodyName(name));
+    const evidence = el('section', 'report-panel'); evidence.appendChild(el('h3', null, copy.evidence));
+    evidence.append(el('p', null, `${copy.house} ${house} · ${signName(sign)}`), el('p', null, `${copy.ruler}: ${bodyName(lords[sign - 1])}`), el('p', null, `${copy.occupants}: ${here.join(', ') || copy.empty}`),
+      el('p', null, `${copy.moon}: ${signName(chart.positions.Moon.rashi_index)} · ${copy.star}: ${names.nakshatraName(chart.panchanga_at_birth.nakshatra_index, state.lang)}`));
+    const rulerPosition = planets[lords[sign - 1]];
+    if (rulerPosition) evidence.appendChild(el('p', null, `${bodyName(lords[sign - 1])}: ${signName(rulerPosition.rashi_index)} · ${copy.house} ${rulerPosition.whole_sign_bhava || (rulerPosition.rashi_index - lagna + 12) % 12 + 1}`));
+    const related = el('details', 'fold'), otherHouses = REPORT_HOUSES[selectedReport].filter(number => number !== house);
+    related.appendChild(el('summary', null, `${copy.house} ${otherHouses.join(', ')}`));
+    for (const number of otherHouses) {
+      const index = (lagna + number - 2) % 12 + 1;
+      const occupants = Object.entries(planets).filter(([, planet]) => planet.rashi_index === index).map(([name]) => bodyName(name));
+      related.appendChild(el('p', null, `${copy.house} ${number} · ${signName(index)} · ${copy.ruler}: ${bodyName(lords[index - 1])} · ${copy.occupants}: ${occupants.join(', ') || copy.empty}`));
+    }
+    evidence.appendChild(related);
+    if (selectedReport === 'nodes') for (const name of ['Rahu', 'Ketu']) if (planets[name]) evidence.appendChild(el('p', null, `${bodyName(name)}: ${signName(planets[name].rashi_index)} · ${copy.house} ${planets[name].whole_sign_bhava}`));
+    if (selectedReport === 'saturn') {
+      const sade = details.doshas && details.doshas.saturn && details.doshas.saturn.sade_sati;
+      if (sade) {
+        evidence.appendChild(el('p', null, state.lang === 'te' ? `ప్రస్తుతం ఏలినాటి శని: ${sade.active ? `అవును · దశ ${sade.phase}` : 'లేదు'}` : `Sade Sati active: ${sade.active ? `yes · phase ${sade.phase}` : 'no'}`));
+        const period = sade.active ? sade.current : sade.next;
+        if (period && (period.start || period.end)) evidence.appendChild(el('p', null, `${period.start || '…'} – ${period.end || '…'}`));
+      }
+    }
+    const timing = el('section', 'report-panel'); timing.appendChild(el('h3', null, copy.timing));
+    const dasha = details.dasha;
+    if (dasha && dasha.current_mahadasha) {
+      const active = (dasha.mahadasha || []).find(item => item.current), sub = (dasha.antardasha || []).find(item => item.current);
+      timing.appendChild(el('p', null, `${copy.dasha}: ${bodyName(dasha.current_mahadasha)}${active ? ` · ${active.start} – ${active.end}` : ''}`));
+      if (sub) timing.appendChild(el('p', null, `${copy.sub}: ${bodyName(sub.lord)} · ${sub.start} – ${sub.end}`));
+      const next = (dasha.mahadasha || []).find((item, index, list) => index > list.findIndex(period => period.current));
+      if (active && next) timing.appendChild(el('p', null, `${copy.next}: ${bodyName(next.lord)} · ${next.start} – ${next.end}`));
+    } else timing.appendChild(el('p', null, copy.noDasha));
+    const steps = el('section', 'report-panel'), actions = el('ol', 'rashi-practice-steps');
+    for (const line of [copy.areas[Math.max(0, REPORT_CATALOG.indexOf(row) - 1)], ...(REPORT_GROUP_ACTIONS[state.lang] || REPORT_GROUP_ACTIONS.en)[row[1]]]) actions.appendChild(el('li', null, line));
+    steps.append(el('h3', null, copy.steps), actions);
+    if (selectedReport === 'year') steps.appendChild(el('p', null, copy.yearly));
+    if (selectedReport === 'gemstone') steps.appendChild(el('p', null, copy.gem));
+    if (selectedReport === 'vastu') steps.appendChild(el('p', null, copy.vastu));
+    if (selectedReport === 'kundli') for (let h = 1; h <= 12; h++) {
+      const rashi = (lagna + h - 2) % 12 + 1;
+      steps.appendChild(el('p', null, `${copy.house} ${h}: ${signName(rashi)} · ${copy.ruler}: ${bodyName(lords[rashi - 1])}`));
+    }
+    report.append(evidence, timing, steps, el('p', 'muted-note', copy.scope)); host.appendChild(report);
+    const pdf = el('button', 'cute-btn soft', copy.pdf); pdf.type = 'button';
+    pdf.addEventListener('click', () => printPdf(title, () => cloneForPrint(report), () => domToText(report), { paper: true }));
+    host.appendChild(pdf);
+  }
   function renderTools() {
     const text = toolText(), copy = text.tools, live = liveSubtitles();
     $('detail-title').textContent = text.detailTitle;
@@ -1459,6 +1581,7 @@
       section(sections.today || TOOLS_COPY.en.sections.today, [
         card('rashi', copy.rashi[0], live.rashi || copy.rashi[1], open('rashi'), { badge: text.daily || TOOLS_COPY.en.daily, premium }),
         card('report', monthGuideCopy().title, monthGuideCopy().home, openMonthGuide, { emoji: '📘', badge: monthGuideCopy().freeBadge }),
+        card('reports', reportLibraryCopy().title, reportLibraryCopy().intro, () => showPage('reports'), { emoji: '📚', badge: reportLibraryCopy().free }),
         card('mantra', mantraText().card[0], mantraText().card[1], openDailyMantra, { emoji: '🕉️' }),
         card('panchang', panchangCard[0], todayTithi || panchangCard[1], toPanchang),
         card('festivals', copy.festivals[0], live.festivals || copy.festivals[1], toFestivals),
@@ -3162,6 +3285,7 @@
       ['relationship', '💞', copy.match[0], () => openTool('relationship')],
       ['palm', '✋', palmCopy().card[0], openPalm],
       ['tarot', '🃏', tarotCopy().card[0], openTarot],
+      ['reports', '📚', reportLibraryCopy().title, () => showPage('reports')],
       ['look', '🎨', menu.appearance, () => { renderLookPanel(); $('theme-panel').hidden = false; }, 'minor'],
       ['share', '📤', menu.shareApp || TOOLS_COPY.en.menu.shareApp, shareApp, 'minor'],
       ['rate', '⭐', menu.rateApp || TOOLS_COPY.en.menu.rateApp, rateApp, 'minor'],
@@ -4363,9 +4487,9 @@
     }
   }
   const MONTH_GUIDE_WORDS = {
-    en: { title: 'Complete Month Guide', home: 'Every day, good and avoid times, colors, mantras & remedies', intro: 'A personal month planner for your Moon sign and city. Open each date for clear steps.', prompt: 'Want your complete month guide with every day’s best and careful times, colors, mantras and remedies?', choose: 'Moon sign', signNote: 'Based on the selected Moon sign; city times follow your saved place.', offer: 'One ₹70 purchase opens this sign’s guide for the calendar month. Download it as a PDF.', included: 'Includes: month overview and life areas · every date’s rating · city based good and avoid times · planet changes · color, mantra, and remedy steps · PDF and an on-topic AI follow-up.', day: 'Day by day', good: 'Supportive', mixed: 'Mixed', caution: 'Take care', goodTime: 'Good time', avoid: 'Avoid starting important work', colour: 'Traditional weekday color', mantra: 'Mantra to read', why: 'Why this guidance', steps: 'Simple remedy steps', step1: 'Notice the day’s tone for your sign and plan important work with care.', step2: 'If you wish, wear or use the suggested color and do one kind act.', step3: 'Read the mantra at your own pace; repetition is optional.', note: 'These are traditional planning cues, not guaranteed outcomes. Muhurta times depend on your selected city. Abhijit is not shown on Wednesdays.', noTimes: 'Times unavailable for this place and date.', place: 'City', download: 'Download complete PDF', view: 'View guide', back: '‹ Home', timeNote: 'Abhijit / Vijaya are general Panchang windows. Rahu Kalam / Yamagandam are traditionally avoided for new starts; they are not personal predictions.' },
-    te: { title: 'సంపూర్ణ నెలవారీ మార్గదర్శిని', home: 'ప్రతి రోజు సమయాలు, రంగులు, మంత్రాలు, పరిహారాలు', intro: 'మీ చంద్రరాశి, నగరం ప్రకారం నెల ప్రణాళిక. వివరాలకు రోజును తెరవండి.', prompt: 'నెలలో ప్రతి రోజూ మంచి, జాగ్రత్త సమయాలు, రంగులు, మంత్రాలు, పరిహారాలతో పూర్తి మార్గదర్శిని కావాలా?', choose: 'చంద్రరాశి', signNote: 'ఎంచుకున్న చంద్రరాశి ప్రకారం; సమయాలు మీ నగరం ప్రకారం.', offer: '₹70 ఒక్కసారి చెల్లిస్తే ఈ రాశికి ఈ నెల మొత్తం అందుబాటులో ఉంటుంది. PDFగా సేవ్ చేసుకోవచ్చు.', included: 'ఇందులో: నెల సారాంశం, జీవన అంశాలు · ప్రతి రోజు సూచన · నగరం ప్రకారం మంచి, జాగ్రత్త సమయాలు · గ్రహ మార్పులు · రంగు, మంత్రం, పరిహార దశలు · PDF, ఈ నివేదికపై AI ప్రశ్న.', day: 'రోజువారీ వివరాలు', good: 'అనుకూలం', mixed: 'మిశ్రమం', caution: 'జాగ్రత్త', goodTime: 'మంచి సమయం', avoid: 'ముఖ్యమైన పనుల ప్రారంభానికి నివారించాల్సిన సమయం', colour: 'ఆ రోజు సంప్రదాయ రంగు', mantra: 'చదవాల్సిన మంత్రం', why: 'ఈ సూచన ఎందుకు?', steps: 'సులభ పరిహారాలు', step1: 'మీ రాశికి ఆ రోజు సూచనను చూసి ముఖ్యమైన పనులను ఆలోచించి ప్లాన్ చేయండి.', step2: 'ఇష్టమైతే సూచించిన రంగును వాడండి; ఎవరికైనా సహాయం చేయండి.', step3: 'మీకు వీలైనంత మంత్రాన్ని చదవండి; జపాల సంఖ్య మీ ఇష్టం.', note: 'ఇవి సంప్రదాయ సూచనలు మాత్రమే; ఫలితానికి హామీ కాదు. సమయాలు ఎంచుకున్న నగరానికి సంబంధించినవి. బుధవారం అభిజిత్ చూపించము.', noTimes: 'ఈ నగరం, తేదీకి సమయాలు అందుబాటులో లేవు.', place: 'నగరం', download: 'పూర్తి PDF డౌన్‌లోడ్', view: 'మార్గదర్శిని చూడండి', back: '‹ హోమ్', timeNote: 'అభిజిత్ / విజయ సాధారణ పంచాంగ సమయాలు. రాహుకాలం / యమగండం కొత్త పనుల ప్రారంభానికి సంప్రదాయంగా నివారిస్తారు; ఇవి వ్యక్తిగత జోస్యం కాదు.' },
-    hi: { title: 'पूरे महीने की मार्गदर्शिका', home: 'हर दिन के समय, रंग, मंत्र और उपाय', intro: 'आपकी चंद्र राशि और शहर के अनुसार महीने की योजना। विवरण के लिए दिन खोलें।', prompt: 'हर दिन के अच्छे और सावधानी के समय, रंग, मंत्र और उपाय वाली पूरी महीने की मार्गदर्शिका देखें?', choose: 'चंद्र राशि', signNote: 'चुनी हुई चंद्र राशि के अनुसार; समय आपके शहर के हैं।', offer: '₹70 में इस राशि के लिए पूरा कैलेंडर महीना खुलता है। PDF सहेजें।', included: 'इसमें: महीने का सार और जीवन क्षेत्र · हर तारीख की स्थिति · शहर के अच्छे और सावधानी के समय · ग्रह बदलाव · रंग, मंत्र और उपाय · PDF और इस रिपोर्ट पर AI सवाल।', day: 'हर दिन', good: 'अनुकूल', mixed: 'मिश्रित', caution: 'सावधानी', goodTime: 'अच्छा समय', avoid: 'नया महत्वपूर्ण काम शुरू करने से बचें', colour: 'वार का पारंपरिक रंग', mantra: 'पढ़ने का मंत्र', why: 'यह सुझाव क्यों', steps: 'सरल उपाय', step1: 'अपनी राशि के दिन का संकेत देखकर जरूरी काम सोच समझकर तय करें।', step2: 'चाहें तो सुझाया रंग अपनाएँ और किसी की मदद करें।', step3: 'अपनी सुविधा से मंत्र पढ़ें; जप की संख्या वैकल्पिक है।', note: 'ये पारंपरिक संकेत हैं, पक्के नतीजे नहीं। समय चुने हुए शहर के लिए हैं। बुधवार को अभिजित नहीं दिखाया जाता।', noTimes: 'इस शहर और तारीख के लिए समय उपलब्ध नहीं हैं।', place: 'शहर', download: 'पूरा PDF डाउनलोड करें', view: 'मार्गदर्शिका देखें', back: '‹ होम', timeNote: 'अभिजित / विजय सामान्य पंचांग समय हैं। राहुकाल / यमगंड नए काम के लिए पारंपरिक रूप से टाले जाते हैं; व्यक्तिगत भविष्यवाणी नहीं।' },
+    en: { title: 'Complete Month Guide', home: 'Every day, good and avoid times, colors, mantras & remedies', intro: 'A personal month planner for your Moon sign and city. Open each date for clear steps.', prompt: 'Want your complete month guide with every day’s best and careful times, colors, mantras and remedies?', choose: 'Moon sign', signNote: 'Based on the selected Moon sign; city times follow your saved place.', offer: 'One ₹70 purchase opens this sign’s guide for the calendar month. Download it as a PDF.', included: 'Includes: month overview and life areas · every date’s rating · city based good and avoid times · planet changes · color, mantra, and remedy steps · PDF and an on-topic AI follow-up.', day: 'Day by day', good: 'Supportive', mixed: 'Mixed', caution: 'Take care', goodTime: 'Good time', avoid: 'Avoid starting important work', colour: 'Traditional weekday color', mantra: 'Mantra to read', why: 'Why this guidance', steps: 'Simple remedy steps', step1: 'Notice the day’s tone for your sign and plan important work with care.', step2: 'wear or use the suggested color and do one kind act.', step3: 'Read the mantra at your own pace; repetition is optional.', note: 'These are traditional planning cues, not guaranteed outcomes. Muhurta times depend on your selected city. Abhijit is not shown on Wednesdays.', noTimes: 'Times unavailable for this place and date.', place: 'City', download: 'Download complete PDF', view: 'View guide', back: '‹ Home', timeNote: 'Abhijit / Vijaya are general Panchang windows. Rahu Kalam / Yamagandam are traditionally avoided for new starts; they are not personal predictions.' },
+    te: { title: 'సంపూర్ణ నెలవారీ మార్గదర్శిని', home: 'ప్రతి రోజు సమయాలు, రంగులు, మంత్రాలు, పరిహారాలు', intro: 'మీ చంద్రరాశి, నగరం ప్రకారం నెల ప్రణాళిక. వివరాలకు రోజును తెరవండి.', prompt: 'నెలలో ప్రతి రోజూ మంచి, జాగ్రత్త సమయాలు, రంగులు, మంత్రాలు, పరిహారాలతో పూర్తి మార్గదర్శిని కావాలా?', choose: 'చంద్రరాశి', signNote: 'ఎంచుకున్న చంద్రరాశి ప్రకారం; సమయాలు మీ నగరం ప్రకారం.', offer: '₹70 ఒక్కసారి చెల్లిస్తే ఈ రాశికి ఈ నెల మొత్తం అందుబాటులో ఉంటుంది. PDFగా సేవ్ చేసుకోవచ్చు.', included: 'ఇందులో: నెల సారాంశం, జీవన అంశాలు · ప్రతి రోజు సూచన · నగరం ప్రకారం మంచి, జాగ్రత్త సమయాలు · గ్రహ మార్పులు · రంగు, మంత్రం, పరిహార దశలు · PDF, ఈ నివేదికపై AI ప్రశ్న.', day: 'రోజువారీ వివరాలు', good: 'అనుకూలం', mixed: 'మిశ్రమం', caution: 'జాగ్రత్త', goodTime: 'మంచి సమయం', avoid: 'ముఖ్యమైన పనుల ప్రారంభానికి నివారించాల్సిన సమయం', colour: 'ఆ రోజు సంప్రదాయ రంగు', mantra: 'చదవాల్సిన మంత్రం', why: 'ఈ సూచన ఎందుకు?', steps: 'సులభ పరిహారాలు', step1: 'మీ రాశికి ఆ రోజు సూచనను చూసి ముఖ్యమైన పనులను ఆలోచించి ప్లాన్ చేయండి.', step2: 'సూచించిన రంగును వాడండి; ఎవరికైనా సహాయం చేయండి.', step3: 'మీకు వీలైనంత మంత్రాన్ని చదవండి; జపాల సంఖ్య మీ ఇష్టం.', note: 'ఇవి సంప్రదాయ సూచనలు మాత్రమే; ఫలితానికి హామీ కాదు. సమయాలు ఎంచుకున్న నగరానికి సంబంధించినవి. బుధవారం అభిజిత్ చూపించము.', noTimes: 'ఈ నగరం, తేదీకి సమయాలు అందుబాటులో లేవు.', place: 'నగరం', download: 'పూర్తి PDF డౌన్‌లోడ్', view: 'మార్గదర్శిని చూడండి', back: '‹ హోమ్', timeNote: 'అభిజిత్ / విజయ సాధారణ పంచాంగ సమయాలు. రాహుకాలం / యమగండం కొత్త పనుల ప్రారంభానికి సంప్రదాయంగా నివారిస్తారు; ఇవి వ్యక్తిగత జోస్యం కాదు.' },
+    hi: { title: 'पूरे महीने की मार्गदर्शिका', home: 'हर दिन के समय, रंग, मंत्र और उपाय', intro: 'आपकी चंद्र राशि और शहर के अनुसार महीने की योजना। विवरण के लिए दिन खोलें।', prompt: 'हर दिन के अच्छे और सावधानी के समय, रंग, मंत्र और उपाय वाली पूरी महीने की मार्गदर्शिका देखें?', choose: 'चंद्र राशि', signNote: 'चुनी हुई चंद्र राशि के अनुसार; समय आपके शहर के हैं।', offer: '₹70 में इस राशि के लिए पूरा कैलेंडर महीना खुलता है। PDF सहेजें।', included: 'इसमें: महीने का सार और जीवन क्षेत्र · हर तारीख की स्थिति · शहर के अच्छे और सावधानी के समय · ग्रह बदलाव · रंग, मंत्र और उपाय · PDF और इस रिपोर्ट पर AI सवाल।', day: 'हर दिन', good: 'अनुकूल', mixed: 'मिश्रित', caution: 'सावधानी', goodTime: 'अच्छा समय', avoid: 'नया महत्वपूर्ण काम शुरू करने से बचें', colour: 'वार का पारंपरिक रंग', mantra: 'पढ़ने का मंत्र', why: 'यह सुझाव क्यों', steps: 'सरल उपाय', step1: 'अपनी राशि के दिन का संकेत देखकर जरूरी काम सोच समझकर तय करें।', step2: 'सुझाया रंग अपनाएँ और किसी की मदद करें।', step3: 'अपनी सुविधा से मंत्र पढ़ें; जप की संख्या वैकल्पिक है।', note: 'ये पारंपरिक संकेत हैं, पक्के नतीजे नहीं। समय चुने हुए शहर के लिए हैं। बुधवार को अभिजित नहीं दिखाया जाता।', noTimes: 'इस शहर और तारीख के लिए समय उपलब्ध नहीं हैं।', place: 'शहर', download: 'पूरा PDF डाउनलोड करें', view: 'मार्गदर्शिका देखें', back: '‹ होम', timeNote: 'अभिजित / विजय सामान्य पंचांग समय हैं। राहुकाल / यमगंड नए काम के लिए पारंपरिक रूप से टाले जाते हैं; व्यक्तिगत भविष्यवाणी नहीं।' },
   };
   const MONTH_GUIDE_FREE = {
     en: { freeBadge: '₹70 → Free', prompt: 'Want to explore this month’s Panchangam for free? See each day’s good times, mantra and simple remedies in your Complete Month Guide.', offer: 'You are a valued Jyotirmaya customer. We are offering this ₹70 Complete Month Guide to you for free right now. Open every day and save the full PDF.', included: 'Your free guide includes the month overview, each day’s good and careful times, color, mantra and remedy steps, and a downloadable PDF.' },
@@ -4376,7 +4500,7 @@
   const MONTH_GUIDE_ACTIONS = {
     en: {
       todayButton: 'Jump to today', focus: 'Planet to take care with',
-      temples: ['If you wish, visit a Surya shrine; otherwise offer water to the morning Sun at home.', 'If you wish, visit a Shiva temple; otherwise sit quietly and read Om Namah Shivaya at home.', 'If you wish, visit a Hanuman temple; otherwise read today’s mantra and help someone with a task.', 'If you wish, visit a Ganesha temple; otherwise read today’s mantra and help someone learn.', 'If you wish, visit a Vishnu temple; otherwise read today’s mantra and share food with someone.', 'If you wish, visit a Lakshmi temple; otherwise tidy your space and read today’s mantra.', 'If you wish, visit a Shani temple; otherwise read today’s mantra and help an older person or worker.'],
+      temples: ['visit a Surya shrine; otherwise offer water to the morning Sun at home.', 'visit a Shiva temple; otherwise sit quietly and read Om Namah Shivaya at home.', 'visit a Hanuman temple; otherwise read today’s mantra and help someone with a task.', 'visit a Ganesha temple; otherwise read today’s mantra and help someone learn.', 'visit a Vishnu temple; otherwise read today’s mantra and share food with someone.', 'visit a Lakshmi temple; otherwise tidy your space and read today’s mantra.', 'visit a Shani temple; otherwise read today’s mantra and help an older person or worker.'],
       remedies: [
         ['After bathing, offer water to the morning Sun and read today’s mantra 11 times if you wish.', 'Share drinking water or fruit with someone who needs it.'],
         ['If it is part of your custom, take a head bath, offer water to Shiva and light a lamp safely.', 'If you observe a vegetarian Monday, skip meat today; this is a personal choice.', 'Offer fodder through a nearby gaushala or donate to one.'],
@@ -4390,29 +4514,29 @@
     },
     te: {
       todayButton: 'ఈ రోజుకు వెళ్లండి', focus: 'జాగ్రత్త సూచించిన గ్రహం',
-      temples: ['ఇష్టమైతే సూర్యుని ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే ఉదయం ఇంటి దగ్గర సూర్యుడికి నీటితో అర్ఘ్యం ఇవ్వండి.', 'ఇష్టమైతే శివాలయానికి వెళ్లండి. వెళ్లలేకపోతే ఇంట్లో ప్రశాంతంగా ఓం నమః శివాయ చదవండి.', 'ఇష్టమైతే హనుమాన్ ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా పనిలో సహాయం చేయండి.', 'ఇష్టమైతే గణేశుడి ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా నేర్చుకోవడంలో సహాయం చేయండి.', 'ఇష్టమైతే విష్ణు ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా ఆహారం పంచండి.', 'ఇష్టమైతే లక్ష్మీదేవి ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే ఇంటిని శుభ్రంగా ఉంచి, నేటి మంత్రం చదవండి.', 'ఇష్టమైతే శని దేవుని ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, వృద్ధులకు లేదా శ్రామికులకు సహాయం చేయండి.'],
+      temples: ['సూర్యుని ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే ఉదయం ఇంటి దగ్గర సూర్యుడికి నీటితో అర్ఘ్యం ఇవ్వండి.', 'శివాలయానికి వెళ్లండి. వెళ్లలేకపోతే ఇంట్లో ప్రశాంతంగా ఓం నమః శివాయ చదవండి.', 'హనుమాన్ ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా పనిలో సహాయం చేయండి.', 'గణేశుడి ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా నేర్చుకోవడంలో సహాయం చేయండి.', 'విష్ణు ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, ఎవరికైనా ఆహారం పంచండి.', 'లక్ష్మీదేవి ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే ఇంటిని శుభ్రంగా ఉంచి, నేటి మంత్రం చదవండి.', 'శని దేవుని ఆలయానికి వెళ్లండి. వెళ్లలేకపోతే నేటి మంత్రం చదివి, వృద్ధులకు లేదా శ్రామికులకు సహాయం చేయండి.'],
       remedies: [
-        ['స్నానం తర్వాత ఉదయపు సూర్యుడికి నీటితో అర్ఘ్యం ఇచ్చి, ఇష్టమైతే నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'అవసరమైన వారికి తాగునీరు లేదా పండ్లు అందించండి.'],
+        ['స్నానం తర్వాత ఉదయపు సూర్యుడికి నీటితో అర్ఘ్యం ఇచ్చి, నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'అవసరమైన వారికి తాగునీరు లేదా పండ్లు అందించండి.'],
         ['మీ ఇంటి ఆచారం ఉంటే తలస్నానం చేసి, శివుడికి నీరు సమర్పించి, సురక్షితంగా దీపం వెలిగించండి.', 'సోమవారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'దగ్గరలోని గోశాలకు పశుగ్రాసం అందించండి లేదా అక్కడ దానం చేయండి.'],
-        ['స్నానం తర్వాత హనుమంతుడి ముందు సురక్షితంగా దీపం వెలిగించి, ఇష్టమైతే నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'మంగళవారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'అవసరమైన ఒకరికి భోజనం అందించండి.'],
+        ['స్నానం తర్వాత హనుమంతుడి ముందు సురక్షితంగా దీపం వెలిగించి, నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'మంగళవారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'అవసరమైన ఒకరికి భోజనం అందించండి.'],
         ['స్నానం తర్వాత గణేశుడికి పువ్వు సమర్పించి, ఇంట్లో సురక్షితంగా దీపం వెలిగించండి.', 'అవసరమైన విద్యార్థికి నోట్‌బుక్ లేదా పెన్నులు దానం చేయండి.'],
-        ['విష్ణువుకు సురక్షితంగా దీపం వెలిగించి, ఇష్టమైతే నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'గురువారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'ఎవరికైనా భోజనం అందించండి లేదా అన్నదానానికి సహాయం చేయండి.'],
+        ['విష్ణువుకు సురక్షితంగా దీపం వెలిగించి, నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'గురువారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'ఎవరికైనా భోజనం అందించండి లేదా అన్నదానానికి సహాయం చేయండి.'],
         ['పూజ చేసే ప్రదేశాన్ని శుభ్రం చేసి, లక్ష్మీదేవికి సురక్షితంగా దీపం వెలిగించండి.', 'మీ ఆచారంలో శుక్రవారం తలస్నానం ఉంటే పూజకు ముందు చేసుకోవచ్చు.', 'గోశాలకు తగిన పశుగ్రాసం అందించండి లేదా అక్కడ దానం చేయండి.'],
-        ['శని దేవుడి ముందు సురక్షితమైన చోట దీపం వెలిగించి, ఇష్టమైతే నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'శనివారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'స్థానిక కుక్కల సంరక్షణ సంస్థ ద్వారా ఆహారం అందించండి లేదా వృద్ధ శ్రామికుడికి అవసరమైన వస్తువు ఇవ్వండి.'],
+        ['శని దేవుడి ముందు సురక్షితమైన చోట దీపం వెలిగించి, నేటి మంత్రాన్ని 11 సార్లు చదవండి.', 'శనివారం శాకాహారం పాటించే ఆచారం ఉంటే నేడు మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు.', 'స్థానిక కుక్కల సంరక్షణ సంస్థ ద్వారా ఆహారం అందించండి లేదా వృద్ధ శ్రామికుడికి అవసరమైన వస్తువు ఇవ్వండి.'],
       ],
       planets: { Sun: 'ఉదయపు సూర్యుడికి నీటితో అర్ఘ్యం ఇవ్వండి.', Moon: 'శివాలయంలో లేదా ఇంట్లో శివుడికి నీరు సమర్పించండి.', Mars: 'హనుమంతుడి ముందు సురక్షితంగా దీపం వెలిగించండి.', Mercury: 'అవసరమైన విద్యార్థికి నోట్‌బుక్ దానం చేయండి.', Jupiter: 'అన్నదానానికి ఒక భోజనం అందించండి.', Venus: 'అవసరమైన వారికి శుభ్రమైన దుస్తులు ఇవ్వండి.', Saturn: 'వృద్ధ శ్రామికుడికి ఉపయోగపడే వస్తువు ఇవ్వండి.', Rahu: 'స్థానిక కుక్కల సంరక్షణ సంస్థకు తగిన ఆహారం అందించండి.', Ketu: 'స్థానిక కుక్కల సంరక్షణ సంస్థకు తగిన ఆహారం అందించండి.' },
     },
     hi: {
       todayButton: 'आज पर जाएँ', focus: 'जिस ग्रह पर सावधानी का संकेत है',
-      temples: ['चाहें तो सूर्य मंदिर जाएँ; नहीं जा सकते तो सुबह घर से सूर्य को जल अर्पित करें।', 'चाहें तो शिव मंदिर जाएँ; नहीं जा सकते तो घर पर शांत मन से ॐ नमः शिवाय पढ़ें।', 'चाहें तो हनुमान मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी की मदद करें।', 'चाहें तो गणेश मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी को सीखने में मदद करें।', 'चाहें तो विष्णु मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी से भोजन बाँटें।', 'चाहें तो लक्ष्मी मंदिर जाएँ; नहीं जा सकते तो घर साफ रखें और आज का मंत्र पढ़ें।', 'चाहें तो शनि मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी बुज़ुर्ग या श्रमिक की मदद करें।'],
+      temples: ['सूर्य मंदिर जाएँ; नहीं जा सकते तो सुबह घर से सूर्य को जल अर्पित करें।', 'शिव मंदिर जाएँ; नहीं जा सकते तो घर पर शांत मन से ॐ नमः शिवाय पढ़ें।', 'हनुमान मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी की मदद करें।', 'गणेश मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी को सीखने में मदद करें।', 'विष्णु मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी से भोजन बाँटें।', 'लक्ष्मी मंदिर जाएँ; नहीं जा सकते तो घर साफ रखें और आज का मंत्र पढ़ें।', 'शनि मंदिर जाएँ; नहीं जा सकते तो आज का मंत्र पढ़ें और किसी बुज़ुर्ग या श्रमिक की मदद करें।'],
       remedies: [
-        ['स्नान के बाद सुबह सूर्य को जल अर्पित करें और चाहें तो आज का मंत्र 11 बार पढ़ें।', 'किसी ज़रूरतमंद को पीने का पानी या फल दें।'],
+        ['स्नान के बाद सुबह सूर्य को जल अर्पित करें और आज का मंत्र 11 बार पढ़ें।', 'किसी ज़रूरतमंद को पीने का पानी या फल दें।'],
         ['घर की परंपरा हो तो सिर धोकर शिव को जल अर्पित करें और सुरक्षित जगह दीपक जलाएँ।', 'सोमवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह अनिवार्य नहीं है।', 'किसी गौशाला में चारा पहुँचाएँ या दान करें।'],
-        ['स्नान के बाद हनुमान जी के सामने सुरक्षित जगह दीपक जलाएँ और चाहें तो मंत्र 11 बार पढ़ें।', 'मंगलवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह वैकल्पिक है।', 'किसी ज़रूरतमंद को भोजन दें।'],
+        ['स्नान के बाद हनुमान जी के सामने सुरक्षित जगह दीपक जलाएँ और मंत्र 11 बार पढ़ें।', 'मंगलवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह वैकल्पिक है।', 'किसी ज़रूरतमंद को भोजन दें।'],
         ['स्नान के बाद गणेश जी को फूल चढ़ाएँ और घर में सुरक्षित जगह दीपक जलाएँ।', 'किसी ज़रूरतमंद विद्यार्थी को कॉपी या कलम दें।'],
-        ['विष्णु जी के लिए सुरक्षित जगह दीपक जलाएँ और चाहें तो आज का मंत्र 11 बार पढ़ें।', 'गुरुवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह वैकल्पिक है।', 'किसी को भोजन दें या अन्नदान में सहयोग करें।'],
+        ['विष्णु जी के लिए सुरक्षित जगह दीपक जलाएँ और आज का मंत्र 11 बार पढ़ें।', 'गुरुवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह वैकल्पिक है।', 'किसी को भोजन दें या अन्नदान में सहयोग करें।'],
         ['पूजा की जगह साफ करें और लक्ष्मी जी के लिए सुरक्षित जगह दीपक जलाएँ।', 'आपकी परंपरा में शुक्रवार को सिर धोते हों तो पूजा से पहले ऐसा कर सकते हैं।', 'गौशाला को उचित चारा दें या वहाँ दान करें।'],
-        ['शनि देव के लिए सुरक्षित जगह दीपक जलाएँ और चाहें तो मंत्र 11 बार पढ़ें।', 'शनिवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह वैकल्पिक है।', 'स्थानीय कुत्ता बचाव संस्था को भोजन दें या किसी बुज़ुर्ग श्रमिक की मदद करें।'],
+        ['शनि देव के लिए सुरक्षित जगह दीपक जलाएँ और मंत्र 11 बार पढ़ें।', 'शनिवार को शाकाहार रखने की परंपरा हो तो आज मांस न खाएँ; यह वैकल्पिक है।', 'स्थानीय कुत्ता बचाव संस्था को भोजन दें या किसी बुज़ुर्ग श्रमिक की मदद करें।'],
       ],
       planets: { Sun: 'सुबह सूर्य को जल अर्पित करें।', Moon: 'शिव मंदिर में या घर पर शिव को जल अर्पित करें।', Mars: 'हनुमान जी के सामने सुरक्षित जगह दीपक जलाएँ।', Mercury: 'किसी विद्यार्थी को कॉपी दान करें।', Jupiter: 'अन्नदान में एक भोजन का सहयोग दें।', Venus: 'किसी ज़रूरतमंद को साफ कपड़े दें।', Saturn: 'किसी बुज़ुर्ग श्रमिक को उपयोगी वस्तु दें।', Rahu: 'स्थानीय कुत्ता बचाव संस्था को उचित भोजन दें।', Ketu: 'स्थानीय कुत्ता बचाव संस्था को उचित भोजन दें।' },
     },

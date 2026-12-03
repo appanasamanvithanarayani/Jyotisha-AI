@@ -77,6 +77,28 @@ def test_successful_kundli_keeps_only_birth_year_for_anonymous_analytics(local_s
     assert "2000-06-15" not in (webapp.store.data_dir() / "analytics.json").read_text()
 
 
+def test_chakra_forecast_endpoint_returns_success_for_calculated_periods(local_server, monkeypatch):
+    monkeypatch.setattr(webapp, "chakra_forecast_status", lambda *_: {
+        "status": "ok", "sudarshana": [{"house": index + 1} for index in range(10)],
+    })
+    payload = json.dumps({"dob": "2000-06-15", "pob": "Test City", "tob": "12:00"})
+    status, _, body = request(local_server, "POST", "/api/chakra-forecast", payload,
+                              {"Content-Type": "application/json"})
+    assert status == 200
+    result = json.loads(body)
+    assert result["status"] == "ok" and len(result["sudarshana"]) == 10
+
+
+def test_chakra_forecast_endpoint_calculates_a_real_birth_chart(local_server):
+    payload = json.dumps({"dob": "1995-08-15", "pob": "Hyderabad, IN", "tob": "06:30"})
+    status, _, body = request(local_server, "POST", "/api/chakra-forecast", payload,
+                              {"Content-Type": "application/json"})
+    result = json.loads(body)
+    assert status == 200 and result["status"] == "ok"
+    assert len(result["sudarshana"]) == 10
+    assert len(result["sudarshana"][0]["rings"]) == 3
+
+
 def test_chart_ui_script_is_local_and_served_with_no_cache(local_server):
     status, headers, body = request(local_server, "GET", "/chart-ui.js")
     assert status == 200

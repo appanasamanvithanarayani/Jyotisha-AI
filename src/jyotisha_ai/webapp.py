@@ -1406,7 +1406,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             observe(False)
             self._json(400, {"error": str(exc)})
             return
-        response_status = 200 if path == "/api/chart" or result.get("chart") is not None or result.get("indices") is not None or result.get("days") is not None or result.get("day") is not None or result.get("suggestions") is not None or result.get("candidate") is not None or result.get("answer") is not None or result.get("batches") is not None or "readings" in result or "teasers" in result or "report" in result or "reading" in result or "variants" in result or "image" in result or result.get("status") in ("unconfigured", "unavailable") or result.get("status") == "no_nearby_city" else 422
+        response_status = 200 if path == "/api/chart" or (path == "/api/chakra-forecast" and result.get("status") == "ok") or result.get("chart") is not None or result.get("indices") is not None or result.get("days") is not None or result.get("day") is not None or result.get("suggestions") is not None or result.get("candidate") is not None or result.get("answer") is not None or result.get("batches") is not None or "readings" in result or "teasers" in result or "report" in result or "reading" in result or "variants" in result or "image" in result or result.get("status") in ("unconfigured", "unavailable") or result.get("status") == "no_nearby_city" else 422
         generation_type = {"/api/birth-chart": "kundli", "/api/ask": "ai_chat", "/api/rashiphal": "rashiphal",
                            "/api/life-guide": "life_guide", "/api/moon-sign": "moon_sign", "/api/tarot": "tarot",
                            "/api/palm": "palm", "/api/partner-portrait": "partner_portrait"}.get(path)
