@@ -1799,7 +1799,7 @@ test('Kundli Chakra views show ten birthday periods and share one chart-based re
   assert.equal(app.requests.filter(req => req.url === '/api/chakra-forecast').length, 1);
 });
 
-test('free report library groups fifteen topics and builds a personal printable reading', async () => {
+test('free report library shows featured topics, filters, matching, and a personal printable reading', async () => {
   const printed = [];
   const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', tob: '06:30', pob: 'Hyderabad, IN' }));
@@ -1808,11 +1808,22 @@ test('free report library groups fifteen topics and builds a personal printable 
   homeCard(app, 'ఉచిత జాతక నివేదికలు').listeners.click();
   const page = app.element('top').children.find(item => item.id === 'page-reports');
   assert.equal(page.hidden, false);
-  const host = page.children[0], groups = host.children.slice(3);
+  const host = page.children[0];
+  assert.equal(host.children[3].className, 'report-featured');
+  assert.equal(host.children[3].children[1].children.length, 3);
+  assert.equal(host.children[4].className, 'report-filters');
+  const groups = host.children.slice(5);
   assert.equal(groups.length, 5);
-  assert.equal(groups.flatMap(group => group.children[1].children).length, 15);
+  assert.equal(groups.flatMap(group => group.children[1].children).length, 16);
   assert.ok(groups.flatMap(group => group.children[1].children).every(tile => tile.children[2].textContent === 'ఉచితం'));
-  groups[2].children[1].children[0].listeners.click(); // career
+  groups[1].children[1].children[2].listeners.click();
+  assert.match(host.children[2].textContent, /జాతక పొంతన/);
+  host.children[1].listeners.click();
+  host.children[4].children[2].listeners.click();
+  assert.equal(host.children.filter(item => item.className === 'report-group').length, 1);
+  host.children[4].children[1].listeners.click();
+  const allGroups = host.children.slice(5);
+  allGroups[2].children[1].children[0].listeners.click(); // career
   assert.match(host.children[2].textContent, /వృత్తి/);
   assert.equal(host.children[4].children.length, 4); // evidence, timing, steps, scope
   assert.match(host.children[4].children[0].children[1].textContent, /భావం 10/);
