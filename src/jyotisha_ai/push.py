@@ -19,7 +19,7 @@ from pathlib import Path
 
 DEFAULT_KEY_PATH = "/run/secrets/firebase-key.json"
 SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
-PAGES = ("home", "calendar", "kundli", "relationship", "chat", "rashi")
+PAGES = ("home", "calendar", "kundli", "relationship", "chat", "rashi", "report")
 MAX_TITLE, MAX_BODY = 65, 240
 
 _token: dict = {"value": "", "expires": 0.0}

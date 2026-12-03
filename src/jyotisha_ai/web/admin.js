@@ -360,7 +360,7 @@
     audience.appendChild(new Option('Everyone', 'all'));
     (push.languages || []).forEach(([code, name]) => audience.appendChild(new Option(`Only ${name} users`, code)));
     const page = el('select');
-    const pageNames = { home: 'Home', calendar: 'Festivals', kundli: 'Kundli', relationship: 'Love (Kundli matching)', chat: 'Ask AI', rashi: 'Rashiphal' };
+    const pageNames = { home: 'Home', calendar: 'Festivals', kundli: 'Kundli', relationship: 'Love (Kundli matching)', chat: 'Ask AI', rashi: 'Rashiphal', report: 'సంపూర్ణ నెలవారీ మార్గదర్శిని (Complete Month Guide)' };
     (push.pages || []).forEach(name => page.appendChild(new Option(pageNames[name] || name, name)));
     // Ready-made ideas: pick one to fill the form, then edit if you like.
     const IDEAS = [

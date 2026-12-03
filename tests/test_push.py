@@ -53,6 +53,7 @@ def test_validate_checks_lengths_audience_and_screen():
     with pytest.raises(push.PushError):
         push.validate("x", "y", "all", "home", languages, "q" * 301)
     assert push.validate("Hi", "Hello", "all", "home", languages)["topic"] == "all"
+    assert push.validate("Monthly guide", "See this month's guide", "te", "report", languages)["page"] == "report"
     for bad in [("", "x", "all", "home"), ("x" * 66, "x", "all", "home"), ("x", "y" * 241, "all", "home"),
                 ("x", "y", "fr", "home"), ("x", "y", "all", "admin"), ("x\x07", "y", "all", "home")]:
         with pytest.raises(push.PushError):
