@@ -223,6 +223,8 @@ def _app_ads() -> dict | None:
         config["interstitial_id"] = unit_id("JYOTISHA_ADMOB_INTERSTITIAL_ID", TEST_INTERSTITIAL_ID)
         config["interstitial_every"] = 4          # at most one ad per this many screen switches
         config["interstitial_gap_seconds"] = 180   # and never twice within this many seconds
+    # The Home reports shortcut has its own full-screen ad; reopening reports from the menu stays free of ads.
+    config["reports_interstitial_id"] = unit_id("JYOTISHA_ADMOB_INTERSTITIAL_ID", TEST_INTERSTITIAL_ID)
     return config
 
 

@@ -1110,11 +1110,15 @@ def test_app_ads_switch_defaults_off_and_turns_on_with_test_or_real_banner_ids(l
     monkeypatch.setenv("JYOTISHA_APP_ADS", "0")
     assert readiness() is None
     monkeypatch.setenv("JYOTISHA_APP_ADS", "1")
-    assert readiness() == {"enabled": True, "banner_id": "ca-app-pub-3940256099942544/6300978111", "testing": True}   # no unit yet: Google's test banner
+    assert readiness() == {"enabled": True, "banner_id": "ca-app-pub-3940256099942544/6300978111", "testing": True,
+                           "reports_interstitial_id": "ca-app-pub-3940256099942544/1033173712"}   # Google's test units
     status, headers, body = request(local_server, "GET", "/privacy")
     assert b"Google AdMob" in body and b"do not run advertising" not in body and "googlesyndication" not in headers["Content-Security-Policy"]
     monkeypatch.setenv("JYOTISHA_ADMOB_BANNER_ID", "ca-app-pub-1234567890123456/1234567890")
-    assert readiness() == {"enabled": True, "banner_id": "ca-app-pub-1234567890123456/1234567890", "testing": False}
+    assert readiness() == {"enabled": True, "banner_id": "ca-app-pub-1234567890123456/1234567890", "testing": False,
+                           "reports_interstitial_id": "ca-app-pub-3940256099942544/1033173712"}
+    monkeypatch.setenv("JYOTISHA_ADMOB_INTERSTITIAL_ID", "ca-app-pub-1234567890123456/9999999999")
+    assert readiness()["reports_interstitial_id"] == "ca-app-pub-1234567890123456/9999999999"
     monkeypatch.setenv("JYOTISHA_ADMOB_TESTING", "1")
     assert readiness()["testing"] is True
     monkeypatch.setenv("JYOTISHA_ADMOB_BANNER_ID", "not-a-unit")                    # a malformed unit never reaches the app

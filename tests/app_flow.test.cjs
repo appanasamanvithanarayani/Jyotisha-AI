@@ -1820,6 +1820,37 @@ test('free report library groups fifteen topics and builds a personal printable 
   assert.ok(!app.requests.some(req => req.url.startsWith('/api/payment/')));
 });
 
+test('Home report card shows one interstitial before opening; menu and quick return do not show another', async () => {
+  const calls = [], listeners = {};
+  const AdMob = {
+    initialize: async () => {}, requestConsentInfo: async () => ({ status: 'NOT_REQUIRED' }), showBanner: async () => {},
+    addListener: async (name, handler) => { (listeners[name] ||= []).push(handler); return { remove: async () => { listeners[name] = (listeners[name] || []).filter(fn => fn !== handler); } }; },
+    prepareInterstitial: async options => calls.push(['prepare', options.adId]),
+    showInterstitial: async () => { calls.push('show'); setTimeout(() => (listeners.interstitialAdDismissed || []).forEach(fn => fn()), 10); },
+  };
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  const config = { enabled: true, banner_id: 'ca-app-pub-3940256099942544/6300978111', reports_interstitial_id: 'ca-app-pub-3940256099942544/1033173712', testing: true };
+  const app = boot({ storage, appAds: config, capacitor: { Plugins: { AdMob } } });
+  await settle(); await settle();
+  const reports = app.element('top').children.find(item => item.id === 'page-reports');
+  homeCard(app, 'Free astrology reports').listeners.click();
+  assert.equal(reports.hidden, true, 'the ad is shown before entering');
+  await settle(); await settle();
+  assert.equal(reports.hidden, false);
+  assert.deepEqual(calls, [['prepare', config.reports_interstitial_id], 'show']);
+  app.element('menu-btn').listeners.click();
+  app.element('side-list').children.find(item => item.children[1].textContent === 'Home').listeners.click();
+  homeCard(app, 'Free astrology reports').listeners.click();
+  assert.equal(reports.hidden, false, 'reopening during cooldown is immediate');
+  assert.equal(calls.filter(call => call === 'show').length, 1);
+  app.element('menu-btn').listeners.click();
+  app.element('side-list').children.find(item => item.children[1].textContent === 'Home').listeners.click();
+  app.element('menu-btn').listeners.click();
+  app.element('side-list').children.find(item => item.children[1].textContent === 'Free astrology reports').listeners.click();
+  assert.equal(reports.hidden, false);
+  assert.equal(calls.filter(call => call === 'show').length, 1, 'menu shortcut does not play an ad');
+});
+
 test('Home has a Today’s Rashiphal card for your sign that opens today’s reading in one tap', async () => {
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.rashi.v1', '5');
