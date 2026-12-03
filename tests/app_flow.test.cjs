@@ -1130,6 +1130,12 @@ test('the complete month guide is free for valued customers with every day and P
   const dailyCards = guide.children.filter(item => /^month-guide-day /.test(item.className || ''));
   assert.equal(dailyCards.length, 3);
   assert.equal(dailyCards[0].open, true, 'today opens immediately');
+  const dates = forecast.children.find(item => item.className === 'month-strip').children;
+  assert.equal(dates[1].type, 'button');
+  assert.match(dates[1].getAttribute('aria-label'), /రోజువారీ వివరాలు/);
+  assert.notEqual(dailyCards[1].open, true);
+  dates[1].listeners.click();
+  assert.equal(dailyCards[1].open, true, 'tapping a month date opens its matching daily details');
   assert.notEqual(contents(dailyCards[0].children[1].children.at(-1)), contents(dailyCards[1].children[1].children.at(-1)), 'the daily action and mantra change with the day');
   assert.match(contents(dailyCards[0]), /హనుమాన్ ఆలయానికి/);
   assert.match(contents(dailyCards[1]), /గణేశుడి ఆలయానికి/);
