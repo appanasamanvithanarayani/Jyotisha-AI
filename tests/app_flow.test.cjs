@@ -3136,7 +3136,7 @@ test('Daily Mantra shows only the local weekday, keeps its 108-tap count, resets
   assert.equal(counter().children[1].textContent, '1', 'changing language keeps today’s count');
 });
 
-test('a started mantra gets one same-day reminder, completion and reset cancel it, and tapping opens mantra', async () => {
+test('a started mantra gets two-hour reminders until evening, completion and reset cancel them, and tapping opens mantra', async () => {
   let time = new Date(2026, 11, 1, 10).getTime();
   class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }
   const pending = new Map(); let listener;
@@ -3155,19 +3155,20 @@ test('a started mantra gets one same-day reminder, completion and reset cancel i
   await new Promise(resolve => setTimeout(resolve, 180)); await settle();
   assert.match(pending.get(7600).body, /ఇంకా 107/);
   assert.equal(pending.get(7600).extra.page, 'mantra');
+  assert.deepEqual([...pending.values()].filter(item => item.id >= 7600 && item.id < 7612).map(item => item.schedule.at.getHours()), [12, 14, 16, 18, 20]);
   listener({ notification: { extra: { page: 'report' } } });
   assert.equal(app.element('top').children.find(item => item.id === 'page-report').hidden, false, 'the monthly push destination opens the guide');
   listener({ notification: { extra: { page: 'mantra' } } });
   assert.equal(app.element('top').children.find(item => item.id === 'page-mantra').hidden, false);
   for (let n = 1; n < 108; n += 1) counter().children[0].listeners.click();
   await new Promise(resolve => setTimeout(resolve, 180)); await settle();
-  assert.equal(pending.has(7600), false);
+  assert.equal([...pending.keys()].filter(id => id >= 7600 && id < 7612).length, 0);
   counter().children[5].listeners.click(); counter().children[0].listeners.click();
   await new Promise(resolve => setTimeout(resolve, 180)); await settle();
-  assert.ok(pending.has(7600));
+  assert.equal([...pending.keys()].filter(id => id >= 7600 && id < 7612).length, 5);
   counter().children[5].listeners.click();
   await new Promise(resolve => setTimeout(resolve, 180)); await settle();
-  assert.equal(pending.has(7600), false);
+  assert.equal([...pending.keys()].filter(id => id >= 7600 && id < 7612).length, 0);
   time = new Date(2026, 11, 2, 10).getTime();
 });
 
