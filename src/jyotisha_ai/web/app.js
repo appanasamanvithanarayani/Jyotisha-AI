@@ -1452,6 +1452,7 @@
     ['year', 'life', '📅', 10, 'Year overview', 'సంవత్సర మార్గదర్శిని', 'वर्ष मार्गदर्शिका'],
     ['marriage', 'love', '💍', 7, 'Marriage', 'వివాహం', 'विवाह'],
     ['love', 'love', '💕', 5, 'Love & relationships', 'ప్రేమ, సంబంధాలు', 'प्रेम और रिश्ते'],
+    ['match', 'love', '💞', 7, 'Kundli matching', 'జాతక పొంతన', 'कुंडली मिलान'],
     ['career', 'career', '☀️', 10, 'Career', 'వృత్తి', 'करियर'],
     ['government', 'career', '👑', 6, 'Government jobs', 'ప్రభుత్వ ఉద్యోగం', 'सरकारी नौकरी'],
     ['wealth', 'career', '💰', 2, 'Money & savings', 'ధనం, పొదుపు', 'धन और बचत'],
@@ -1485,13 +1486,39 @@
       areas: ['एक स्पष्ट लक्ष्य लिखें और उसके लिए छोटा कदम उठाएँ।', 'अपेक्षाएँ खुलकर बताएँ और फैसला करने से पहले सुनें।', 'बातचीत और साथ समय बिताने का नियमित समय रखें।', 'काम की व्यावहारिक योजना और आवेदन दर्ज करें।', 'परीक्षा से पहले आधिकारिक योग्यता और तारीख जाँचें।', 'खर्च, बचत और दायित्व लिखकर देखें।', 'यात्रा से पहले दस्तावेज़ और बजट जाँचें।', 'पढ़ाई या अभ्यास का रोज़ समय तय करें।', 'नींद और भोजन का ध्यान रखें; लक्षण हों तो डॉक्टर से मिलें।', 'जल्दी की भविष्यवाणी पर रत्न न खरीदें।', 'दिनचर्या के साथ अपनी क्षमता अनुसार सेवा करें।', 'डर में फैसला न लें; तथ्य जाँचें।', 'घरवालों की ज़रूरतें पूछकर फैसला करें।', 'बदलाव से पहले रोशनी, हवा और सुरक्षा देखें।'] },
   };
   function reportLibraryCopy() { return REPORT_TEXT[state.lang] || REPORT_TEXT.en; }
-  let selectedReport = null;
+  let selectedReport = null, reportFilter = 'all';
+  const REPORT_FEATURED = ['marriage', 'kundli', 'year'];
+  const REPORT_FILTERS = {
+    en: { featured: 'Featured reports', browse: 'Explore by topic', all: 'All', life: 'Life & year', love: 'Love & marriage', career: 'Career & money', remedies: 'Wellbeing & remedies', home: 'Home' },
+    te: { featured: 'ప్రత్యేక నివేదికలు', browse: 'అంశం ఎంచుకోండి', all: 'అన్నీ', life: 'జీవితం, సంవత్సరం', love: 'ప్రేమ, వివాహం', career: 'వృత్తి, ధనం', remedies: 'ఆరోగ్యం, పరిహారాలు', home: 'ఇల్లు' },
+    hi: { featured: 'खास रिपोर्ट', browse: 'विषय चुनें', all: 'सभी', life: 'जीवन और वर्ष', love: 'प्रेम और विवाह', career: 'करियर और धन', remedies: 'स्वास्थ्य और उपाय', home: 'घर' },
+  };
   function renderReportLibrary() {
     const copy = reportLibraryCopy(), host = reportsHost;
     host.replaceChildren(pageHeader(copy.title, host));
     if (!selectedReport) {
       host.append(el('h2', null, copy.title), el('p', 'section-intro', copy.intro));
+      const labels = REPORT_FILTERS[state.lang] || REPORT_FILTERS.en;
+      const featured = el('section', 'report-featured'), featuredGrid = el('div', 'report-featured-grid');
+      featured.append(el('h3', null, labels.featured), featuredGrid);
+      for (const id of REPORT_FEATURED) {
+        const row = REPORT_CATALOG.find(item => item[0] === id);
+        const title = row[state.lang === 'te' ? 5 : state.lang === 'hi' ? 6 : 4];
+        const tile = el('button', 'report-featured-tile'); tile.type = 'button';
+        tile.append(el('span', 'report-icon', row[2]), el('strong', null, title), el('span', 'report-free', copy.free));
+        tile.addEventListener('click', () => { selectedReport = id; renderReportLibrary(); window.scrollTo(0, 0); });
+        featuredGrid.appendChild(tile);
+      }
+      const filters = el('div', 'report-filters'); filters.appendChild(el('h3', null, labels.browse));
+      for (const key of ['all', 'life', 'love', 'career', 'remedies', 'home']) {
+        const button = el('button', `chip-btn${reportFilter === key ? ' on' : ''}`, labels[key]); button.type = 'button';
+        button.setAttribute('aria-pressed', String(reportFilter === key));
+        button.addEventListener('click', () => { reportFilter = key; renderReportLibrary(); });
+        filters.appendChild(button);
+      }
+      host.append(featured, filters);
       for (const group of ['life', 'love', 'career', 'remedies', 'home']) {
+        if (reportFilter !== 'all' && reportFilter !== group) continue;
         const section = el('section', 'report-group'), grid = el('div', 'report-grid');
         section.append(el('h3', null, copy.groups[group]), grid);
         for (const row of REPORT_CATALOG.filter(item => item[1] === group)) {
@@ -1511,6 +1538,11 @@
     const back = el('button', 'chip-btn', `‹ ${copy.back}`); back.type = 'button';
     back.addEventListener('click', () => { selectedReport = null; renderReportLibrary(); });
     host.append(back, el('h2', null, `${row[2]} ${title}`), el('p', 'report-free', copy.free));
+    if (selectedReport === 'match') {
+      const note = { en: 'Compare two birth charts with the Kundli matching tool.', te: 'ఇద్దరి పుట్టిన వివరాలతో జాతక పొంతన చూడండి.', hi: 'दो जन्म कुंडलियों का मिलान देखें।' }[state.lang];
+      const open = el('button', 'cute-btn', copy.read); open.type = 'button'; open.addEventListener('click', () => openTool('relationship'));
+      host.append(el('p', 'muted-note', note), open); return;
+    }
     if (!state.chart) {
       host.appendChild(el('p', 'muted-note', copy.need));
       const add = el('button', 'cute-btn', copy.add); add.type = 'button'; add.addEventListener('click', openJathakam); host.appendChild(add); return;
@@ -1552,7 +1584,8 @@
       if (active && next) timing.appendChild(el('p', null, `${copy.next}: ${bodyName(next.lord)} · ${next.start} – ${next.end}`));
     } else timing.appendChild(el('p', null, copy.noDasha));
     const steps = el('section', 'report-panel'), actions = el('ol', 'rashi-practice-steps');
-    for (const line of [copy.areas[Math.max(0, REPORT_CATALOG.indexOf(row) - 1)], ...(REPORT_GROUP_ACTIONS[state.lang] || REPORT_GROUP_ACTIONS.en)[row[1]]]) actions.appendChild(el('li', null, line));
+    const areaIndex = REPORT_CATALOG.filter(item => item[0] !== 'match').findIndex(item => item[0] === selectedReport);
+    for (const line of [copy.areas[Math.max(0, areaIndex - 1)], ...(REPORT_GROUP_ACTIONS[state.lang] || REPORT_GROUP_ACTIONS.en)[row[1]]]) actions.appendChild(el('li', null, line));
     steps.append(el('h3', null, copy.steps), actions);
     if (selectedReport === 'year') steps.appendChild(el('p', null, copy.yearly));
     if (selectedReport === 'gemstone') steps.appendChild(el('p', null, copy.gem));
