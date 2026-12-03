@@ -4,9 +4,11 @@
   let attempts = 0;
 
   function report(format, event) {
+    let device = '';
+    try { device = localStorage.getItem('jyotisha.device.v1') || ''; } catch (_error) { /* optional */ }
     fetch('/api/ad-event', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Jyotisha-Device': device },
       body: JSON.stringify({ format, event }),
       keepalive: true,
     }).catch(function () { /* Analytics must never interrupt the ad flow. */ });

@@ -62,6 +62,18 @@ def sign_in(server):
     return headers["Set-Cookie"].split(";")[0]
 
 
+def test_device_activity_requires_admin_and_shows_delivered_outcome(panel, monkeypatch, tmp_path):
+    monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
+    from jyotisha_ai import activity_ledger
+    key = activity_ledger.device_key("test-device-1234567890")
+    activity_ledger.api_result(key, "/api/rashiphal", {}, {"status": "ok", "reading": "delivered reading"}, 200, 75)
+    assert call(panel, "GET", "/api/admin/activity")[0] == 401
+    cookie = sign_in(panel)
+    status, _, body = call(panel, "GET", f"/api/admin/activity?device={key}", cookie=cookie)
+    assert status == 200
+    assert json.loads(body)["events"][0]["result"]["reading"] == "delivered reading"
+
+
 def test_panel_is_hidden_without_a_password(monkeypatch):
     monkeypatch.delenv("JYOTISHA_ADMIN_PASSWORD", raising=False)
     server = LocalServer(port=0, bind_host="127.0.0.1", public=True, allowed_hosts=("127.0.0.1",))

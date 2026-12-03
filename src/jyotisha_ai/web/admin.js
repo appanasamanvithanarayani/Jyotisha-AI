@@ -10,6 +10,7 @@
     Overview: ['Overview', 'Live product, engagement and service signals', '⌂'],
     Users: ['Users', 'Anonymous visitors and the features they generated', '◎'],
     Usage: ['Usage & trends', 'Privacy-safe daily activity across recorded history', '↗'],
+    Activity: ['Device activity', 'Stored outcomes, screens, ads, popups and payments', '▤'],
     Ratings: ['Ratings & feedback', 'User sentiment and private improvement notes', '★'],
     Notifications: ['Notifications', 'Compose messages and review AI-written daily copy', '◉'],
     Monetization: ['Monetization', 'Advertising and payment readiness', '₹'],
@@ -49,7 +50,7 @@
     const names = [];
     state.settings.forEach(item => { if (!names.includes(item.group)) names.push(item.group); });
     return [
-      ['Monitor', ['Overview', 'Users', 'Usage', 'Ratings']],
+      ['Monitor', ['Overview', 'Users', 'Usage', 'Activity', 'Ratings']],
       ['Engage', ['Notifications']],
       ['Revenue', ['Monetization', ...names.filter(name => ['Android app ads', 'Website ads', 'Payments'].includes(name))]],
       ['Configuration', names.filter(name => !['Android app ads', 'Website ads', 'Payments'].includes(name))],
@@ -76,6 +77,7 @@
     if (tab === 'Overview') dashboard(view);
     else if (tab === 'Users') users(view);
     else if (tab === 'Usage') usage(view);
+    else if (tab === 'Activity') void activity(view);
     else if (tab === 'Ratings') ratings(view);
     else if (tab === 'Change log') changeLog(view);
     else if (tab === 'Notifications') notifications(view);
@@ -218,7 +220,7 @@
     const featureViews = (state.analytics || {}).feature_views || {};
     const featureRows = [...new Set([...Object.keys(featureViews), ...Object.keys(observed)])].map(key => ({ key, views: Number(featureViews[key] || 0), ...(observed[key] || {}) })).filter(row => row.views || row.requests).sort((a, b) => (b.views + (b.requests || 0)) - (a.views + (a.requests || 0)));
     const requestTotal = observedRows.reduce((total, row) => total + row.requests, 0), failureTotal = observedRows.reduce((total, row) => total + row.failure, 0);
-    intro(view, 'Usage & observability', 'Feature-level volume, outcomes and latency. Request bodies, generated content, questions and photos are never retained in these metrics.', trendPicker());
+    intro(view, 'Usage & observability', 'Aggregate counters collected before the device ledger. Open Device activity for exact request outcomes and delivered text.', trendPicker());
     const tiles = el('div', 'tiles'); tiles.append(tile('Feature requests', requestTotal, '', '14 days'), tile('Failed requests', failureTotal, failureTotal ? 'off-text' : 'on-text', '14 days'), tile('Unique users', (state.analytics || {}).active_period || 0, '', '14 days'), tile('Full page loads', sum('page_views'), '', '14 days')); view.appendChild(tiles);
     const graphs = el('div', 'grid-even'); const opens = el('div', 'panel'); opens.append(el('h2', null, 'Full page loads'), chart('page_views')); const featureUse = el('div', 'panel'); featureUse.append(el('h2', null, 'Server-backed feature requests'), analyticsChart('feature_requests')); graphs.append(opens, featureUse); view.appendChild(graphs);
     const health = el('div', 'panel'); health.append(el('h2', null, 'Feature usage & health'), el('p', 'hint', 'Screen opens include client-only tools; request outcomes and latency apply to server-backed features.'));
@@ -232,10 +234,44 @@
     historyRows(state.stats_history || [...(state.stats || [])].reverse()).reverse().forEach(row => { const tr = el('tr'); columns.forEach(([key]) => tr.appendChild(el('td', null, String(row[key] === undefined ? 0 : row[key])))); table.appendChild(tr); }); wrap.appendChild(table); panel.appendChild(wrap); view.appendChild(panel);
   }
 
+  async function activity(view, device = '') {
+    intro(view, 'Device activity', 'Newest 100 events from the SQLite ledger. Select a device ID to see its sequence. Generated text is retained for 180 days; photos, birth details and payment tokens are omitted.');
+    const controls = el('div', 'panel'), input = el('input'); input.placeholder = 'Device ID prefix (optional)'; input.value = device; input.maxLength = 24;
+    const refresh = el('button', 'btn', 'Search / refresh'); refresh.type = 'button';
+    refresh.addEventListener('click', () => { view.textContent = ''; void activity(view, input.value.trim()); });
+    controls.append(input, refresh); view.appendChild(controls);
+    let data;
+    try { data = await api(`/api/admin/activity?device=${encodeURIComponent(device)}`); }
+    catch (error) { if (tab === 'Activity') view.appendChild(el('p', 'off-text', error.message)); return; }
+    if (tab !== 'Activity') return;
+    const events = data.events || [];
+    const summary = el('div', 'tiles');
+    summary.append(tile('Stored events', data.total || 0), tile('Unique devices', data.devices || 0),
+      tile('Generations', data.summary?.generations || 0), tile('Failures', data.summary?.failures || 0),
+      tile('Ads shown / rewarded', data.summary?.ads_shown || 0),
+      tile('Verified paid', `₹${((data.summary?.paid_paise || 0) / 100).toFixed(2)}`));
+    view.appendChild(summary);
+    const panel = el('div', 'panel'); panel.appendChild(el('h2', null, device ? `Timeline · ${device}` : 'Latest activity'));
+    for (const row of events) {
+      const item = el('details', 'fold'), title = el('summary', null, `${row.at} · ${row.event} · ${row.feature || row.screen || '—'} · ${row.status || '—'}`);
+      item.appendChild(title);
+      const id = el('button', 'link-btn', row.device); id.type = 'button';
+      id.addEventListener('click', () => { view.textContent = ''; void activity(view, row.device); });
+      item.append(el('p', null, 'Device: '), id);
+      if (row.duration_ms !== null) item.appendChild(el('p', null, `Time: ${(row.duration_ms / 1000).toFixed(1)} seconds`));
+      if (row.amount_paise !== null) item.appendChild(el('p', null, `Amount: ₹${(row.amount_paise / 100).toFixed(2)}${row.detail.amount_source === 'catalog estimate' ? ' (Play catalog estimate)' : ''}`));
+      if (Object.keys(row.detail || {}).length) item.appendChild(el('pre', null, JSON.stringify(row.detail, null, 2)));
+      if (Object.keys(row.result || {}).length) item.appendChild(el('pre', null, JSON.stringify(row.result, null, 2)));
+      panel.appendChild(item);
+    }
+    if (!events.length) panel.appendChild(el('p', 'hint', 'No events found for this device or period.'));
+    view.appendChild(panel);
+  }
+
   function users(view) {
     const data = state.analytics || { users: [], generation_totals: {}, days: [] };
     const period = selectedPeriod();
-    intro(view, 'Anonymous users', 'Users are identified by a random first-party ID. Only birth year and a broad age range are retained from a successful Kundli; exact DOB, names, questions, photos and generated content are not stored.', trendPicker());
+    intro(view, 'Anonymous users', 'These historical counters use a random visitor ID. Device activity uses a separate stable ID and records delivered text for 180 days. Exact birth details, photos and payment tokens are excluded.', trendPicker());
     const tiles = el('div', 'tiles'); tiles.append(tile('All tracked users', period.all_users || 0, '', 'All time'),
       tile('Active users (unique)', period.active_users || period.unique_users || 0, '', trendLabel()),
       tile('Inactive users', period.inactive_users || 0, '', trendLabel()), tile('New users', period.new_users || 0, '', trendLabel()),

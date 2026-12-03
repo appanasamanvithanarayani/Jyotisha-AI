@@ -36,11 +36,12 @@
     return node;
   }
   async function post(url, payload) {
-    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), cache: 'no-store' });
+    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Jyotisha-Device': deviceId() }, body: JSON.stringify(payload), cache: 'no-store' });
     let body = null;
     try { body = await response.json(); } catch (_error) { body = null; }
     return { ok: response.ok, body, status: response.status };
   }
+  const DEVICE_KEY = 'jyotisha.device.v1';
   async function getJson(url) {
     const response = await fetch(url, { cache: 'no-store' });
     let body = null;
@@ -81,6 +82,13 @@
   // Each page change is a step in the WebView's history, so the phone's Back button returns to the previous screen
   // (Capacitor goes back while there is history and only closes the app from the first screen).
   let currentPage = null;
+  let screenEnteredAt = Date.now();
+  function activity(event, details = {}) {
+    void post('/api/activity', { event, screen: currentPage || '', ...details }).catch(() => {});
+  }
+  if (typeof window.addEventListener === 'function') window.addEventListener('pagehide', () => {
+    if (currentPage) activity('screen_duration', { duration_ms: Math.min(86400000, Math.max(0, Date.now() - screenEnteredAt)) });
+  });
   let replaceNext = false;   // a page opened from the side menu takes the menu's history step
   // The Android app's hardware Back button does not trust the WebView's own back/forward list (it can be unreliable
   // with a pushState-only single-page app on some devices); instead MainActivity calls window.__jyotishaBack(), which
@@ -109,6 +117,11 @@
   });
   function showPage(name, how = {}) {
     const chosen = Object.hasOwn(pages, name) ? name : 'home';
+    const changed = chosen !== currentPage;
+    if (currentPage !== null && chosen !== currentPage) {
+      activity('screen_duration', { duration_ms: Math.min(86400000, Math.max(0, Date.now() - screenEnteredAt)) });
+      screenEnteredAt = Date.now();
+    }
     if (how.back) { if (navStack.length) navStack.pop(); }
     else if (chosen !== currentPage) { if (currentPage !== null) navStack.push(currentPage); remember(chosen, currentPage === null || replaceNext); }
     const leavingMantra = currentPage === 'mantra' && chosen !== 'mantra';
@@ -117,6 +130,7 @@
     if (chosen === 'reports' && currentPage !== 'reports') selectedReport = null;
     const enteringPanchang = chosen === 'calendar' && currentPage !== 'calendar', enteringKundli = chosen === 'kundli' && currentPage !== 'kundli';
     currentPage = chosen;
+    if (changed) activity('screen_open');
     for (const [key, page] of Object.entries(pages)) page.hidden = key !== chosen;
     if (returningHome) renderHomeMantra();
     if (chosen === 'mantra') renderDailyMantra();
@@ -5584,9 +5598,10 @@
     const words = { ...TOOLS_COPY.en.rashi, ...(toolText().rashi || {}) };
     const overlay = el('div', 'update-popup engagement-confirm'), card = el('div', 'update-popup-card');
     const gone = () => { engagementOpen = null; try { document.body.removeChild(overlay); } catch (_error) { /* already gone */ } };
-    const no = el('button', 'cute-btn soft', words.no); no.type = 'button'; no.addEventListener('click', gone);
+    activity('popup_shown', { popup: id, message: text });
+    const no = el('button', 'cute-btn soft', words.no); no.type = 'button'; no.addEventListener('click', () => { activity('popup_choice', { popup: id, choice: 'no' }); gone(); });
     const yes = el('button', 'cute-btn', words.yes); yes.type = 'button';   // no price here: it is on the screen Yes opens
-    yes.addEventListener('click', () => { gone(); config.onAction(); });
+    yes.addEventListener('click', () => { activity('popup_choice', { popup: id, choice: 'yes' }); gone(); config.onAction(); });
     const actions = el('div', 'update-popup-actions engagement-actions'); actions.append(no, yes);
     card.append(el('div', 'engagement-icon', '✨'), el('p', 'update-popup-body', text), actions); overlay.appendChild(card);
     engagementOpen = overlay;
@@ -5934,7 +5949,8 @@
       const adBtn = el('button', 'btn', t('watchFreeAdBtn')); adBtn.type = 'button';
       const payBtn = el('button', 'link-btn', fill(t('payInsteadBtn'), { price: priceRs })); payBtn.type = 'button';
       const actions = el('div', 'update-popup-actions'); actions.append(payBtn, adBtn); card.append(el('p', 'update-popup-body', promptText), actions); overlay.appendChild(card);
-      const close = result => { try { overlay.remove(); } catch (_error) { /* gone */ } resolve(result); };
+      const close = result => { activity('popup_choice', { popup: 'reading_unlock', choice: result }); try { overlay.remove(); } catch (_error) { /* gone */ } resolve(result); };
+      activity('popup_shown', { popup: 'reading_unlock', message: promptText || '' });
       adBtn.addEventListener('click', () => close('ad')); payBtn.addEventListener('click', () => close('pay')); document.body.appendChild(overlay);
     });
   }
@@ -5978,7 +5994,6 @@
   // AI chat allowance: a few free AI questions a day, then a rewarded ad buys more. Rule-based answers are always free.
   // An anonymous id for this phone (random, made once; no name or birth details). With paid add-ons on, the server
   // counts AI questions against it: today's free ones and the paid ones left, which survive updates and can't be faked.
-  const DEVICE_KEY = 'jyotisha.device.v1';
   function deviceId() {
     try {
       const saved = window.localStorage.getItem(DEVICE_KEY);
