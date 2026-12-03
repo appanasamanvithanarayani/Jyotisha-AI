@@ -1008,7 +1008,7 @@ test('Home offers tool cards and the Kundli shows one view at a time, including 
   await settle();
   assert.equal(app.element('tool-grid').children.length, 3);                  // three short groups of tiles
   assert.deepEqual(app.element('tool-grid').children.map(section => section.children[0].textContent), ['For you today', 'Palm, tarot & fun', 'Marriage & Kundli']);
-  assert.deepEqual(homeCards(app).map(card => card.children[1].textContent), ['Rashiphal', 'Complete Month Guide', 'Daily Mantra', 'Today’s Panchang', 'Festivals', 'Life Guide', 'Moon sign', 'Numerology', 'Palm reading', 'Tarot', 'Sign match', 'Kundli matching', 'Doshas', 'Dasha periods']);
+  assert.deepEqual(homeCards(app).map(card => card.children[1].textContent), ['Rashiphal', 'Complete Month Guide', 'Free astrology reports', 'Daily Mantra', 'Today’s Panchang', 'Festivals', 'Life Guide', 'Moon sign', 'Numerology', 'Palm reading', 'Tarot', 'Sign match', 'Kundli matching', 'Doshas', 'Dasha periods']);
   assert.ok(homeCards(app)[0].children[0].innerHTML.startsWith('<svg'));       // an illustration on each card
   assert.equal(homeCard(app, 'Rashiphal').children[3].textContent, 'Daily');
   // Cards show something about the user: the Doshas card says Sade Sati is running; with a chart there is no Kundli nudge.
@@ -1118,6 +1118,7 @@ test('the complete month guide is free for valued customers with every day and P
   assert.match(contents(report), /రాహు/);
   assert.match(contents(report), /మంత్రం/);
   assert.match(contents(report), /పరిహారాలు/);
+  assert.doesNotMatch(contents(report), /ఇష్టమైతే/);
   assert.ok(contents(report).includes('PDF'));
   assert.ok(!report.children[0].children.some(item => /guide-unlock|paid-context-ask/.test(item.className || '')), 'no checkout or paid AI promise');
   assert.match(contents(homeCard(app, 'సంపూర్ణ నెలవారీ మార్గదర్శిని')), /₹70 → ఉచితం/);
@@ -1792,6 +1793,31 @@ test('Kundli Chakra views show ten birthday periods and share one chart-based re
   await settle();
   assert.equal(app.element('chakra-forecast').children[5].children.length, 10);
   assert.equal(app.requests.filter(req => req.url === '/api/chakra-forecast').length, 1);
+});
+
+test('free report library groups fifteen topics and builds a personal printable reading', async () => {
+  const printed = [];
+  const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', tob: '06:30', pob: 'Hyderabad, IN' }));
+  const app = boot({ storage, birth: syntheticBirth, capacitor: { isNativePlatform: () => true, Plugins: { PdfPrint: { print: async options => printed.push(options) } } } });
+  await settle(); await settle();
+  homeCard(app, 'ఉచిత జాతక నివేదికలు').listeners.click();
+  const page = app.element('top').children.find(item => item.id === 'page-reports');
+  assert.equal(page.hidden, false);
+  const host = page.children[0], groups = host.children.slice(3);
+  assert.equal(groups.length, 5);
+  assert.equal(groups.flatMap(group => group.children[1].children).length, 15);
+  assert.ok(groups.flatMap(group => group.children[1].children).every(tile => tile.children[2].textContent === 'ఉచితం'));
+  groups[2].children[1].children[0].listeners.click(); // career
+  assert.match(host.children[2].textContent, /వృత్తి/);
+  assert.equal(host.children[4].children.length, 4); // evidence, timing, steps, scope
+  assert.match(host.children[4].children[0].children[1].textContent, /భావం 10/);
+  assert.match(host.children[5].textContent, /PDF/);
+  host.children[5].listeners.click();
+  await new Promise(resolve => setTimeout(resolve, 500));
+  assert.equal(printed.length, 1);
+  assert.match(printed[0].title, /వృత్తి/);
+  assert.ok(!app.requests.some(req => req.url.startsWith('/api/payment/')));
 });
 
 test('Home has a Today’s Rashiphal card for your sign that opens today’s reading in one tap', async () => {
@@ -2995,9 +3021,9 @@ test('the side menu lists every feature, opens one, and Back closes the menu fir
   assert.equal(app.element('side-menu').hidden, false);
   assert.equal(stack.length, 2);                                        // home + the open menu
   const labels = items().map(item => item.children[1].textContent);
-  assert.deepEqual(labels, ['Home', 'Panchang & festivals', 'Rashiphal', 'Daily Mantra', 'Ask AI', 'Jathakam', 'Kundli matching', 'Palm reading', 'Tarot',
+  assert.deepEqual(labels, ['Home', 'Panchang & festivals', 'Rashiphal', 'Daily Mantra', 'Ask AI', 'Jathakam', 'Kundli matching', 'Palm reading', 'Tarot', 'Free astrology reports',
     'Appearance', 'Share app', 'Rate app', 'Privacy and terms']);                // short: the rest are tiles on Home
-  assert.equal(items()[9].className, 'side-item minor');                // app settings are the smaller group
+  assert.equal(items()[10].className, 'side-item minor');               // app settings are the smaller group
   assert.equal(items()[0].className, 'side-item on');                  // Home is the current page
   items().find(item => item.children[1].textContent === 'Tarot').listeners.click();
   assert.equal(app.element('side-menu').hidden, true);
