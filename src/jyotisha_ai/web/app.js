@@ -243,7 +243,7 @@
         }
       }
       counts[`${view}:${index}`] = count;
-      window.localStorage.setItem(MANTRA_COUNTS, JSON.stringify({ date, counts }));
+      window.localStorage.setItem(MANTRA_COUNTS, JSON.stringify({ date, counts, active: count ? `${view}:${index}` : null }));
     }
     catch (_error) { /* the on-screen count still works for this session */ }
   }
@@ -287,11 +287,11 @@
     };
     tap.addEventListener('click', () => {
       if (localIso(new Date()) !== date) { renderDailyMantra(); return; }
-      count += 1; saveMantraCount(count, recommendation.index, view); update();
+      count += 1; saveMantraCount(count, recommendation.index, view); update(); queueMantraReminder();
     });
     reset.addEventListener('click', () => {
       if (localIso(new Date()) !== date) { renderDailyMantra(); return; }
-      count = 0; saveMantraCount(count, recommendation.index, view); update();
+      count = 0; saveMantraCount(count, recommendation.index, view); update(); queueMantraReminder();
     });
     countBox.append(tap, countLabel, progress, barTrack, rounds, reset);
     const content = el('div', 'mantra-card');
@@ -1843,7 +1843,7 @@
   applyLook();
 
   /* ---- Daily notifications (Android app only): scheduled on the phone, no server or account needed ---- */
-  const NOTIFY_KEY = 'jyotisha.notify.v1', NOTIFY_FIRST_ID = 7100, NOTIFY_DAYS = 7, NOTIFY_ACTION = 'JYOTI_OPEN';
+  const NOTIFY_KEY = 'jyotisha.notify.v1', NOTIFY_FIRST_ID = 7100, NOTIFY_DAYS = 7, NOTIFY_ACTION = 'JYOTI_OPEN', MANTRA_REMINDER_ID = 7600;
   const notifier = () => { const cap = window.Capacitor; return cap && cap.Plugins && cap.Plugins.LocalNotifications ? cap.Plugins.LocalNotifications : null; };
   function loadNotify() {
     try {
@@ -1855,6 +1855,36 @@
   const notify = loadNotify();
   const saveNotify = () => { try { window.localStorage.setItem(NOTIFY_KEY, JSON.stringify(notify)); } catch (_error) { /* not remembered */ } };
   let notifyBusy = false, notifyAgain = false, notifyNote = '', notifyInfo = null;   // notifyInfo.blocked: allowed once, since turned off in phone settings
+  let mantraReminderTimer = null;
+  function queueMantraReminder() {
+    clearTimeout(mantraReminderTimer);
+    mantraReminderTimer = setTimeout(() => { mantraReminderTimer = null; void syncMantraReminder(); }, 150);
+  }
+  async function syncMantraReminder() {
+    const plugin = notifier();
+    if (!plugin) return;
+    try {
+      const pending = await plugin.getPending();
+      const existing = (pending.notifications || []).some(item => item.id === MANTRA_REMINDER_ID);
+      if (existing) await plugin.cancel({ notifications: [{ id: MANTRA_REMINDER_ID }] });
+      if (!notify.on || (await plugin.checkPermissions()).display !== 'granted') return;
+      const now = new Date(), date = localIso(now);
+      const saved = JSON.parse(window.localStorage.getItem(MANTRA_COUNTS) || 'null');
+      if (!saved || saved.date !== date || !saved.active) return;
+      const count = saved.counts && saved.counts[saved.active];
+      if (!Number.isSafeInteger(count) || count < 1 || count >= 108) return;
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0);
+      if (at <= now) at.setTime(now.getTime() + 45 * 60 * 1000);
+      if (localIso(at) !== date) return;
+      const remaining = 108 - count;
+      const copy = {
+        te: ['🪔 మీ జపం కొనసాగించాలా?', `ఈ రోజు ${count} సార్లు జపించారు. 108కి ఇంకా ${remaining} మిగిలాయి. మీకు వీలైతే కాసేపు ప్రశాంతంగా జపం కొనసాగించండి.`],
+        hi: ['🪔 आज का जप जारी रखें?', `आज ${count} बार जप किया है। 108 तक ${remaining} बाकी हैं। समय मिले तो शांति से जारी रखें।`],
+        en: ['🪔 A quiet moment for your mantra?', `You have chanted ${count} times today. ${remaining} to reach 108. Continue whenever it feels right.`],
+      }[state.lang] || [];
+      await plugin.schedule({ notifications: [{ id: MANTRA_REMINDER_ID, title: copy[0], body: copy[1], schedule: { at, allowWhileIdle: true }, extra: { page: 'mantra' }, actionTypeId: NOTIFY_ACTION }] });
+    } catch (error) { console.warn('mantra reminder', error); }
+  }
   async function scheduleNotifications() {
     const plugin = notifier();
     if (!plugin || !state.city) return;
@@ -1916,7 +1946,7 @@
     } catch (error) {
       console.warn('notifications', error);
     } finally {
-      notifyBusy = false; refreshNotifySettings(); void syncShortcuts();
+      notifyBusy = false; refreshNotifySettings(); void syncShortcuts(); queueMantraReminder();
       if (notifyAgain) { notifyAgain = false; void scheduleNotifications(); }
     }
   }
@@ -2282,7 +2312,7 @@
   function openFromNotification(extra) {
     const page = extra && typeof extra.page === 'string' && (Object.hasOwn(pages, extra.page) || extra.page === 'panchang') ? extra.page : 'home';
     // Features with their own start screen are opened the way their Home card opens them.
-    const openers = { panchang: openToday, palm: openPalm, tarot: openTarot, moon: openMoonSign, numbers: openNumerology, kundli: openJathakam, relationship: () => openTool('relationship') };
+    const openers = { panchang: openToday, palm: openPalm, tarot: openTarot, moon: openMoonSign, numbers: openNumerology, kundli: openJathakam, relationship: () => openTool('relationship'), report: openMonthGuide, mantra: openDailyMantra };
     if (openers[page]) openers[page](); else showPage(page);
     const question = extra && typeof extra.ask === 'string' ? extra.ask.trim().slice(0, 300) : '';
     if (!question) return;
@@ -4612,7 +4642,17 @@
     if (days.some(row => row.date === todayIso)) wrapper.appendChild(todayJump);
     const outlines = chartUI.monthOutlook(days.map(row => ({ date: row.date, moon_rashi: [{ index: row.moon_rashi_index }], planet_rashis: row.planet_rashis })), state.lang, iso => iso.slice(8));
     const outline = outlines[state.rashiPick - 1];
-    wrapper.append(el('p', null, outline.verdict), areaBlock(outline.areas));
+    const forecast = el('section', 'month-guide-forecast');
+    forecast.append(el('h3', null, { te: 'ఈ నెల రాశిఫలం', hi: 'इस महीने का राशिफल', en: 'This month’s Rashiphal' }[state.lang]),
+      el('p', 'rashi-verdict', outline.verdict));
+    const forecastDays = el('div', 'month-strip');
+    for (const day of outline.strip) { const cell = el('span', `month-day ${day.tone}`); cell.append(el('b', null, day.label), el('i', null, tinted(day.tone))); forecastDays.appendChild(cell); }
+    forecast.append(forecastDays, el('p', null, outline.best), el('p', null, outline.care), areaBlock(outline.areas));
+    const planets = el('ul', 'rashi-planets');
+    for (const row of outline.slowRows) planets.appendChild(el('li', row.good ? 'ok' : 'no', row.text));
+    forecast.append(el('h4', null, chartUI.slowHead(state.lang)), planets);
+    remedyBlock(forecast, outline.remedies);
+    wrapper.appendChild(forecast);
     const changes = chartUI.planetMoves(days, state.lang, iso => calendarUI.formatDate(state.lang, iso, 'dayMonth'));
     const moves = el('details', 'month-guide-moves'); moves.appendChild(el('summary', null, chartUI.monthMovesHead(state.lang)));
     const moveList = el('ul', 'rashi-planets'); changes.forEach(line => moveList.appendChild(el('li', null, line))); moves.appendChild(moveList); wrapper.appendChild(moves);

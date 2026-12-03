@@ -1123,6 +1123,10 @@ test('the complete month guide is free for valued customers with every day and P
   assert.ok(!report.children[0].children.some(item => /guide-unlock|paid-context-ask/.test(item.className || '')), 'no checkout or paid AI promise');
   assert.match(contents(homeCard(app, 'సంపూర్ణ నెలవారీ మార్గదర్శిని')), /₹70 → ఉచితం/);
   const guide = report.children[0].children.find(item => item.className === 'month-guide-days');
+  const forecast = guide.children.find(item => item.className === 'month-guide-forecast');
+  assert.match(contents(forecast), /ఈ నెల రాశిఫలం/);
+  assert.ok(forecast.children.some(item => item.className === 'month-strip'), 'the selected sign gets its monthly day-by-day outlook');
+  assert.ok(forecast.children.some(item => item.className === 'rashi-areas'), 'life-area Rashiphal is included in the PDF-ready guide');
   const dailyCards = guide.children.filter(item => /^month-guide-day /.test(item.className || ''));
   assert.equal(dailyCards.length, 3);
   assert.equal(dailyCards[0].open, true, 'today opens immediately');
@@ -3119,6 +3123,41 @@ test('Daily Mantra shows only the local weekday, keeps its 108-tap count, resets
   assert.deepEqual(shortcut.children[1].children.map(item => item.textContent), ['నేటి మంత్రం', 'గణేశుడు']);
   assert.equal(shortcut.children[2].textContent, 'చదవండి ›');
   assert.equal(counter().children[1].textContent, '1', 'changing language keeps today’s count');
+});
+
+test('a started mantra gets one same-day reminder, completion and reset cancel it, and tapping opens mantra', async () => {
+  let time = new Date(2026, 11, 1, 10).getTime();
+  class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }
+  const pending = new Map(); let listener;
+  const LocalNotifications = {
+    checkPermissions: async () => ({ display: 'granted' }), getPending: async () => ({ notifications: [...pending.values()] }),
+    cancel: async ({ notifications }) => notifications.forEach(item => pending.delete(item.id)),
+    schedule: async ({ notifications }) => notifications.forEach(item => pending.set(item.id, item)),
+    registerActionTypes: async () => {}, addListener: (_name, callback) => { listener = callback; },
+  };
+  const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.notify.v1', JSON.stringify({ on: true, asked: true }));
+  const app = boot({ storage, Date: Clock, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' } });
+  await settle(); app.element('home-mantra').onclick();
+  const counter = () => app.element('daily-mantra').children.find(item => item.className === 'mantra-card').children.find(item => item.className === 'mantra-counter');
+  counter().children[0].listeners.click();
+  await new Promise(resolve => setTimeout(resolve, 180)); await settle();
+  assert.match(pending.get(7600).body, /ఇంకా 107/);
+  assert.equal(pending.get(7600).extra.page, 'mantra');
+  listener({ notification: { extra: { page: 'report' } } });
+  assert.equal(app.element('top').children.find(item => item.id === 'page-report').hidden, false, 'the monthly push destination opens the guide');
+  listener({ notification: { extra: { page: 'mantra' } } });
+  assert.equal(app.element('top').children.find(item => item.id === 'page-mantra').hidden, false);
+  for (let n = 1; n < 108; n += 1) counter().children[0].listeners.click();
+  await new Promise(resolve => setTimeout(resolve, 180)); await settle();
+  assert.equal(pending.has(7600), false);
+  counter().children[5].listeners.click(); counter().children[0].listeners.click();
+  await new Promise(resolve => setTimeout(resolve, 180)); await settle();
+  assert.ok(pending.has(7600));
+  counter().children[5].listeners.click();
+  await new Promise(resolve => setTimeout(resolve, 180)); await settle();
+  assert.equal(pending.has(7600), false);
+  time = new Date(2026, 11, 2, 10).getTime();
 });
 
 test('Daily Mantra selects a birth-based chant, explains the source, and keeps counts with the selected mantra', async () => {
