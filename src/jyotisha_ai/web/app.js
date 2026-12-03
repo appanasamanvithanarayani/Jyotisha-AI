@@ -1433,6 +1433,20 @@
     kundliScreen(state.chart ? 'home' : 'form');
     if (!state.chart) { try { document.querySelector('[name="dob"]').focus(); } catch (_error) { /* optional */ } }
   }
+  let reportsOpening = false;
+  function openReportsFromHome() {
+    const config = appAds.config || appAds.waiting;
+    const gap = (config && config.interstitial_gap_seconds || 180) * 1000;
+    if (!config || !admobPlugin() || !adUnitOk(config.reports_interstitial_id) || Date.now() - appAds.lastInterstitial < gap) {
+      showPage('reports'); return;
+    }
+    if (reportsOpening) return;
+    reportsOpening = true;
+    void onboardingAd('reports_interstitial_id').finally(() => {
+      reportsOpening = false;
+      if (currentPage === 'home') showPage('reports');
+    });
+  }
   const REPORT_CATALOG = [
     ['kundli', 'life', '🪐', 1, 'Complete Kundli', 'సంపూర్ణ జాతకం', 'संपूर्ण कुंडली'],
     ['year', 'life', '📅', 10, 'Year overview', 'సంవత్సర మార్గదర్శిని', 'वर्ष मार्गदर्शिका'],
@@ -1581,7 +1595,7 @@
       section(sections.today || TOOLS_COPY.en.sections.today, [
         card('rashi', copy.rashi[0], live.rashi || copy.rashi[1], open('rashi'), { badge: text.daily || TOOLS_COPY.en.daily, premium }),
         card('report', monthGuideCopy().title, monthGuideCopy().home, openMonthGuide, { emoji: '📘', badge: monthGuideCopy().freeBadge }),
-        card('reports', reportLibraryCopy().title, reportLibraryCopy().intro, () => showPage('reports'), { emoji: '📚', badge: reportLibraryCopy().free }),
+        card('reports', reportLibraryCopy().title, reportLibraryCopy().intro, openReportsFromHome, { emoji: '📚', badge: reportLibraryCopy().free }),
         card('mantra', mantraText().card[0], mantraText().card[1], openDailyMantra, { emoji: '🕉️' }),
         card('panchang', panchangCard[0], todayTithi || panchangCard[1], toPanchang),
         card('festivals', copy.festivals[0], live.festivals || copy.festivals[1], toFestivals),
