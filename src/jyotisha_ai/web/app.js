@@ -243,7 +243,10 @@
         }
       }
       counts[`${view}:${index}`] = count;
-      window.localStorage.setItem(MANTRA_COUNTS, JSON.stringify({ date, counts, active: count ? `${view}:${index}` : null }));
+      const active = count ? `${view}:${index}` : null;
+      const startedAt = active && saved && saved.date === date && saved.active === active && Number.isSafeInteger(saved.startedAt)
+        ? saved.startedAt : active ? Date.now() : null;
+      window.localStorage.setItem(MANTRA_COUNTS, JSON.stringify({ date, counts, active, startedAt }));
     }
     catch (_error) { /* the on-screen count still works for this session */ }
   }
@@ -1876,7 +1879,7 @@
   applyLook();
 
   /* ---- Daily notifications (Android app only): scheduled on the phone, no server or account needed ---- */
-  const NOTIFY_KEY = 'jyotisha.notify.v1', NOTIFY_FIRST_ID = 7100, NOTIFY_DAYS = 7, NOTIFY_ACTION = 'JYOTI_OPEN', MANTRA_REMINDER_ID = 7600;
+  const NOTIFY_KEY = 'jyotisha.notify.v1', NOTIFY_FIRST_ID = 7100, NOTIFY_DAYS = 7, NOTIFY_ACTION = 'JYOTI_OPEN', MANTRA_REMINDER_ID = 7600, MANTRA_REMINDER_MAX = 12;
   const notifier = () => { const cap = window.Capacitor; return cap && cap.Plugins && cap.Plugins.LocalNotifications ? cap.Plugins.LocalNotifications : null; };
   function loadNotify() {
     try {
@@ -1898,24 +1901,29 @@
     if (!plugin) return;
     try {
       const pending = await plugin.getPending();
-      const existing = (pending.notifications || []).some(item => item.id === MANTRA_REMINDER_ID);
-      if (existing) await plugin.cancel({ notifications: [{ id: MANTRA_REMINDER_ID }] });
+      const existing = (pending.notifications || []).filter(item => item.id >= MANTRA_REMINDER_ID && item.id < MANTRA_REMINDER_ID + MANTRA_REMINDER_MAX).map(item => ({ id: item.id }));
+      if (existing.length) await plugin.cancel({ notifications: existing });
       if (!notify.on || (await plugin.checkPermissions()).display !== 'granted') return;
       const now = new Date(), date = localIso(now);
       const saved = JSON.parse(window.localStorage.getItem(MANTRA_COUNTS) || 'null');
       if (!saved || saved.date !== date || !saved.active) return;
       const count = saved.counts && saved.counts[saved.active];
       if (!Number.isSafeInteger(count) || count < 1 || count >= 108) return;
-      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0);
-      if (at <= now) at.setTime(now.getTime() + 45 * 60 * 1000);
-      if (localIso(at) !== date) return;
+      const start = Number.isSafeInteger(saved.startedAt) && saved.startedAt <= now.getTime() ? saved.startedAt : now.getTime();
       const remaining = 108 - count;
       const copy = {
         te: ['🪔 మీ జపం కొనసాగించాలా?', `ఈ రోజు ${count} సార్లు జపించారు. 108కి ఇంకా ${remaining} మిగిలాయి. మీకు వీలైతే కాసేపు ప్రశాంతంగా జపం కొనసాగించండి.`],
         hi: ['🪔 आज का जप जारी रखें?', `आज ${count} बार जप किया है। 108 तक ${remaining} बाकी हैं। समय मिले तो शांति से जारी रखें।`],
         en: ['🪔 A quiet moment for your mantra?', `You have chanted ${count} times today. ${remaining} to reach 108. Continue whenever it feels right.`],
       }[state.lang] || [];
-      await plugin.schedule({ notifications: [{ id: MANTRA_REMINDER_ID, title: copy[0], body: copy[1], schedule: { at, allowWhileIdle: true }, extra: { page: 'mantra' }, actionTypeId: NOTIFY_ACTION }] });
+      const reminders = [];
+      for (let n = 1; n <= MANTRA_REMINDER_MAX; n += 1) {
+        const at = new Date(start + n * 2 * 60 * 60 * 1000);
+        if (localIso(at) !== date || at.getHours() >= 22) break;
+        if (at <= now) continue;
+        reminders.push({ id: MANTRA_REMINDER_ID + n - 1, title: copy[0], body: copy[1], schedule: { at, allowWhileIdle: true }, extra: { page: 'mantra' }, actionTypeId: NOTIFY_ACTION });
+      }
+      if (reminders.length) await plugin.schedule({ notifications: reminders });
     } catch (error) { console.warn('mantra reminder', error); }
   }
   async function scheduleNotifications() {
