@@ -72,6 +72,8 @@ def test_device_activity_requires_admin_and_shows_delivered_outcome(panel, monke
     status, _, body = call(panel, "GET", f"/api/admin/activity?device={key}", cookie=cookie)
     assert status == 200
     assert json.loads(body)["events"][0]["result"]["reading"] == "delivered reading"
+    assert json.loads(call(panel, "GET", "/api/admin/activity?category=ads", cookie=cookie)[2])["events"] == []
+    assert call(panel, "GET", "/api/admin/activity?category=other", cookie=cookie)[0] == 400
 
 
 def test_panel_is_hidden_without_a_password(monkeypatch):
