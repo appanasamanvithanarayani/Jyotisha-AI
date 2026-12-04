@@ -235,7 +235,7 @@
   }
 
   async function activity(view, device = '', category = 'all') {
-    intro(view, 'Device activity', 'Select a device and event type to see the latest 100 matching records. Times are shown in your local time zone. Generated text is kept for 180 days; photos, birth details and payment tokens are omitted.');
+    intro(view, 'Device activity', 'Select a device and event type to see the latest 100 matching records. API results are recorded by the server; guides assembled on the phone are marked device-reported. Times are local. Generated text is kept for 180 days; photos, birth details and payment tokens are omitted.');
     const controls = el('div', 'panel'), input = el('input'); input.placeholder = 'Device ID prefix (optional)'; input.value = device; input.maxLength = 24;
     const select = el('select');
     for (const [value, label] of [['all', 'All events'], ['results', 'Generated results'], ['failures', 'Failures'], ['ads', 'Ad events'], ['popups', 'Popup choices'], ['screens', 'Screen visits'], ['payments', 'Payments']]) {
