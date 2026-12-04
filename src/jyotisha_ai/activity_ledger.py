@@ -16,13 +16,15 @@ from jyotisha_ai import settings_store as store
 _lock = threading.RLock()
 _last_prune = None
 _device_pattern = re.compile(r"[A-Za-z0-9_-]{16,64}\Z")
-_private = frozenset({"dob", "tob", "pob", "birth_date", "birth_time", "birth_place", "name", "email",
+_private = frozenset({"dob", "tob", "pob", "birth_date", "birth_time", "birth_place", "place", "place_resolution", "city", "name", "full_name", "email",
                        "phone", "address", "image", "photo", "base64", "purchase_token", "signature",
                        "payment_id", "order_id", "device_id", "latitude", "longitude", "coordinates"})
-_response_paths = frozenset({"/api/birth-chart", "/api/chakra-forecast", "/api/ask", "/api/rashiphal",
-                             "/api/life-guide", "/api/moon-sign", "/api/tarot", "/api/palm",
-                             "/api/paid-report", "/api/partner-portrait", "/api/month-calendar",
-                             "/api/day-panchang"})
+_response_paths = frozenset({"/api/chart", "/api/birth-chart", "/api/chakra-forecast", "/api/ask",
+                             "/api/rashiphal", "/api/rashiphal-teasers", "/api/life-guide",
+                             "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm",
+                             "/api/palm-lines", "/api/paid-report", "/api/partner-portrait",
+                             "/api/panchang-noon", "/api/panchang-month", "/api/month-calendar",
+                             "/api/day-panchang", "/api/nudges", "/api/popup-teasers"})
 
 
 def device_key(device_id: object, visitor: str = "") -> str:
@@ -31,15 +33,15 @@ def device_key(device_id: object, visitor: str = "") -> str:
 
 
 def _clean(value, depth=0):
-    if depth > 8:
+    if depth > 16:
         return "[nested data omitted]"
     if isinstance(value, dict):
         return {str(key)[:60]: _clean(item, depth + 1) for key, item in value.items()
                 if str(key).lower() not in _private and not str(key).lower().endswith("_image")}
     if isinstance(value, list):
-        return [_clean(item, depth + 1) for item in value[:100]]
+        return [_clean(item, depth + 1) for item in value[:500]]
     if isinstance(value, str):
-        if value.startswith("data:") or len(value) > 8000:
+        if value.startswith("data:") or len(value) > 64000:
             return "[large content omitted]"
         return value
     return value if value is None or isinstance(value, (bool, int, float)) else str(value)[:200]
@@ -88,7 +90,7 @@ def record(device: str, event: str, *, feature: str = "", screen: str = "", stat
     clean_result = json.dumps(_clean(result or {}), ensure_ascii=False, default=str)
     if len(clean_detail) > 4000:
         clean_detail = json.dumps({"note": "detail exceeded storage limit"})
-    if len(clean_result) > 128000:
+    if len(clean_result.encode("utf-8")) > 1000000:
         clean_result = json.dumps({"note": "result exceeded storage limit", "bytes": len(clean_result)})
     with _lock, _db() as db:
         db.execute("INSERT INTO events(at,device,event,feature,screen,status,duration_ms,amount_paise,detail,result) VALUES(?,?,?,?,?,?,?,?,?,?)",
@@ -153,7 +155,10 @@ def api_result(device: str, path: str, payload: object, response: object, http_s
     elif path == "/api/play-purchase/verify" and status == "ok":
         from jyotisha_ai import play_billing
         amount = play_billing.PRODUCTS.get(str(detail.get("product")), {}).get("price_rs", 0) * 100
-    result = body if path in _response_paths else {"status": status, "questions": body.get("questions")}
+    result = body.copy() if path in _response_paths else {"status": status, "questions": body.get("questions")}
+    if path in _response_paths and isinstance(body.get("image"), str) and body["image"].startswith("data:"):
+        result["image_sha256"] = hashlib.sha256(body["image"].encode()).hexdigest()
+        result["image_encoded_bytes"] = len(body["image"])
     record(device, "api", feature=feature, status=status, duration_ms=duration_ms, amount_paise=amount,
            detail=detail, result=result)
 
@@ -162,7 +167,7 @@ def client_event(device: str, payload: object):
     if not isinstance(payload, dict):
         raise ValueError("event object required")
     event = payload.get("event")
-    if event not in ("screen_open", "screen_duration", "popup_shown", "popup_choice"):
+    if event not in ("screen_open", "screen_duration", "popup_shown", "popup_choice", "client_result"):
         raise ValueError("unknown activity event")
     screen = payload.get("screen", "")
     if not isinstance(screen, str) or not re.fullmatch(r"[a-z0-9_-]{0,40}", screen):
@@ -171,12 +176,22 @@ def client_event(device: str, payload: object):
     if duration is not None and (type(duration) is not int or duration < 0 or duration > 86400000):
         raise ValueError("invalid duration")
     detail = {key: str(payload[key])[:300] for key in ("popup", "choice", "message") if isinstance(payload.get(key), str)}
+    if event == "client_result":
+        feature = payload.get("feature")
+        if feature not in ("month_guide", "numerology", "daily_mantra", "weekly_rashiphal", "monthly_rashiphal"):
+            raise ValueError("invalid generated feature")
+        result = payload.get("result")
+        if not isinstance(result, dict) or len(json.dumps(result, ensure_ascii=False, default=str)) > 60000:
+            raise ValueError("invalid generated result")
+        detail["source"] = "device-reported"
+        record(device, event, feature=feature, screen=screen, status="displayed", detail=detail, result=result)
+        return
     record(device, event, screen=screen, duration_ms=duration, detail=detail)
 
 
 _filters = {
     "all": "1=1",
-    "results": "event='api' AND feature IN ('birth-chart','palm','tarot','rashiphal','paid-report','partner-portrait','ask','chakra-forecast')",
+    "results": "event='client_result' OR (event='api' AND feature IN ('birth-chart','palm','palm-lines','tarot','rashiphal','paid-report','partner-portrait','ask','chakra-forecast','month-calendar','day-panchang','life-guide','moon-sign'))",
     "failures": "status='failed'",
     "ads": "feature='ad-event'",
     "popups": "event IN ('popup_shown','popup_choice')",
@@ -198,7 +213,7 @@ def snapshot(device: str = "", limit: int = 100, category: str = "all") -> dict:
         total = db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
         devices = db.execute("SELECT COUNT(DISTINCT device) FROM events").fetchone()[0]
         where = " WHERE device LIKE ?" if device else ""
-        summary = db.execute("SELECT COUNT(*) FILTER (WHERE event='api' AND status IN ('ok','experimental_chart') AND feature IN ('birth-chart','palm','tarot','rashiphal','paid-report','partner-portrait','ask','chakra-forecast')), "
+        summary = db.execute("SELECT COUNT(*) FILTER (WHERE (event='client_result' AND status='displayed') OR (event='api' AND status IN ('ok','experimental_chart') AND feature IN ('birth-chart','palm','tarot','rashiphal','paid-report','partner-portrait','ask','chakra-forecast'))), "
                              "COUNT(*) FILTER (WHERE status='failed'), "
                              "COUNT(*) FILTER (WHERE feature='ad-event' AND json_extract(detail,'$.event')='shown'), "
                              "COUNT(*) FILTER (WHERE feature='ad-event' AND json_extract(detail,'$.event')='rewarded'), "

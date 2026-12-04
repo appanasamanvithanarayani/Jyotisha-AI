@@ -39,6 +39,12 @@
     const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Jyotisha-Device': deviceId() }, body: JSON.stringify(payload), cache: 'no-store' });
     let body = null;
     try { body = await response.json(); } catch (_error) { body = null; }
+    if (response.ok && body?.place_resolution?.source === 'gemini_catalog_verified'
+      && typeof body.place_resolution.used === 'string'
+      && (payload.place === state.city || payload.pob === state.city)) {
+      state.city = body.place_resolution.used;
+      saveSettings();
+    }
     return { ok: response.ok, body, status: response.status };
   }
   const DEVICE_KEY = 'jyotisha.device.v1';
@@ -93,6 +99,12 @@
   let screenEnteredAt = Date.now();
   function activity(event, details = {}) {
     void post('/api/activity', { event, screen: currentPage || '', ...details }).catch(() => {});
+  }
+  const recordedResults = new Set();
+  function recordDisplayedResult(key, feature, result) {
+    if (recordedResults.has(key)) return;
+    recordedResults.add(key);
+    activity('client_result', { feature, result });
   }
   if (typeof window.addEventListener === 'function') window.addEventListener('pagehide', () => {
     if (currentPage) activity('screen_duration', { duration_ms: Math.min(86400000, Math.max(0, Date.now() - screenEnteredAt)) });
@@ -335,6 +347,8 @@
       el('p', 'mantra-intro', view === 'rashi' ? copy.chantHow : copy.intro), verse, countBox);
     box.replaceChildren(content); decorate(box, copy.title);
     update();
+    recordDisplayedResult(`mantra:${date}:${view}:${recommendation.index}:${state.lang}`, 'daily_mantra',
+      { date, view, mantra: state.lang === 'te' ? item.telugu : item.sanskrit, why: recommendation.why, count });
     if (mantraTimer) clearTimeout(mantraTimer);
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
     mantraTimer = setTimeout(() => { mantraTimer = null; if (currentPage === 'mantra') renderDailyMantra(); }, Math.max(1000, midnight - Date.now() + 100));
@@ -3602,6 +3616,9 @@
     share.addEventListener('click', () => { void shareText(`🔢 ${copy.title}`, lines.join('\n\n')); });
     actions.append(askAi, share);
     box.append(actions, el('p', 'num-note', copy.note));
+    recordDisplayedResult(`numbers:${dob}:${name}:${year}:${state.lang}`, 'numerology',
+      { moolank: result.moolank, bhagyank: result.bhagyank, name_number: result.name,
+        year: result.year, lucky: result.lucky });
   }
   // Numerology, asked straight in chat: the same Moolank/Bhagyank/name-number report, as a compact chat message.
   async function chatNumerology() {
@@ -4566,6 +4583,8 @@
       remedyBlock(card, item.remedies);
       $('rashi-list').appendChild(card);
     }
+    recordDisplayedResult(`rashi-week:${key}:${state.rashiPick}:${state.lang}`, 'weekly_rashiphal',
+      { start: weekForecastStart(), sign: signName(state.rashiPick), content: domToText($('rashi-list')).slice(0, 58000) });
   }
   function renderRashiMonth() {
     if (!rashiForecastOpen('month')) { renderRashiUnlock('month'); return; }
@@ -4604,6 +4623,8 @@
       remedyBlock(card, item.remedies);
       $('rashi-list').appendChild(card);
     }
+    recordDisplayedResult(`rashi-month:${month.year}-${month.month}:${state.rashiPick}:${state.lang}`, 'monthly_rashiphal',
+      { month: `${month.year}-${String(month.month).padStart(2, '0')}`, sign: signName(state.rashiPick), content: domToText($('rashi-list')).slice(0, 58000) });
   }
   const MONTH_GUIDE_WORDS = {
     en: { title: 'Complete Month Guide', home: 'Every day, good and avoid times, colors, mantras & remedies', intro: 'A personal month planner for your Moon sign and city. Open each date for clear steps.', prompt: 'Want your complete month guide with every day’s best and careful times, colors, mantras and remedies?', choose: 'Moon sign', signNote: 'Based on the selected Moon sign; city times follow your saved place.', offer: 'One ₹70 purchase opens this sign’s guide for the calendar month. Download it as a PDF.', included: 'Includes: month overview and life areas · every date’s rating · city based good and avoid times · planet changes · color, mantra, and remedy steps · PDF and an on-topic AI follow-up.', day: 'Day by day', good: 'Supportive', mixed: 'Mixed', caution: 'Take care', goodTime: 'Good time', avoid: 'Avoid starting important work', colour: 'Traditional weekday color', mantra: 'Mantra to read', why: 'Why this guidance', steps: 'Simple remedy steps', step1: 'Notice the day’s tone for your sign and plan important work with care.', step2: 'wear or use the suggested color and do one kind act.', step3: 'Read the mantra at your own pace; repetition is optional.', note: 'These are traditional planning cues, not guaranteed outcomes. Muhurta times depend on your selected city. Abhijit is not shown on Wednesdays.', noTimes: 'Times unavailable for this place and date.', place: 'City', download: 'Download complete PDF', view: 'View guide', back: '‹ Home', timeNote: 'Abhijit / Vijaya are general Panchang windows. Rahu Kalam / Yamagandam are traditionally avoided for new starts; they are not personal predictions.' },
@@ -4771,6 +4792,9 @@
     }
     todayJump.addEventListener('click', () => jumpToDay(todayIso));
     reportHost.append(wrapper, el('p', 'muted-note', copy.note), paidDownloadButton(title, () => [head, wrapper]));
+    recordDisplayedResult(`month-guide:${state.view.year}-${state.view.month}:${state.rashiPick}:${state.lang}`, 'month_guide',
+      { month: `${state.view.year}-${String(state.view.month).padStart(2, '0')}`, sign: signName(state.rashiPick),
+        content: wrapper.textContent.slice(0, 58000) });
   }
   function renderRashi() {
     $('rashi-list').replaceChildren();

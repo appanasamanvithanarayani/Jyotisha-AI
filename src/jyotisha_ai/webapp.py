@@ -26,7 +26,7 @@ from urllib.parse import parse_qs, urlsplit
 import urllib.error
 import urllib.request
 
-from jyotisha_ai import activity_ledger, admin, assistant, chakra_forecast, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot
+from jyotisha_ai import activity_ledger, admin, assistant, chakra_forecast, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot, place_normalizer
 from jyotisha_ai.ayanamsha import AyanamshaUnavailableError, TRUE_METHOD_ID, true_lahiri_for_utc
 from jyotisha_ai.birth_resolution import BirthResolutionError, _approved_catalog, _matching_places, _pinned_zone, nearby_place, resolve_birth, suggest_places
 from jyotisha_ai.chart import calculate_chart
@@ -1283,6 +1283,16 @@ class LocalHandler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             if not path.startswith("/api/admin/"):
                 self._activity_payload = payload
+            place_adjusted = None
+            place_field = "pob" if path in ("/api/birth-chart", "/api/chakra-forecast") else "place" if path in ("/api/day-panchang", "/api/month-calendar", "/api/panchang-noon", "/api/panchang-month") else None
+            if place_field and isinstance(payload, dict) and isinstance(payload.get(place_field), str):
+                try:
+                    resolved, changed = place_normalizer.verified_place(self.server.project_root, payload[place_field])
+                    if changed:
+                        payload = {**payload, place_field: resolved}
+                        place_adjusted = resolved
+                except BirthResolutionError:
+                    pass  # The normal calculator reports a missing or invalid catalog.
             if path.startswith("/api/admin/"):
                 self._admin_post(path, payload)
                 return
@@ -1431,6 +1441,8 @@ class LocalHandler(BaseHTTPRequestHandler):
             observe(False)
             self._json(400, {"error": str(exc)})
             return
+        if place_adjusted and isinstance(result, dict):
+            result = {**result, "place_resolution": {"used": place_adjusted, "source": "gemini_catalog_verified"}}
         response_status = 200 if path == "/api/chart" or (path == "/api/chakra-forecast" and result.get("status") == "ok") or result.get("chart") is not None or result.get("indices") is not None or result.get("days") is not None or result.get("day") is not None or result.get("suggestions") is not None or result.get("candidate") is not None or result.get("answer") is not None or result.get("batches") is not None or "readings" in result or "teasers" in result or "report" in result or "reading" in result or "variants" in result or "image" in result or result.get("status") in ("unconfigured", "unavailable") or result.get("status") == "no_nearby_city" else 422
         generation_type = {"/api/birth-chart": "kundli", "/api/ask": "ai_chat", "/api/rashiphal": "rashiphal",
                            "/api/life-guide": "life_guide", "/api/moon-sign": "moon_sign", "/api/tarot": "tarot",

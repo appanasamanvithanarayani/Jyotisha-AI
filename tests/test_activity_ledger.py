@@ -54,3 +54,26 @@ def test_filters_and_counts_separate_success_from_attempt_and_ad_reward(monkeypa
     assert snapshot["summary"]["ads_rewarded"] == 1
     assert [row["feature"] for row in ledger.snapshot(device, category="failures")["events"]] == ["birth-chart"]
     assert len(ledger.snapshot(device, category="ads")["events"]) == 3
+
+
+def test_delivered_calendar_and_device_assembled_guide_are_saved(monkeypatch, tmp_path):
+    monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
+    device = ledger.device_key("phone-id-1234567890")
+    days = [{"date": f"2026-12-{n:02d}", "guidance": f"Day {n} remedy"} for n in range(1, 32)]
+    ledger.api_result(device, "/api/month-calendar", {"place": "private location"},
+                      {"status": "ok", "place": "private location", "days": days}, 200, 140)
+    ledger.client_event(device, {"event": "client_result", "screen": "report", "feature": "month_guide",
+                                 "result": {"month": "2026-12", "sign": "Leo", "content": "Mantra and day-by-day remedies"}})
+    events = ledger.snapshot(device, category="results")["events"]
+    assert events[0]["result"]["content"] == "Mantra and day-by-day remedies"
+    assert len(events[1]["result"]["days"]) == 31
+    assert "private location" not in str(events)
+
+
+def test_image_fingerprint_without_image_bytes(monkeypatch, tmp_path):
+    monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
+    device = ledger.device_key("phone-id-1234567890")
+    ledger.api_result(device, "/api/palm-lines", {}, {"status": "ok", "image": "data:image/png;base64,secret-photo"}, 200, 500)
+    result = ledger.snapshot(device)["events"][0]["result"]
+    assert "image" not in result and len(result["image_sha256"]) == 64
+    assert "secret-photo" not in str(result)

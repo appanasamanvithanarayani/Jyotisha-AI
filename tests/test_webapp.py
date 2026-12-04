@@ -89,6 +89,23 @@ def test_chakra_forecast_endpoint_returns_success_for_calculated_periods(local_s
     assert result["status"] == "ok" and len(result["sudarshana"]) == 10
 
 
+def test_panchang_uses_catalog_verified_gemini_city(local_server, monkeypatch):
+    from jyotisha_ai import place_normalizer
+    monkeypatch.setattr(place_normalizer.assistant, "provider", lambda: "gemini")
+    monkeypatch.setattr(place_normalizer.assistant, "complete", lambda *a, **k: '{"city":"Bengaluru","country_code":"IN"}')
+    place_normalizer._candidate_cache.clear()
+    seen = []
+    def calculate(payload, _root):
+        seen.append(payload["place"])
+        return {"status": "ok", "day": {"date": "2026-12-04"}}
+    monkeypatch.setattr(webapp, "day_panchang_status", calculate)
+    status, _, body = request(local_server, "POST", "/api/day-panchang",
+                              json.dumps({"date": "2026-12-04", "place": "Near Bengaluru, IN"}),
+                              {"Content-Type": "application/json"})
+    assert status == 200 and seen == ["Bengaluru, IN"]
+    assert json.loads(body)["place_resolution"] == {"used": "Bengaluru, IN", "source": "gemini_catalog_verified"}
+
+
 def test_chakra_forecast_endpoint_calculates_a_real_birth_chart(local_server):
     payload = json.dumps({"dob": "1995-08-15", "pob": "Hyderabad, IN", "tob": "06:30"})
     status, _, body = request(local_server, "POST", "/api/chakra-forecast", payload,
