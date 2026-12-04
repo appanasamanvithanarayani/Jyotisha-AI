@@ -74,6 +74,17 @@ def test_device_activity_requires_admin_and_shows_delivered_outcome(panel, monke
     assert json.loads(body)["events"][0]["result"]["reading"] == "delivered reading"
     assert json.loads(call(panel, "GET", "/api/admin/activity?category=ads", cookie=cookie)[2])["events"] == []
     assert call(panel, "GET", "/api/admin/activity?category=other", cookie=cookie)[0] == 400
+    assert call(panel, "GET", "/api/admin/activity/overview")[0] == 401
+    assert call(panel, "GET", "/api/admin/activity/download")[0] == 401
+    assert call(panel, "GET", "/api/admin/activity/export")[0] == 401
+    overview = json.loads(call(panel, "GET", f"/api/admin/activity/overview?device={key}", cookie=cookie)[2])
+    assert overview["events"] == 1 and overview["features"][0]["feature"] == "rashiphal"
+    status, headers, backup = call(panel, "GET", "/api/admin/activity/download", cookie=cookie)
+    assert status == 200 and headers["Content-Type"] == "application/vnd.sqlite3"
+    assert backup.startswith(b"SQLite format 3")
+    status, headers, csv_body = call(panel, "GET", "/api/admin/activity/export", cookie=cookie)
+    assert status == 200 and headers["Content-Type"] == "text/csv; charset=utf-8"
+    assert b"delivered reading" in csv_body
 
 
 def test_panel_is_hidden_without_a_password(monkeypatch):

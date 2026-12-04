@@ -1,5 +1,10 @@
 """The activity ledger persists useful outcomes without storing identity or payment secrets."""
 
+import csv
+import io
+import sqlite3
+import tempfile
+
 from jyotisha_ai import activity_ledger as ledger
 
 
@@ -77,3 +82,26 @@ def test_image_fingerprint_without_image_bytes(monkeypatch, tmp_path):
     result = ledger.snapshot(device)["events"][0]["result"]
     assert "image" not in result and len(result["image_sha256"]) == 64
     assert "secret-photo" not in str(result)
+
+
+def test_full_snapshot_and_consistent_sqlite_backup(monkeypatch, tmp_path):
+    monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
+    device = ledger.device_key("phone-id-1234567890")
+    for n in range(125):
+        ledger.api_result(device, "/api/rashiphal", {"date": f"2026-12-{n % 28 + 1:02d}"},
+                          {"status": "ok", "reading": f"Reading {n}"}, 200, 5)
+    ledger.client_event(device, {"event": "screen_duration", "screen": "rashi", "duration_ms": 4500})
+    summary = ledger.overview(device)
+    assert summary["events"] == 126 and summary["devices_count"] == 1
+    assert summary["features"][0]["events"] == 125
+    assert summary["screens"][0]["seconds"] == 4.5
+    assert len(ledger.snapshot(device)["events"]) == 100
+    with tempfile.TemporaryDirectory() as folder:
+        path = f"{folder}/copy.sqlite3"
+        with open(path, "wb") as file:
+            file.write(ledger.backup_bytes())
+        with sqlite3.connect(path) as db:
+            assert db.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 126
+            assert db.execute("SELECT result FROM events ORDER BY id DESC LIMIT 1 OFFSET 1").fetchone()[0].find("Reading 124") >= 0
+    csv_rows = list(csv.DictReader(io.StringIO(ledger.export_csv_bytes().decode("utf-8-sig"))))
+    assert len(csv_rows) == 126 and 'Reading 124' in csv_rows[124]["result_json"]

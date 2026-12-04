@@ -988,6 +988,18 @@ class LocalHandler(BaseHTTPRequestHandler):
                 self._json(200, activity_ledger.snapshot(query.get("device", [""])[0], 100, query.get("category", ["all"])[0]), no_index)
             except ValueError as exc:
                 self._json(400, {"error": str(exc)}, no_index)
+        elif path == "/api/admin/activity/overview":
+            query = parse_qs(urlsplit(self.path).query)
+            try:
+                self._json(200, activity_ledger.overview(query.get("device", [""])[0]), no_index)
+            except ValueError as exc:
+                self._json(400, {"error": str(exc)}, no_index)
+        elif path == "/api/admin/activity/download":
+            self._send(200, activity_ledger.backup_bytes(), "application/vnd.sqlite3",
+                       {**no_index, "Content-Disposition": 'attachment; filename="jyotirmaya-activity.sqlite3"'})
+        elif path == "/api/admin/activity/export":
+            self._send(200, activity_ledger.export_csv_bytes(), "text/csv; charset=utf-8",
+                       {**no_index, "Content-Disposition": 'attachment; filename="jyotirmaya-activity.csv"'})
         else:
             self._json(200, self._admin_state(), no_index)
 
@@ -1083,7 +1095,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             return
         if self._limited(path):
             return
-        if path in ("/admin", "/admin.js", "/api/admin/state", "/api/admin/activity"):
+        if path in ("/admin", "/admin.js", "/api/admin/state", "/api/admin/activity", "/api/admin/activity/overview", "/api/admin/activity/download", "/api/admin/activity/export"):
             self._admin_get(path)
             return
         if path == "/":
