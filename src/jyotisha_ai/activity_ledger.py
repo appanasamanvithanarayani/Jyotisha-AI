@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import csv
 import json
 import os
 import re
 import sqlite3
 import threading
+import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
@@ -221,3 +223,58 @@ def snapshot(device: str = "", limit: int = 100, category: str = "all") -> dict:
     keys = ("id", "at", "device", "event", "feature", "screen", "status", "duration_ms", "amount_paise", "detail", "result")
     return {"total": total, "devices": devices, "summary": dict(zip(("generations", "failures", "ads_shown", "ads_rewarded", "paid_paise"), summary)), "events": [{**dict(zip(keys, row)),
             "detail": json.loads(row[9]), "result": json.loads(row[10])} for row in rows]}
+
+
+def overview(device: str = "") -> dict:
+    """Aggregate the complete retained ledger; timeline limits do not affect these totals."""
+    if device and not re.fullmatch(r"[a-f0-9]{1,24}", device):
+        raise ValueError("invalid device filter")
+    where = " WHERE device LIKE ?" if device else ""
+    args = (device + "%",) if device else ()
+    with _lock, _db() as db:
+        bounds = db.execute("SELECT MIN(at), MAX(at), COUNT(*), COUNT(DISTINCT device) FROM events" + where, args).fetchone()
+        features = db.execute("SELECT feature, COUNT(*), SUM(status='failed'), SUM(status IN ('ok','experimental_chart','displayed')), "
+                              "COALESCE(SUM(amount_paise) FILTER (WHERE feature IN ('payment/verify','play-purchase/verify') AND status='ok'),0) "
+                              "FROM events" + where + (" AND " if where else " WHERE ") + "feature != '' GROUP BY feature ORDER BY COUNT(*) DESC", args).fetchall()
+        screens = db.execute("SELECT screen, SUM(event='screen_open'), ROUND(COALESCE(SUM(duration_ms) FILTER (WHERE event='screen_duration'),0)/1000.0,1) "
+                             "FROM events" + where + (" AND " if where else " WHERE ") + "screen != '' GROUP BY screen ORDER BY 2 DESC", args).fetchall()
+        ads = db.execute("SELECT json_extract(detail,'$.format'), json_extract(detail,'$.event'), COUNT(*) FROM events" + where
+                         + (" AND " if where else " WHERE ") + "feature='ad-event' GROUP BY 1,2 ORDER BY 1,2", args).fetchall()
+        popups = db.execute("SELECT json_extract(detail,'$.popup'), event, COALESCE(json_extract(detail,'$.choice'),''), COUNT(*) FROM events" + where
+                            + (" AND " if where else " WHERE ") + "event IN ('popup_shown','popup_choice') GROUP BY 1,2,3 ORDER BY 1,2,3", args).fetchall()
+        failures = db.execute("SELECT feature, COALESCE(json_extract(detail,'$.reason'),'No reason supplied'), COUNT(*) FROM events" + where
+                              + (" AND " if where else " WHERE ") + "status='failed' GROUP BY 1,2 ORDER BY 3 DESC LIMIT 30", args).fetchall()
+        devices = db.execute("SELECT device, MAX(at), COUNT(*), SUM(status='failed'), "
+                             "COALESCE(SUM(amount_paise) FILTER (WHERE feature IN ('payment/verify','play-purchase/verify') AND status='ok'),0) "
+                             "FROM events" + where + " GROUP BY device ORDER BY MAX(id) DESC LIMIT 100", args).fetchall()
+    return {"first_at": bounds[0], "last_at": bounds[1], "events": bounds[2], "devices_count": bounds[3],
+            "features": [dict(zip(("feature", "events", "failed", "successful", "paid_paise"), row)) for row in features],
+            "screens": [dict(zip(("screen", "opens", "seconds"), row)) for row in screens],
+            "ads": [dict(zip(("format", "event", "count"), row)) for row in ads],
+            "popups": [dict(zip(("popup", "event", "choice", "count"), row)) for row in popups],
+            "failures": [dict(zip(("feature", "reason", "count"), row)) for row in failures],
+            "recent_devices": [dict(zip(("device", "last_at", "events", "failed", "paid_paise"), row)) for row in devices]}
+
+
+def backup_bytes() -> bytes:
+    """Consistent SQLite snapshot, including all events and hashed payment order records."""
+    with _lock, _db() as source, tempfile.NamedTemporaryFile() as file:
+        destination = sqlite3.connect(file.name)
+        try:
+            source.backup(destination)
+        finally:
+            destination.close()
+        file.seek(0)
+        return file.read()
+
+
+def export_csv_bytes() -> bytes:
+    """All retained event details and delivered results, without the 100-row UI limit."""
+    with _lock, _db() as db, tempfile.TemporaryFile(mode="w+", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(("id", "at_utc", "device", "event", "feature", "screen", "status", "duration_ms", "amount_paise", "detail_json", "result_json"))
+        cursor = db.execute("SELECT id,at,device,event,feature,screen,status,duration_ms,amount_paise,detail,result FROM events ORDER BY id")
+        for row in cursor:
+            writer.writerow(row)
+        file.seek(0)
+        return ("\ufeff" + file.read()).encode("utf-8")

@@ -235,7 +235,7 @@
   }
 
   async function activity(view, device = '', category = 'all') {
-    intro(view, 'Device activity', 'Select a device and event type to see the latest 100 matching records. API results are recorded by the server; guides assembled on the phone are marked device-reported. Times are local. Generated text is kept for 180 days; photos, birth details and payment tokens are omitted.');
+    intro(view, 'Database snapshot', 'Complete retained totals below; the timeline shows the latest 100 matching events. Select a device to inspect its history, or download a consistent SQLite copy of all records. Times are local. Results are retained for 180 days; photos, birth details and payment tokens are omitted.');
     const controls = el('div', 'panel'), input = el('input'); input.placeholder = 'Device ID prefix (optional)'; input.value = device; input.maxLength = 24;
     const select = el('select');
     for (const [value, label] of [['all', 'All events'], ['results', 'Generated results'], ['failures', 'Failures'], ['ads', 'Ad events'], ['popups', 'Popup choices'], ['screens', 'Screen visits'], ['payments', 'Payments']]) {
@@ -245,9 +245,27 @@
     const refresh = el('button', 'btn', 'Search / refresh'); refresh.type = 'button';
     const search = () => { view.textContent = ''; void activity(view, input.value.trim(), select.value); };
     refresh.addEventListener('click', search); select.addEventListener('change', search);
-    controls.append(input, select, refresh); view.appendChild(controls);
-    let data;
-    try { data = await api(`/api/admin/activity?device=${encodeURIComponent(device)}&category=${encodeURIComponent(category)}`); }
+    const downloadFile = async (button, path, ext) => {
+      button.disabled = true;
+      try {
+        const response = await fetch(path, { headers: { 'X-Admin': '1' }, cache: 'no-store' });
+        if (!response.ok) throw new Error(`Download failed (${response.status})`);
+        const url = URL.createObjectURL(await response.blob()), link = el('a');
+        link.href = url; link.download = `jyotirmaya-activity-${new Date().toISOString().slice(0, 10)}.${ext}`;
+        document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } catch (error) { toast(error.message, true); }
+      finally { button.disabled = false; }
+    };
+    const download = el('button', 'btn', 'Download SQLite backup'); download.type = 'button';
+    download.addEventListener('click', () => void downloadFile(download, '/api/admin/activity/download', 'sqlite3'));
+    const csv = el('button', 'btn', 'Download all rows (CSV)'); csv.type = 'button';
+    csv.addEventListener('click', () => void downloadFile(csv, '/api/admin/activity/export', 'csv'));
+    controls.append(input, select, refresh, csv, download); view.appendChild(controls);
+    let data, overview;
+    try { [data, overview] = await Promise.all([
+      api(`/api/admin/activity?device=${encodeURIComponent(device)}&category=${encodeURIComponent(category)}`),
+      api(`/api/admin/activity/overview?device=${encodeURIComponent(device)}`),
+    ]); }
     catch (error) { if (tab === 'Activity') view.appendChild(el('p', 'off-text', error.message)); return; }
     if (tab !== 'Activity') return;
     const events = data.events || [];
@@ -257,6 +275,24 @@
       tile('Ad impressions', data.summary?.ads_shown || 0), tile('Rewarded ads completed', data.summary?.ads_rewarded || 0),
       tile('Verified paid', `₹${((data.summary?.paid_paise || 0) / 100).toFixed(2)}`));
     view.appendChild(summary);
+    const table = (title, columns, rows) => {
+      const panel = el('section', 'panel'), wrap = el('div', 'scroll'), grid = el('table'), head = el('tr');
+      panel.appendChild(el('h2', null, title));
+      columns.forEach(([label]) => head.appendChild(el('th', null, label))); grid.appendChild(head);
+      rows.forEach(row => {
+        const line = el('tr'); columns.forEach(([, value]) => line.appendChild(el('td', null, String(value(row) ?? '—')))); grid.appendChild(line);
+      });
+      if (!rows.length) panel.appendChild(el('p', 'hint', 'No records yet.'));
+      wrap.appendChild(grid); panel.appendChild(wrap); return panel;
+    };
+    const local = date => date ? new Date(date).toLocaleString() : '—';
+    view.appendChild(el('p', 'hint', `Retained records: ${overview.events} · ${overview.devices_count} devices · ${local(overview.first_at)} to ${local(overview.last_at)}. The device filter applies to the breakdown below; the download includes every device.`));
+    view.appendChild(table('Features and payments', [['Feature', r => r.feature], ['Events', r => r.events], ['OK responses', r => r.successful], ['Failed', r => r.failed], ['Verified paid', r => `₹${(r.paid_paise / 100).toFixed(2)}`]], overview.features));
+    view.appendChild(table('Time by screen', [['Screen', r => r.screen], ['Opens', r => r.opens], ['Total time', r => `${r.seconds}s`]], overview.screens));
+    view.appendChild(table('Ads', [['Format', r => r.format], ['Outcome', r => r.event], ['Count', r => r.count]], overview.ads));
+    view.appendChild(table('Popups and choices', [['Popup', r => r.popup], ['Event', r => r.event], ['Choice', r => r.choice], ['Count', r => r.count]], overview.popups));
+    view.appendChild(table('Top failure reasons', [['Feature', r => r.feature], ['Reason', r => r.reason], ['Count', r => r.count]], overview.failures));
+    if (!device) view.appendChild(table('Recent devices (latest 100)', [['Device ID', r => r.device], ['Last seen', r => local(r.last_at)], ['Events', r => r.events], ['Failures', r => r.failed], ['Verified paid', r => `₹${(r.paid_paise / 100).toFixed(2)}`]], overview.recent_devices));
     const panel = el('div', 'panel'); panel.appendChild(el('h2', null, device ? `Timeline · ${device}` : 'Latest activity'));
     for (const row of events) {
       const when = new Date(row.at).toLocaleString();
