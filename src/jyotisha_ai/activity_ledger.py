@@ -125,12 +125,12 @@ def api_result(device: str, path: str, payload: object, response: object, http_s
     request = payload if isinstance(payload, dict) else {}
     body = response if isinstance(response, dict) else {}
     status = str(body.get("status") or ("ok" if http_status < 400 else "failed"))[:60]
-    if http_status >= 400 or status.lower() in ("error", "invalid", "unavailable", "failed", "failure"):
+    if http_status >= 400 or status.lower() in ("error", "invalid", "unavailable", "failed", "failure", "not_palm"):
         status = "failed"
     feature = path.removeprefix("/api/")
     detail = {"http": http_status, "kind": request.get("kind"), "language": request.get("language"),
               "date": request.get("date"), "product": request.get("product_id") or request.get("feature"),
-              "context": request.get("context_id"), "reason": body.get("error") or body.get("message")}
+              "context": request.get("context_id"), "reason": body.get("error") or body.get("message") or body.get("detail")}
     detail = {key: value for key, value in detail.items() if value is not None}
     for key in ("rashi", "sign", "spread", "cards", "month", "year", "mode"):
         if key in request:
@@ -174,23 +174,35 @@ def client_event(device: str, payload: object):
     record(device, event, screen=screen, duration_ms=duration, detail=detail)
 
 
-def snapshot(device: str = "", limit: int = 100) -> dict:
+_filters = {
+    "all": "1=1",
+    "results": "event='api' AND feature IN ('birth-chart','palm','tarot','rashiphal','paid-report','partner-portrait','ask','chakra-forecast')",
+    "failures": "status='failed'",
+    "ads": "feature='ad-event'",
+    "popups": "event IN ('popup_shown','popup_choice')",
+    "screens": "event IN ('screen_open','screen_duration')",
+    "payments": "feature IN ('payment/create-order','payment/verify','play-purchase/verify')",
+}
+
+
+def snapshot(device: str = "", limit: int = 100, category: str = "all") -> dict:
     if device and not re.fullmatch(r"[a-f0-9]{1,24}", device):
         raise ValueError("invalid device filter")
+    if category not in _filters:
+        raise ValueError("invalid activity filter")
     limit = min(max(limit, 1), 200)
     with _lock, _db() as db:
-        if device:
-            rows = db.execute("SELECT * FROM events WHERE device LIKE ? ORDER BY id DESC LIMIT ?", (device + "%", limit)).fetchall()
-        else:
-            rows = db.execute("SELECT * FROM events ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        criteria = _filters[category] + (" AND device LIKE ?" if device else "")
+        args = (device + "%",) if device else ()
+        rows = db.execute("SELECT * FROM events WHERE " + criteria + " ORDER BY id DESC LIMIT ?", (*args, limit)).fetchall()
         total = db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
         devices = db.execute("SELECT COUNT(DISTINCT device) FROM events").fetchone()[0]
         where = " WHERE device LIKE ?" if device else ""
-        args = (device + "%",) if device else ()
-        summary = db.execute("SELECT COUNT(*) FILTER (WHERE event='api' AND feature IN ('birth-chart','palm','tarot','rashiphal','paid-report','partner-portrait','ask','chakra-forecast')), "
+        summary = db.execute("SELECT COUNT(*) FILTER (WHERE event='api' AND status IN ('ok','experimental_chart') AND feature IN ('birth-chart','palm','tarot','rashiphal','paid-report','partner-portrait','ask','chakra-forecast')), "
                              "COUNT(*) FILTER (WHERE status='failed'), "
-                             "COUNT(*) FILTER (WHERE feature='ad-event' AND json_extract(detail,'$.event') IN ('shown','rewarded')), "
+                             "COUNT(*) FILTER (WHERE feature='ad-event' AND json_extract(detail,'$.event')='shown'), "
+                             "COUNT(*) FILTER (WHERE feature='ad-event' AND json_extract(detail,'$.event')='rewarded'), "
                              "COALESCE(SUM(amount_paise) FILTER (WHERE feature IN ('payment/verify','play-purchase/verify') AND status='ok'),0) FROM events" + where, args).fetchone()
     keys = ("id", "at", "device", "event", "feature", "screen", "status", "duration_ms", "amount_paise", "detail", "result")
-    return {"total": total, "devices": devices, "summary": dict(zip(("generations", "failures", "ads_shown", "paid_paise"), summary)), "events": [{**dict(zip(keys, row)),
+    return {"total": total, "devices": devices, "summary": dict(zip(("generations", "failures", "ads_shown", "ads_rewarded", "paid_paise"), summary)), "events": [{**dict(zip(keys, row)),
             "detail": json.loads(row[9]), "result": json.loads(row[10])} for row in rows]}

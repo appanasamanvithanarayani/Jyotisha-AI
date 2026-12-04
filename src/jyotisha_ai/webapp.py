@@ -985,7 +985,7 @@ class LocalHandler(BaseHTTPRequestHandler):
         elif path == "/api/admin/activity":
             query = parse_qs(urlsplit(self.path).query)
             try:
-                self._json(200, activity_ledger.snapshot(query.get("device", [""])[0], 100), no_index)
+                self._json(200, activity_ledger.snapshot(query.get("device", [""])[0], 100, query.get("category", ["all"])[0]), no_index)
             except ValueError as exc:
                 self._json(400, {"error": str(exc)}, no_index)
         else:

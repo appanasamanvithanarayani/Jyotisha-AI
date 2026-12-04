@@ -49,6 +49,14 @@
     return { ok: response.ok, body, status: response.status };
   }
   const localIso = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  function placeFailureText(body) {
+    if (!body || !/place not found in the approved offline catalog/i.test(body.message || '')) return '';
+    return state.lang === 'te'
+      ? 'ఈ ఊరు గుర్తించబడలేదు. నగరం పేరు టైప్ చేసి కనిపించే సూచనల్లోంచి ఎంచుకోండి. ఉదా: Bengaluru, IN.'
+      : state.lang === 'hi'
+        ? 'यह स्थान नहीं मिला। शहर का नाम लिखें और सुझावों में से चुनें। उदाहरण: Bengaluru, IN.'
+        : 'Place not found. Type the city and select a suggested place, for example Bengaluru, IN.';
+  }
   const shiftIso = (iso, days) => { const date = new Date(`${iso}T12:00:00Z`); date.setUTCDate(date.getUTCDate() + days); return date.toISOString().slice(0, 10); };
 
   // Native-app ad state (stays empty in a browser); declared early because switching screens can ask it for an interstitial.
@@ -827,7 +835,7 @@
           try {
             const { ok, body } = await post('/api/birth-chart', { dob: dobInput.value, pob: pobInput.value, tob: tobInput.value });
             if (ok && body && body.chart) { applyChart(body, { dob: dobInput.value, pob: pobInput.value, tob: tobInput.value }); saveProfile({ dob: dobInput.value, pob: pobInput.value, tob: tobInput.value }); }
-            else statusP.textContent = t('chartFailed');
+            else statusP.textContent = placeFailureText(body) || t('chartFailed');
           } catch (_error) { statusP.textContent = t('serviceUnavailable'); }
         });
         traits.appendChild(form);
@@ -4984,7 +4992,7 @@
       if (!ok || !body || !body.day) {
         markDayReady();
         if (quiet && state.day) return;   // keep the saved one
-        state.day = null; clearDay(); status.textContent = t('dpUnavailable'); return;
+        state.day = null; clearDay(); status.textContent = placeFailureText(body) || t('dpUnavailable'); return;
       }
       state.todayIso = body.day.today_local_date;
       if (followToday && body.day.today_local_date !== body.day.date) { selectDate(body.day.today_local_date); return; }
@@ -5317,7 +5325,7 @@
     $('result').textContent = t('checking');
     try {
       const { ok, body } = await post('/api/birth-chart', { dob: data.get('dob'), pob: data.get('pob'), tob: data.get('tob') });
-      $('result').textContent = ok && body && body.chart ? t('chartReady') : t('chartFailed');
+      $('result').textContent = ok && body && body.chart ? t('chartReady') : (placeFailureText(body) || t('chartFailed'));
       if (ok && body && body.chart) {
         state.chart = body.chart; state.details = body.details || null; state.resolved = body.resolved_birth || null;
         state.partnerPortrait = { status: 'idle', image: null };   // the old illustration no longer matches this chart

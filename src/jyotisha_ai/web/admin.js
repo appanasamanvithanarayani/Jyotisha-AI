@@ -234,34 +234,45 @@
     historyRows(state.stats_history || [...(state.stats || [])].reverse()).reverse().forEach(row => { const tr = el('tr'); columns.forEach(([key]) => tr.appendChild(el('td', null, String(row[key] === undefined ? 0 : row[key])))); table.appendChild(tr); }); wrap.appendChild(table); panel.appendChild(wrap); view.appendChild(panel);
   }
 
-  async function activity(view, device = '') {
-    intro(view, 'Device activity', 'Newest 100 events from the SQLite ledger. Select a device ID to see its sequence. Generated text is retained for 180 days; photos, birth details and payment tokens are omitted.');
+  async function activity(view, device = '', category = 'all') {
+    intro(view, 'Device activity', 'Select a device and event type to see the latest 100 matching records. Times are shown in your local time zone. Generated text is kept for 180 days; photos, birth details and payment tokens are omitted.');
     const controls = el('div', 'panel'), input = el('input'); input.placeholder = 'Device ID prefix (optional)'; input.value = device; input.maxLength = 24;
+    const select = el('select');
+    for (const [value, label] of [['all', 'All events'], ['results', 'Generated results'], ['failures', 'Failures'], ['ads', 'Ad events'], ['popups', 'Popup choices'], ['screens', 'Screen visits'], ['payments', 'Payments']]) {
+      const option = el('option', null, label); option.value = value; select.appendChild(option);
+    }
+    select.value = category;
     const refresh = el('button', 'btn', 'Search / refresh'); refresh.type = 'button';
-    refresh.addEventListener('click', () => { view.textContent = ''; void activity(view, input.value.trim()); });
-    controls.append(input, refresh); view.appendChild(controls);
+    const search = () => { view.textContent = ''; void activity(view, input.value.trim(), select.value); };
+    refresh.addEventListener('click', search); select.addEventListener('change', search);
+    controls.append(input, select, refresh); view.appendChild(controls);
     let data;
-    try { data = await api(`/api/admin/activity?device=${encodeURIComponent(device)}`); }
+    try { data = await api(`/api/admin/activity?device=${encodeURIComponent(device)}&category=${encodeURIComponent(category)}`); }
     catch (error) { if (tab === 'Activity') view.appendChild(el('p', 'off-text', error.message)); return; }
     if (tab !== 'Activity') return;
     const events = data.events || [];
     const summary = el('div', 'tiles');
     summary.append(tile('Stored events', data.total || 0), tile('Unique devices', data.devices || 0),
-      tile('Generations', data.summary?.generations || 0), tile('Failures', data.summary?.failures || 0),
-      tile('Ads shown / rewarded', data.summary?.ads_shown || 0),
+      tile('Successful generations', data.summary?.generations || 0), tile('Failed requests', data.summary?.failures || 0),
+      tile('Ad impressions', data.summary?.ads_shown || 0), tile('Rewarded ads completed', data.summary?.ads_rewarded || 0),
       tile('Verified paid', `₹${((data.summary?.paid_paise || 0) / 100).toFixed(2)}`));
     view.appendChild(summary);
     const panel = el('div', 'panel'); panel.appendChild(el('h2', null, device ? `Timeline · ${device}` : 'Latest activity'));
     for (const row of events) {
-      const item = el('details', 'fold'), title = el('summary', null, `${row.at} · ${row.event} · ${row.feature || row.screen || '—'} · ${row.status || '—'}`);
+      const when = new Date(row.at).toLocaleString();
+      const kind = row.event === 'api' ? row.feature : row.event.replaceAll('_', ' ');
+      const context = row.event === 'api' ? (row.detail?.format ? ` · ${row.detail.format} ${row.detail.event}` : '') : (row.screen ? ` · ${row.screen}` : '');
+      const item = el('details', 'fold'), title = el('summary', null, `${when} · ${kind}${context} · ${row.status || (row.event === 'screen_duration' ? `${(row.duration_ms / 1000).toFixed(1)}s` : '')}`);
       item.appendChild(title);
       const id = el('button', 'link-btn', row.device); id.type = 'button';
-      id.addEventListener('click', () => { view.textContent = ''; void activity(view, row.device); });
-      item.append(el('p', null, 'Device: '), id);
+      id.addEventListener('click', () => { view.textContent = ''; void activity(view, row.device, category); });
+      const identity = el('p', null, 'Device: '); identity.appendChild(id); item.appendChild(identity);
       if (row.duration_ms !== null) item.appendChild(el('p', null, `Time: ${(row.duration_ms / 1000).toFixed(1)} seconds`));
       if (row.amount_paise !== null) item.appendChild(el('p', null, `Amount: ₹${(row.amount_paise / 100).toFixed(2)}${row.detail.amount_source === 'catalog estimate' ? ' (Play catalog estimate)' : ''}`));
-      if (Object.keys(row.detail || {}).length) item.appendChild(el('pre', null, JSON.stringify(row.detail, null, 2)));
-      if (Object.keys(row.result || {}).length) item.appendChild(el('pre', null, JSON.stringify(row.result, null, 2)));
+      const detail = { ...row.detail }; delete detail.http; delete detail.format; delete detail.event;
+      if (Object.keys(detail).length) item.appendChild(el('pre', null, JSON.stringify(detail, null, 2)));
+      const result = { ...row.result }; if (result.questions === null) delete result.questions;
+      if (Object.keys(result).length && (row.event !== 'api' || row.status === 'failed' || Object.keys(result).some(key => key !== 'status'))) item.appendChild(el('pre', null, JSON.stringify(result, null, 2)));
       panel.appendChild(item);
     }
     if (!events.length) panel.appendChild(el('p', 'hint', 'No events found for this device or period.'));

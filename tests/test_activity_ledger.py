@@ -37,3 +37,20 @@ def test_failure_and_screen_time(monkeypatch, tmp_path):
     assert events[0]["duration_ms"] == 125000
     assert events[1]["status"] == "failed" and events[1]["detail"]["reason"] == "provider unavailable"
     assert "private question" not in str(events)
+
+
+def test_filters_and_counts_separate_success_from_attempt_and_ad_reward(monkeypatch, tmp_path):
+    monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
+    device = ledger.device_key("phone-id-1234567890")
+    ledger.api_result(device, "/api/birth-chart", {}, {"status": "resolution_unavailable", "message": "place not found"}, 422, 50)
+    ledger.api_result(device, "/api/rashiphal", {}, {"status": "ok", "reading": "answer"}, 200, 75)
+    ledger.api_result(device, "/api/birth-chart", {}, {"status": "experimental_chart", "chart": {"sun": "test"}}, 200, 75)
+    for event in ("requested", "shown", "rewarded"):
+        ledger.api_result(device, "/api/ad-event", {"format": "rewarded", "event": event}, {"status": "ok"}, 200, 5)
+    snapshot = ledger.snapshot(device)
+    assert snapshot["summary"]["generations"] == 2
+    assert snapshot["summary"]["failures"] == 1
+    assert snapshot["summary"]["ads_shown"] == 1
+    assert snapshot["summary"]["ads_rewarded"] == 1
+    assert [row["feature"] for row in ledger.snapshot(device, category="failures")["events"]] == ["birth-chart"]
+    assert len(ledger.snapshot(device, category="ads")["events"]) == 3
