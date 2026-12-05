@@ -106,6 +106,21 @@ def test_panchang_uses_catalog_verified_gemini_city(local_server, monkeypatch):
     assert json.loads(body)["place_resolution"] == {"used": "Bengaluru, IN", "source": "gemini_catalog_verified"}
 
 
+def test_unknown_indian_panchang_gets_labelled_reference_not_birth_chart(local_server, monkeypatch):
+    from jyotisha_ai import place_normalizer
+    monkeypatch.setattr(place_normalizer.assistant, "provider", lambda: None)
+    seen = []
+    def calculate(payload, _root):
+        seen.append(payload["place"])
+        return {"status": "ok", "day": {"date": "2026-12-05"}}
+    monkeypatch.setattr(webapp, "day_panchang_status", calculate)
+    status, _, body = request(local_server, "POST", "/api/day-panchang",
+                              json.dumps({"date": "2026-12-05", "place": "Unknown locality, IN"}),
+                              {"Content-Type": "application/json"})
+    assert status == 200 and seen == ["Delhi, IN"]
+    assert json.loads(body)["place_resolution"] == {"used": "Delhi, IN", "source": "india_reference", "approximate": True}
+
+
 def test_chakra_forecast_endpoint_calculates_a_real_birth_chart(local_server):
     payload = json.dumps({"dob": "1995-08-15", "pob": "Hyderabad, IN", "tob": "06:30"})
     status, _, body = request(local_server, "POST", "/api/chakra-forecast", payload,
