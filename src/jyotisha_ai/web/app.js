@@ -1925,6 +1925,18 @@
   /* ---- Daily notifications (Android app only): scheduled on the phone, no server or account needed ---- */
   const NOTIFY_KEY = 'jyotisha.notify.v1', NOTIFY_FIRST_ID = 7100, NOTIFY_DAYS = 7, NOTIFY_ACTION = 'JYOTI_OPEN', MANTRA_REMINDER_ID = 7600, MANTRA_REMINDER_MAX = 12;
   const OTHER_CHAT_FIRST_ID = 7700;
+  const SPOTLIGHT_FIRST_ID = 7800, SPOTLIGHT_DAYS = 14, SPOTLIGHT_KEY = 'jyotisha.daily-spotlight.v1';
+  let spotlightConfig = { on: true, hour: 12, minute: 30 };
+  try { spotlightConfig = JSON.parse(window.localStorage.getItem(SPOTLIGHT_KEY)) || spotlightConfig; } catch (_error) { /* defaults */ }
+  function setSpotlightConfig(value) {
+    if (!value || typeof value.on !== 'boolean') return;
+    const next = { on: value.on, hour: Number.isInteger(value.hour) && value.hour >= 0 && value.hour < 24 ? value.hour : 12,
+      minute: Number.isInteger(value.minute) && value.minute >= 0 && value.minute < 60 ? value.minute : 30 };
+    if (JSON.stringify(next) === JSON.stringify(spotlightConfig)) return;
+    spotlightConfig = next;
+    try { window.localStorage.setItem(SPOTLIGHT_KEY, JSON.stringify(next)); } catch (_error) { /* optional */ }
+    void scheduleNotifications();
+  }
   const WELCOME_OFFER_ID = 7710, WELCOME_OFFER_KEY = 'jyotisha.welcome-month-offer.v1', WELCOME_OFFER_CONFIG_KEY = 'jyotisha.welcome-month-offer-config.v1';
   const WELCOME_OFFER_COPY = {
     te: ['🎁 మీరు మా అదృష్ట కస్టమర్!', 'మీ కోసం సంపూర్ణ నెలవారీ మార్గదర్శిని ఉచితంగా అందుబాటులో ఉంచాం. ఈ నెల ప్రతి రోజు సూచనలు, మంత్రాలు, పరిహారాలు ఇప్పుడే చూడండి.'],
@@ -2061,7 +2073,7 @@
     notifyBusy = true;
     try {
       const pending = await plugin.getPending().catch(() => ({ notifications: [] }));
-      const ours = (pending.notifications || []).filter(item => (item.id >= NOTIFY_FIRST_ID && item.id < NOTIFY_FIRST_ID + 50) || (item.id >= TEASE_FIRST_ID && item.id < TEASE_FIRST_ID + TEASE_MAX) || (item.id >= MORE_FIRST_ID && item.id < MORE_FIRST_ID + MORE_MAX) || (item.id >= OTHER_CHAT_FIRST_ID && item.id < OTHER_CHAT_FIRST_ID + 3) || item.id === WELCOME_OFFER_ID).map(item => ({ id: item.id }));
+      const ours = (pending.notifications || []).filter(item => (item.id >= NOTIFY_FIRST_ID && item.id < NOTIFY_FIRST_ID + 50) || (item.id >= TEASE_FIRST_ID && item.id < TEASE_FIRST_ID + TEASE_MAX) || (item.id >= MORE_FIRST_ID && item.id < MORE_FIRST_ID + MORE_MAX) || (item.id >= OTHER_CHAT_FIRST_ID && item.id < OTHER_CHAT_FIRST_ID + 3) || item.id === WELCOME_OFFER_ID || (item.id >= SPOTLIGHT_FIRST_ID && item.id < SPOTLIGHT_FIRST_ID + SPOTLIGHT_DAYS)).map(item => ({ id: item.id }));
       if (!notify.on) { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = null; return; }
       const permission = await plugin.checkPermissions().catch(() => ({ display: 'granted' }));
       if (permission.display !== 'granted') { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = { blocked: true }; return; }
@@ -2113,7 +2125,8 @@
       const welcomeOffer = welcomeOfferNotification(now);
       if (welcomeOffer) list.push(welcomeOffer);
       try { list.push(...eveningNotifications(now, days)); } catch (error) { console.warn('evening notifications', error); }
-      try { list.push(...teaserNotifications(now)); } catch (error) { console.warn('reading reminders', error); }
+      try { list.push(...spotlightNotifications(now)); } catch (error) { console.warn('daily spotlight', error); }
+      try { if (!spotlightConfig.on) list.push(...teaserNotifications(now)); } catch (error) { console.warn('reading reminders', error); }
       // A button under each reading reminder and timing alert (like "Reveal it"), opening the same screen as a tap.
       const button = { en: 'See now', te: 'ఇప్పుడే చూడండి', hi: 'अभी देखें' }[state.lang] || 'See now';
       try { if (plugin.registerActionTypes) await plugin.registerActionTypes({ types: [{ id: NOTIFY_ACTION, actions: [{ id: 'open', title: button, foreground: true }] }] }); } catch (_error) { /* older plugin: no button */ }
@@ -2191,6 +2204,50 @@
     choices.push({ key: 'chat', page: 'chat', text: items.chat });
     choices.push({ key: 'match', page: 'relationship', text: items.match });
     return choices;
+  }
+  const SPOTLIGHT_EXTRA = {
+    en: [
+      ['mantra', '🕉️ A mantra for today?', 'Open today’s mantra, chant at your pace and use the counter if you like.'],
+      ['report', '📘 Your whole month, one guide', 'See daily timings, colours, mantras and simple remedies. Your complete guide is free.'],
+      ['lifeguide', '🌱 One small step for today', 'Explore a simple plan for your day and see what you can focus on.'],
+      ['reports', '✨ What would you like to understand?', 'Browse personal reports on love, career, health and more, currently free.'],
+      ['signmatch', '💞 Curious about two signs?', 'See how two signs connect, from communication to everyday habits.'],
+      ['panchang', '☀️ What time suits today?', 'Open today’s Panchang for good and careful times in your city.'],
+    ],
+    te: [
+      ['mantra', '🕉️ ఈ రోజు ఏ మంత్రం చదవాలి?', 'నేటి మంత్రం చూడండి. మీకు వీలైనన్ని సార్లు చదివి కౌంటర్ ఉపయోగించండి.'],
+      ['report', '📘 ఈ నెలకు మీ పూర్తి గైడ్', 'ప్రతి రోజు సమయం, రంగు, మంత్రం, పరిహారం చూడండి. సంపూర్ణ నెలవారీ గైడ్ ఉచితం.'],
+      ['lifeguide', '🌱 ఈరోజు ఒక మంచి అడుగు', 'ఈ రోజు దేనిపై దృష్టి పెట్టాలో మీ మార్గదర్శినిలో చూడండి.'],
+      ['reports', '✨ ఏ విషయం తెలుసుకోవాలనుకుంటున్నారు?', 'ప్రేమ, ఉద్యోగం, ఆరోగ్యం వంటి వ్యక్తిగత రిపోర్టులు ప్రస్తుతం ఉచితంగా చూడండి.'],
+      ['signmatch', '💞 రెండు రాశులు కలిస్తే?', 'మాట తీరు నుంచి రోజువారీ అలవాట్ల వరకు రెండు రాశుల అనుకూలత చూడండి.'],
+      ['panchang', '☀️ ఈ రోజు ఏ సమయం అనుకూలం?', 'మీ నగరానికి సంబంధించిన మంచి, జాగ్రత్త సమయాలు పంచాంగంలో చూడండి.'],
+    ],
+    hi: [
+      ['mantra', '🕉️ आज कौन सा मंत्र पढ़ें?', 'आज का मंत्र देखें। जितना चाहें जपें और काउंटर इस्तेमाल करें।'],
+      ['report', '📘 पूरे महीने की आपकी गाइड', 'हर दिन के समय, रंग, मंत्र और उपाय देखें। पूरी मासिक गाइड मुफ़्त है।'],
+      ['lifeguide', '🌱 आज एक छोटा कदम', 'आज किस बात पर ध्यान देना है, अपनी मार्गदर्शिका में देखें।'],
+      ['reports', '✨ क्या समझना चाहेंगे?', 'प्रेम, करियर और स्वास्थ्य के व्यक्तिगत रिपोर्ट अभी मुफ़्त देखें।'],
+      ['signmatch', '💞 दो राशियाँ मिलें तो?', 'बातचीत और आदतों सहित दो राशियों का मेल देखें।'],
+      ['panchang', '☀️ आज कौन सा समय सही है?', 'अपने शहर का आज का पंचांग और सावधानी के समय देखें।'],
+    ],
+  };
+  function spotlightNotifications(now) {
+    if (!spotlightConfig.on || !notify.teasers) return [];
+    const choices = teaserChoices();
+    if (!choices.some(item => item.page === 'numbers')) choices.push({ key: 'numbersNew', page: 'numbers', text: [
+      { te: '🔢 మీ అదృష్ట సంఖ్య ఏది?', hi: '🔢 आपका शुभ अंक क्या है?', en: '🔢 What is your lucky number?' }[state.lang] || '🔢 What is your lucky number?',
+      { te: 'మీ పుట్టిన తేదీ ఇచ్చి మూలాంకం, భాగ్యాంకం చూడండి.', hi: 'जन्म तिथि देकर मूलांक और भाग्यांक देखें।', en: 'Add your date of birth to explore your numbers.' }[state.lang] || 'Add your date of birth to explore your numbers.'
+    ] });
+    for (const [page, title, body] of SPOTLIGHT_EXTRA[state.lang] || SPOTLIGHT_EXTRA.en) choices.push({ key: page, page, text: [title, body] });
+    const result = [];
+    for (let offset = 0; offset < SPOTLIGHT_DAYS; offset += 1) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, spotlightConfig.hour, spotlightConfig.minute, 0);
+      if (at <= now) at.setDate(at.getDate() + SPOTLIGHT_DAYS);
+      const choice = choices[dayNumberOf(at) % choices.length];
+      const [title, body] = teaserOptions(choice, localIso(at))[0];
+      result.push({ id: SPOTLIGHT_FIRST_ID + offset, title, body, schedule: { at, every: 'two-weeks', allowWhileIdle: true }, extra: { page: choice.page } });
+    }
+    return result;
   }
   // The day's AI-written lines for a feature (fresh wording every day), plus the built-in line. "kundliNew" and
   // "rashiAny" have no AI lines: the AI's Jathakam/Rashiphal lines assume a chart / a known sign.
@@ -2299,10 +2356,11 @@
     const teasers = el('label', 'notify-time');
     const teasersBox = el('input'); teasersBox.type = 'checkbox'; teasersBox.checked = notify.teasers !== false; teasersBox.style.width = 'auto';
     teasersBox.addEventListener('change', () => { notify.teasers = teasersBox.checked; saveNotify(); void scheduleNotifications(); });
-    const teasersLabel = el('span'); teasersLabel.append(teasersBox, document.createTextNode(` ${teaserCopy().toggle}`));
+    const spotlightLabel = { te: 'రోజుకు ఒక కొత్త విశేషం', hi: 'रोज़ एक नई जानकारी', en: 'One new feature each day' };
+    const teasersLabel = el('span'); teasersLabel.append(teasersBox, document.createTextNode(` ${spotlightConfig.on ? (spotlightLabel[state.lang] || spotlightLabel.en) : teaserCopy().toggle}`));
     teasers.appendChild(teasersLabel);
     if (notify.on) wrap.append(evening, muhurta);
-    if (notify.on && teaserConfig) wrap.append(teasers);
+    if (notify.on && (teaserConfig || spotlightConfig.on)) wrap.append(teasers);
     if (notify.on && shortcutsPlugin()) wrap.append(shortcuts);
     if (notify.on && notifyInfo && notifyInfo.blocked) wrap.appendChild(el('p', 'notify-next', copy.denied));   // only a problem is shown
     if (notifyNote) wrap.appendChild(el('p', 'muted-note', notifyNote));
@@ -2498,7 +2556,7 @@
   function openFromNotification(extra) {
     const page = extra && typeof extra.page === 'string' && (Object.hasOwn(pages, extra.page) || extra.page === 'panchang') ? extra.page : 'home';
     // Features with their own start screen are opened the way their Home card opens them.
-    const openers = { panchang: openToday, palm: openPalm, tarot: openTarot, moon: openMoonSign, numbers: openNumerology, kundli: openJathakam, relationship: () => openTool('relationship'), report: openMonthGuide, mantra: openDailyMantra };
+    const openers = { panchang: openToday, palm: openPalm, tarot: openTarot, moon: openMoonSign, numbers: openNumerology, kundli: openJathakam, relationship: () => openTool('relationship'), report: openMonthGuide, reports: openReportsFromHome, mantra: openDailyMantra, lifeguide: openLifeGuide, signmatch: openSignMatch };
     if (openers[page]) openers[page](); else showPage(page);
     const question = extra && typeof extra.ask === 'string' ? extra.ask.trim().slice(0, 300) : '';
     if (!question) return;
@@ -6965,6 +7023,7 @@
     setTeaserConfig(readiness.teasers);
     setOtherChatConfig(readiness.other_chat_reminders);
     setWelcomeOfferConfig(readiness.welcome_month_offer);
+    setSpotlightConfig(readiness.daily_spotlight);
     rememberLaunchAd(readiness.app_ads && readiness.app_ads.enabled === true ? readiness.app_ads : null);
     if (readiness.app_ads && readiness.app_ads.enabled === true) void startAppAds(readiness.app_ads);
     // Ads are off unless the server was configured with an AdSense publisher id.

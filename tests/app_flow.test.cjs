@@ -138,7 +138,7 @@ function boot(setup = {}) {
   const fetch = async (url, options) => {
     requests.push({ url, body: options && options.body ? JSON.parse(options.body) : null });
     const reply = body => ({ ok: true, json: async () => body });
-    if (url === '/api/birth-readiness') return reply({ can_calculate: true, assistant_available: setup.assistant === true, app_ads: setup.appAds || null, teasers: setup.teasers || null, payments: setup.payments || null, other_chat_reminders: setup.otherChatReminders || null, welcome_month_offer: setup.welcomeMonthOffer || null });
+    if (url === '/api/birth-readiness') return reply({ can_calculate: true, assistant_available: setup.assistant === true, app_ads: setup.appAds || null, teasers: setup.teasers || null, payments: setup.payments || null, other_chat_reminders: setup.otherChatReminders || null, welcome_month_offer: setup.welcomeMonthOffer || null, daily_spotlight: setup.dailySpotlight || null });
     // A small copy of the server's per-phone AI question count (chat_quota.py): 5 free, then paid ones kept until used.
     const quota = setup.serverQuota || (setup.serverQuota = { rows: {} });
     const quotaRow = id => quota.rows[id] || (quota.rows[id] = { free: 0, credits: 0, carried: false, grants: [] });
@@ -3423,6 +3423,32 @@ test('when switched on, each later opening of the app shows the loading screen, 
   assert.ok(later);
 });
 
+test('daily spotlight rotates features, deep-links, and suppresses hourly promos', async () => {
+  const calls = [];
+  const LocalNotifications = {
+    checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }),
+    getPending: async () => ({ notifications: [] }), cancel: async () => {},
+    schedule: async ({ notifications }) => { calls.push(notifications); },
+    addListener: (name, fn) => { if (name === 'localNotificationActionPerformed') LocalNotifications.tap = fn; },
+  };
+  const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.notify.v1', JSON.stringify({ on: true, asked: true }));
+  const app = boot({ storage, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' },
+    teasers: { every_hours: 1, from: 9, to: 21 }, dailySpotlight: { on: true, hour: 12, minute: 30 } });
+  for (let i = 0; i < 6; i += 1) await settle();
+  const all = calls.at(-1);
+  const spotlights = all.filter(item => item.id >= 7800 && item.id < 7814);
+  assert.equal(spotlights.length, 14);
+  assert.equal(new Set(spotlights.map(item => item.extra.page)).size, 14);
+  assert.ok(spotlights.every(item => item.schedule.every === 'two-weeks' && item.schedule.at.getHours() === 12 && item.schedule.at.getMinutes() === 30));
+  assert.ok(spotlights.some(item => /నెల/.test(item.title)));
+  assert.ok(!all.some(item => item.id >= 7300 && item.id < 7490));
+  const mantra = spotlights.find(item => item.extra.page === 'mantra');
+  LocalNotifications.tap({ notification: { extra: mantra.extra } });
+  await settle();
+  assert.equal(app.element('top').children.find(item => item.id === 'page-mantra').hidden, false);
+});
+
 test('reading reminders: every hour in the day, a different true teaser each time, and a tap opens that feature', async () => {
   const calls = { schedule: [] };
   const LocalNotifications = {
@@ -3433,7 +3459,7 @@ test('reading reminders: every hour in the day, a different true teaser each tim
   };
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.notify.v1', JSON.stringify({ on: true, asked: true }));
-  const app = boot({ storage, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' }, teasers: { every_hours: 1, from: 9, to: 21 } });
+  const app = boot({ storage, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' }, teasers: { every_hours: 1, from: 9, to: 21 }, dailySpotlight: { on: false, hour: 12, minute: 30 } });
   for (let i = 0; i < 6; i += 1) await settle();
   const teasers = calls.schedule.at(-1).filter(item => item.id >= 7300 && item.id < 7490);
   assert.ok(teasers.length >= 78 && teasers.length <= 91, String(teasers.length));      // 13 a day (9 to 21) for a week
@@ -3447,7 +3473,7 @@ test('reading reminders: every hour in the day, a different true teaser each tim
   // Switched off in the app: none are scheduled.
   storage.setItem('jyotisha.notify.v1', JSON.stringify({ on: true, asked: true, teasers: false }));
   calls.schedule.length = 0;
-  boot({ storage, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' }, teasers: { every_hours: 1, from: 9, to: 21 } });
+  boot({ storage, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' }, teasers: { every_hours: 1, from: 9, to: 21 }, dailySpotlight: { on: false, hour: 12, minute: 30 } });
   for (let i = 0; i < 6; i += 1) await settle();
   assert.ok(calls.schedule.length && !calls.schedule.at(-1).some(item => item.id >= 7300 && item.id < 7490));
 });
@@ -3470,7 +3496,7 @@ test('reading reminders use the AI-written lines of each day when there are some
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.notify.v1', JSON.stringify({ on: true, asked: true }));
   boot({ storage, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' },
-    teasers: { every_hours: 1, from: 9, to: 21 }, nudges: { status: 'ok', batches } });
+    teasers: { every_hours: 1, from: 9, to: 21 }, dailySpotlight: { on: false, hour: 12, minute: 30 }, nudges: { status: 'ok', batches } });
   for (let i = 0; i < 6; i += 1) await settle();
   const teasers = calls.schedule.at(-1).filter(item => item.id >= 7300 && item.id < 7490);
   const titles = teasers.map(item => item.title);
@@ -3502,7 +3528,7 @@ test('timing alerts: Vijaya starts, Rahu Kalam is over, Yamagandam and Varjyam s
   const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.notify.v1', JSON.stringify({ on: true, asked: true }));
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
-  boot({ storage, birth: syntheticBirth, dayExtra, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' }, teasers: { every_hours: 1, from: 5, to: 21 } });
+  boot({ storage, birth: syntheticBirth, dayExtra, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' }, teasers: { every_hours: 1, from: 5, to: 21 }, dailySpotlight: { on: false, hour: 12, minute: 30 } });
   for (let i = 0; i < 8; i += 1) await settle();
   const all = calls.schedule.at(-1);
   const alerts = all.filter(item => item.id >= 7200 && item.id < 7300);
@@ -3603,7 +3629,7 @@ test('notifications that open a screen get a button that opens it too', async ()
   };
   const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
   storage.setItem('jyotisha.notify.v1', JSON.stringify({ on: true, asked: true }));
-  boot({ storage, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' }, teasers: { every_hours: 1, from: 5, to: 21 } });
+  boot({ storage, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' }, teasers: { every_hours: 1, from: 5, to: 21 }, dailySpotlight: { on: false, hour: 12, minute: 30 } });
   for (let i = 0; i < 6; i += 1) await settle();
   assert.equal(calls.types[0].id, 'JYOTI_OPEN');
   assert.equal(calls.types[0].actions[0].title, 'ఇప్పుడే చూడండి');
