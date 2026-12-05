@@ -176,6 +176,22 @@ def _teasers() -> dict | None:
     return {"every_hours": every, "from": start, "to": end}
 
 
+def _other_chat_reminders() -> dict:
+    """Public schedule and copy for opted-in Android phones; no private settings included."""
+    mode = store.value("JYOTISHA_OTHER_CHAT_REMINDERS", "three_weekly")
+    if mode not in ("off", "daily", "three_weekly"):
+        mode = "three_weekly"
+    hour = store.number("JYOTISHA_OTHER_CHAT_HOUR", 18)
+    minute = store.number("JYOTISHA_OTHER_CHAT_MINUTE", 15)
+    copy = {
+        lang: {part: store.value(f"JYOTISHA_OTHER_CHAT_{part.upper()}_{lang.upper()}")[:limit]
+               for part, limit in (("title", 70), ("body", 170), ("question", 220))}
+        for lang in ("te", "en", "hi")
+    }
+    return {"mode": mode, "hour": hour if 0 <= hour <= 23 else 18,
+            "minute": minute if 0 <= minute <= 59 else 15, "copy": copy}
+
+
 def _app_ads() -> dict | None:
     """Settings for the banner shown by the native Android app (AdMob), or None while it is switched off (the default).
 
@@ -1240,6 +1256,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             readiness["payments"] = _payments_config()
             readiness["notice"] = _notice()
             readiness["teasers"] = _teasers()
+            readiness["other_chat_reminders"] = _other_chat_reminders()
             contact = store.value("JYOTISHA_CONTACT")
             readiness["contact_email"] = contact if re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[^@\s<>\"]+", contact) else None
             self._json(200 if readiness["can_calculate"] else 503, readiness)

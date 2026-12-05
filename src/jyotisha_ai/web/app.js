@@ -1925,6 +1925,22 @@
   /* ---- Daily notifications (Android app only): scheduled on the phone, no server or account needed ---- */
   const NOTIFY_KEY = 'jyotisha.notify.v1', NOTIFY_FIRST_ID = 7100, NOTIFY_DAYS = 7, NOTIFY_ACTION = 'JYOTI_OPEN', MANTRA_REMINDER_ID = 7600, MANTRA_REMINDER_MAX = 12;
   const OTHER_CHAT_FIRST_ID = 7700;
+  const OTHER_CHAT_CONFIG_KEY = 'jyotisha.other-chat-reminders.v1';
+  const DEFAULT_OTHER_CHAT_CONFIG = { mode: 'three_weekly', hour: 18, minute: 15, copy: {} };
+  function readOtherChatConfig() {
+    try { return JSON.parse(window.localStorage.getItem(OTHER_CHAT_CONFIG_KEY)) || DEFAULT_OTHER_CHAT_CONFIG; }
+    catch (_error) { return DEFAULT_OTHER_CHAT_CONFIG; }
+  }
+  let otherChatConfig = readOtherChatConfig();
+  function setOtherChatConfig(value) {
+    if (!value || !['off', 'daily', 'three_weekly'].includes(value.mode)) return;
+    const next = { mode: value.mode, hour: Number.isInteger(value.hour) && value.hour >= 0 && value.hour < 24 ? value.hour : 18,
+      minute: Number.isInteger(value.minute) && value.minute >= 0 && value.minute < 60 ? value.minute : 15, copy: value.copy || {} };
+    if (JSON.stringify(next) === JSON.stringify(otherChatConfig)) return;
+    otherChatConfig = next;
+    try { window.localStorage.setItem(OTHER_CHAT_CONFIG_KEY, JSON.stringify(next)); } catch (_error) { /* optional */ }
+    void scheduleNotifications();
+  }
   const OTHER_CHAT_COPY = {
     te: [
       ['🔮 వేరొకరి జాతకం తెలుసుకోవాలా?', 'వారి పుట్టిన వివరాలతో జాతకం, సమస్యకు తగిన పరిహారం గురించి AIని అడగండి.', 'వేరొకరి జాతకం, పరిహారం గురించి ఎలా అడగాలి?'],
@@ -1943,14 +1959,18 @@
     ],
   };
   function otherChatNotifications(now) {
+    if (otherChatConfig.mode === 'off') return [];
     const copy = OTHER_CHAT_COPY[state.lang] || OTHER_CHAT_COPY.en;
-    return [1, 3, 5].map((weekday, index) => {
-      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 18, 15, 0);
-      at.setDate(at.getDate() + (weekday - at.getDay() + 7) % 7);
-      if (at <= now) at.setDate(at.getDate() + 7);
-      const [title, body, ask] = copy[index];
-      return { id: OTHER_CHAT_FIRST_ID + index, title, body, schedule: { at, every: 'week', allowWhileIdle: true },
-        extra: { page: 'chat', ask, guide: 'other_person' } };
+    const custom = otherChatConfig.copy && otherChatConfig.copy[state.lang] || {};
+    const weekdays = otherChatConfig.mode === 'daily' ? [null] : [1, 3, 5];
+    return weekdays.map((weekday, index) => {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), otherChatConfig.hour, otherChatConfig.minute, 0);
+      if (weekday !== null) at.setDate(at.getDate() + (weekday - at.getDay() + 7) % 7);
+      if (at <= now) at.setDate(at.getDate() + (weekday === null ? 1 : 7));
+      const [defaultTitle, defaultBody, defaultAsk] = copy[index];
+      return { id: OTHER_CHAT_FIRST_ID + index, title: custom.title || defaultTitle, body: custom.body || defaultBody,
+        schedule: { at, every: weekday === null ? 'day' : 'week', allowWhileIdle: true },
+        extra: { page: 'chat', ask: custom.question || defaultAsk, guide: 'other_person' } };
     });
   }
   const notifier = () => { const cap = window.Capacitor; return cap && cap.Plugins && cap.Plugins.LocalNotifications ? cap.Plugins.LocalNotifications : null; };
@@ -6906,6 +6926,7 @@
     state.contactEmail = typeof readiness.contact_email === 'string' ? readiness.contact_email : '';
     showNotice(readiness.notice);
     setTeaserConfig(readiness.teasers);
+    setOtherChatConfig(readiness.other_chat_reminders);
     rememberLaunchAd(readiness.app_ads && readiness.app_ads.enabled === true ? readiness.app_ads : null);
     if (readiness.app_ads && readiness.app_ads.enabled === true) void startAppAds(readiness.app_ads);
     // Ads are off unless the server was configured with an AdSense publisher id.

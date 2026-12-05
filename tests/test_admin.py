@@ -8,7 +8,7 @@ from threading import Thread
 import pytest
 
 from jyotisha_ai import admin, settings_store as store
-from jyotisha_ai.webapp import LocalServer, _app_ads, _notice
+from jyotisha_ai.webapp import LocalServer, _app_ads, _notice, _other_chat_reminders
 
 PASSWORD = "a-long-test-password"
 
@@ -21,6 +21,21 @@ def test_each_named_product_has_an_admin_switch_and_razorpay_price():
         assert settings[f"{prefix}_ON"]["kind"] == "bool"
         assert settings[f"{prefix}_RS"]["kind"] == "int"
         assert settings[f"{prefix}_RS"]["default"] == str(default_price)
+
+
+def test_other_person_reminders_are_admin_configurable(monkeypatch):
+    settings = {item["key"]: item for item in store.describe()}
+    assert settings["JYOTISHA_OTHER_CHAT_REMINDERS"]["choices"] == ["off", "daily", "three_weekly"]
+    assert settings["JYOTISHA_OTHER_CHAT_REMINDERS"]["group"] == "Notifications"
+    monkeypatch.setattr(store, "value", lambda key, default="": {
+        "JYOTISHA_OTHER_CHAT_REMINDERS": "daily", "JYOTISHA_OTHER_CHAT_HOUR": "10", "JYOTISHA_OTHER_CHAT_MINUTE": "30",
+        "JYOTISHA_OTHER_CHAT_TITLE_TE": "మీ AI జాతకం", "JYOTISHA_OTHER_CHAT_QUESTION_TE": "వారి గురించి చెప్పండి",
+    }.get(key, default))
+    assert _other_chat_reminders() == {
+        "mode": "daily", "hour": 10, "minute": 30,
+        "copy": {lang: {part: ("మీ AI జాతకం" if part == "title" else "వారి గురించి చెప్పండి" if part == "question" else "") if lang == "te" else ""
+                       for part in ("title", "body", "question")} for lang in ("te", "en", "hi")},
+    }
 
 
 @pytest.fixture
