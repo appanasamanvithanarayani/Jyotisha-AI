@@ -89,7 +89,7 @@ You no longer build the APK by hand or commit it to `downloads/`. When anything 
 The app uses `@capacitor/local-notifications` to schedule a morning notification on the phone (no server, no Firebase):
 today's Tithi, Nakshatra and Rahu Kalam, the user's personal line when they have a Kundli, and the festival name on
 festival days. The website asks once on Home (Android app only) and the time can be changed in the 🎨 panel. Each time
-the app opens it schedules the next 7 mornings plus a reminder to open the app; Android asks for notification permission
+the app opens it schedules the next 7 personalized mornings plus a daily repeating reminder from day 8 onward; Android asks for notification permission
 once. The small icon is `res/drawable/ic_stat_jyotisha.xml` (set in `capacitor.config.json`).
 
 ## Messages from the admin panel (Firebase)

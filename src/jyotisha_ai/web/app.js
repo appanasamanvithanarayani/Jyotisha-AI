@@ -1978,10 +1978,9 @@
     try {
       const pending = await plugin.getPending().catch(() => ({ notifications: [] }));
       const ours = (pending.notifications || []).filter(item => (item.id >= NOTIFY_FIRST_ID && item.id < NOTIFY_FIRST_ID + 50) || (item.id >= TEASE_FIRST_ID && item.id < TEASE_FIRST_ID + TEASE_MAX) || (item.id >= MORE_FIRST_ID && item.id < MORE_FIRST_ID + MORE_MAX)).map(item => ({ id: item.id }));
-      if (ours.length) await plugin.cancel({ notifications: ours });
-      if (!notify.on) { notifyInfo = null; return; }
+      if (!notify.on) { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = null; return; }
       const permission = await plugin.checkPermissions().catch(() => ({ display: 'granted' }));
-      if (permission.display !== 'granted') { notifyInfo = { blocked: true }; return; }
+      if (permission.display !== 'granted') { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = { blocked: true }; return; }
       const copy = toolText().notify, [hour, minute] = notify.time.split(':').map(Number), now = new Date();
       const festivals = (state.festivals && state.festivals.events) || [];
       const list = [], days = {}, moreSeen = { keys: new Set(), ids: 0 };
@@ -1997,7 +1996,12 @@
         if (endOfDay <= now) continue;
         let day = null;
         try { const { ok, body } = await post('/api/day-panchang', { date: iso, place: state.city }); if (ok && body && body.day) day = body.day; } catch (_error) { /* skip the day */ }
-        if (!day) continue;
+        if (!day) {
+          // A place or network failure must not leave this morning without a notification.
+          if (at > now) list.push({ id: NOTIFY_FIRST_ID + offset, title: copy.reopenTitle, body: copy.reopenBody,
+            schedule: { at, allowWhileIdle: true }, extra: { page: 'home' } });
+          continue;
+        }
         days[iso] = day;
         // Each part on its own: one bad day or message must never stop the rest from being scheduled.
         try { list.push(...muhurtaAlerts(day, iso, offset, now)); } catch (error) { console.warn('muhurta alerts', iso, error); }
@@ -2017,15 +2021,18 @@
         list.push({ id: NOTIFY_FIRST_ID + offset, title, body: text, largeBody: text, schedule: { at, allowWhileIdle: true }, extra: { page: 'home' } });
         } catch (error) { console.warn('morning notification', iso, error); }
       }
-      // After the scheduled week, one reminder to open the app (which schedules the next week).
+      // After the personalized week, keep a daily reminder on the phone until the app is opened again.
+      // A repeating local alarm does not depend on a server job or on the app staying open.
       const last = new Date(now.getFullYear(), now.getMonth(), now.getDate() + NOTIFY_DAYS, hour, minute, 0);
-      list.push({ id: NOTIFY_FIRST_ID + NOTIFY_DAYS, title: copy.reopenTitle, body: copy.reopenBody, schedule: { at: last, allowWhileIdle: true } });
+      list.push({ id: NOTIFY_FIRST_ID + NOTIFY_DAYS, title: copy.reopenTitle, body: copy.reopenBody, schedule: { at: last, repeats: true, allowWhileIdle: true }, extra: { page: 'home' } });
       try { list.push(...eveningNotifications(now, days)); } catch (error) { console.warn('evening notifications', error); }
       try { list.push(...teaserNotifications(now)); } catch (error) { console.warn('reading reminders', error); }
       // A button under each reading reminder and timing alert (like "Reveal it"), opening the same screen as a tap.
       const button = { en: 'See now', te: 'ఇప్పుడే చూడండి', hi: 'अभी देखें' }[state.lang] || 'See now';
       try { if (plugin.registerActionTypes) await plugin.registerActionTypes({ types: [{ id: NOTIFY_ACTION, actions: [{ id: 'open', title: button, foreground: true }] }] }); } catch (_error) { /* older plugin: no button */ }
       for (const item of list) if (item.extra && item.extra.page && item.extra.page !== 'home') item.actionTypeId = NOTIFY_ACTION;
+      // Preserve the previous schedule while the seven day calculations are loading.
+      if (ours.length) await plugin.cancel({ notifications: ours });
       await plugin.schedule({ notifications: list });
       notifyInfo = null;
     } catch (error) {

@@ -1990,7 +1990,10 @@ test('daily notifications: the Android app asks for permission at the start, onc
   const morning = scheduled.filter(item => item.id >= 7100 && item.id < 7107), evening = scheduled.filter(item => item.id >= 7120 && item.id < 7127);
   assert.ok(morning.length >= 6 && morning.length <= 7);              // the coming mornings
   assert.ok(morning.every(item => /Rahu Kalam/.test(item.body) && item.schedule.allowWhileIdle));
-  assert.match(scheduled.find(item => item.id === 7107).title, /week ahead/);   // then a reminder to open the app
+  const afterWeek = scheduled.find(item => item.id === 7107);
+  assert.match(afterWeek.title, /week ahead/);
+  assert.equal(afterWeek.schedule.repeats, true);                 // daily even if the app stays closed beyond seven days
+  assert.equal(afterWeek.schedule.at.getHours(), 7);
   assert.ok(evening.length >= 6 && new Set(evening.map(item => item.title)).size === evening.length);   // a different question each evening
   assert.ok(evening.every(item => item.schedule.at.getHours() === 19 && item.schedule.at.getMinutes() === 30));
   assert.deepEqual(JSON.parse(storage.getItem('jyotisha.notify.v1')), { on: true, asked: true, time: '07:00', evening: true, muhurta: true, shortcuts: true, teasers: true, eveningTime: '19:30' });
