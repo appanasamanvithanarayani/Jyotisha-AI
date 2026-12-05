@@ -1374,7 +1374,7 @@ def test_payments_are_off_by_default_and_appear_in_readiness_once_configured(loc
     configured = payments()
     assert configured["key_id"] == "rzp_test_abc123" and configured["chat_bonus_rs"] == 9 and configured["unlock_rs"] == 9
     assert configured["provider"] == "razorpay"   # Play Billing is off, so Razorpay also sells the named products
-    assert configured["products"]["tarot_detailed"]["price_rs"] == 5
+    assert configured["products"]["tarot_detailed"]["price_rs"] == 9
     monkeypatch.setenv("JYOTISHA_PRICE_UNLOCK_RS", "14")
     assert payments()["unlock_rs"] == 14
 
@@ -1445,7 +1445,7 @@ def test_payment_endpoints_also_sell_a_named_product_through_razorpay_when_play_
     status, _, body = request(local_server, "POST", "/api/payment/create-order",
         json.dumps({"product_id": "palm_detailed", "context_id": "2026-01-01-right"}), {"Content-Type": "application/json"})
     result = json.loads(body)
-    assert status == 200 and result == {"status": "ok", "order_id": "order_palm1", "amount": 500, "currency": "INR", "key_id": "rzp_test_abc123"}
+    assert status == 200 and result == {"status": "ok", "order_id": "order_palm1", "amount": 900, "currency": "INR", "key_id": "rzp_test_abc123"}
 
     genuine = hmac.new(b"my-secret", b"order_palm1|pay_1", hashlib.sha256).hexdigest()
     status, _, body = request(local_server, "POST", "/api/payment/verify",
@@ -1455,5 +1455,5 @@ def test_payment_endpoints_also_sell_a_named_product_through_razorpay_when_play_
 
     metrics = webapp.store.analytics.snapshot()["payment_periods"]["7"]
     assert metrics["orders"] == 1 and metrics["successful"] == 1
-    assert metrics["revenue_paise"] == 500 and metrics["features"]["palm_detailed"]["successful"] == 1
+    assert metrics["revenue_paise"] == 900 and metrics["features"]["palm_detailed"]["successful"] == 1
     assert metrics["transactions"][0]["provider"] == "razorpay"

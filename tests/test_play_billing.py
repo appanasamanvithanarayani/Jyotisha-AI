@@ -13,9 +13,9 @@ def test_google_auth_transport_supports_https() -> None:
 
 def test_catalog_contains_the_approved_products_and_prices() -> None:
     assert {key: row["price_rs"] for key, row in play_billing.PRODUCTS.items()} == {
-        "dosha_remedies": 9, "kundli_complete": 9, "ai_questions_5": 9, "ai_action_plan_7d": 9,
-        "rashiphal_forecast_7d": 9, "rashiphal_forecast_month": 19, "tarot_detailed": 5, "palm_detailed": 5,
-        "sign_match_full": 3, "partner_portrait": 3, "kundli_match_full": 9,
+        "dosha_remedies": 19, "kundli_complete": 19, "ai_questions_5": 19, "ai_action_plan_7d": 19,
+        "rashiphal_forecast_7d": 19, "rashiphal_forecast_month": 29, "tarot_detailed": 9, "palm_detailed": 9,
+        "sign_match_full": 19, "partner_portrait": 19, "kundli_match_full": 19,
     }
 
 
@@ -23,7 +23,7 @@ def test_admin_switch_hides_a_play_product_without_changing_its_store_price(monk
     monkeypatch.setattr(play_billing.store, "value", lambda name, default="": "0" if name == "JYOTISHA_PRODUCT_PALM_DETAILED_ON" else "27" if name == "JYOTISHA_PRODUCT_TAROT_DETAILED_RS" else default)
     catalog = play_billing.public_config()["products"]
     assert "palm_detailed" not in catalog
-    assert catalog["tarot_detailed"]["price_rs"] == 5
+    assert catalog["tarot_detailed"]["price_rs"] == 9
 
 
 def test_verification_is_off_without_server_credentials(monkeypatch: pytest.MonkeyPatch) -> None:

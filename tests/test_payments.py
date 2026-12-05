@@ -78,10 +78,12 @@ def test_verify_payment_checks_the_hmac_signature_and_rejects_a_forged_one(monke
 
 def test_product_catalog_mirrors_play_billing_for_display_when_razorpay_is_active():
     catalog = payments.product_catalog()
-    assert catalog["palm_detailed"] == {"price_rs": 5, "title": "Detailed palm guidance"}
-    assert catalog["rashiphal_forecast_7d"]["price_rs"] == 9
+    assert catalog["palm_detailed"] == {"price_rs": 9, "title": "Detailed palm guidance"}
+    assert catalog["rashiphal_forecast_7d"]["price_rs"] == 19
+    assert catalog["rashiphal_forecast_month"]["price_rs"] == 29
+    assert catalog["sign_match_full"]["price_rs"] == 19
     catalog["palm_detailed"]["price_rs"] = 999   # the catalog is a copy; mutating it must not affect play_billing's
-    assert payments.product_catalog()["palm_detailed"]["price_rs"] == 5
+    assert payments.product_catalog()["palm_detailed"]["price_rs"] == 9
 
 
 def test_admin_controls_each_razorpay_product_and_disabled_items_cannot_be_ordered(monkeypatch):
@@ -122,8 +124,8 @@ def test_create_order_also_accepts_a_named_product_id_priced_from_the_play_billi
 
     monkeypatch.setattr(payments.urllib.request, "urlopen", fake_urlopen)
     result = payments.create_order({"product_id": "tarot_detailed", "context_id": "2026-01-01-love"})
-    assert result == {"status": "ok", "order_id": "order_tarot1", "amount": 500, "currency": "INR", "key_id": "rzp_test_abc123"}
-    assert seen["body"]["amount"] == 500
+    assert result == {"status": "ok", "order_id": "order_tarot1", "amount": 900, "currency": "INR", "key_id": "rzp_test_abc123"}
+    assert seen["body"]["amount"] == 900
     with pytest.raises(ValueError, match="either feature or product_id"):
         payments.create_order({"feature": "unlock", "product_id": "tarot_detailed"})
     with pytest.raises(ValueError):

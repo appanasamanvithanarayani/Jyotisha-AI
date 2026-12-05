@@ -1924,6 +1924,35 @@
 
   /* ---- Daily notifications (Android app only): scheduled on the phone, no server or account needed ---- */
   const NOTIFY_KEY = 'jyotisha.notify.v1', NOTIFY_FIRST_ID = 7100, NOTIFY_DAYS = 7, NOTIFY_ACTION = 'JYOTI_OPEN', MANTRA_REMINDER_ID = 7600, MANTRA_REMINDER_MAX = 12;
+  const OTHER_CHAT_FIRST_ID = 7700;
+  const OTHER_CHAT_COPY = {
+    te: [
+      ['🔮 వేరొకరి జాతకం తెలుసుకోవాలా?', 'వారి పుట్టిన వివరాలతో జాతకం, సమస్యకు తగిన పరిహారం గురించి AIని అడగండి.', 'వేరొకరి జాతకం, పరిహారం గురించి ఎలా అడగాలి?'],
+      ['🪔 పూజ ఎలా చేయాలో తెలుసుకోవాలా?', 'ఏ ఆలయం, ఎన్ని రోజులు, ఏ మంత్రం? వారి వివరాలు ఇచ్చి AIతో మాట్లాడండి.', 'వేరొకరికి జాతకం ఆధారంగా పూజా విధానం ఎలా తెలుసుకోవాలి?'],
+      ['💬 అలవాట్ల గురించి సలహా కావాలా?', 'మద్యపానం లేదా జూదం వంటి అలవాట్లపై ఆచరణాత్మక సలహా, ఐచ్ఛిక పరిహారం అడగండి.', 'వేరొకరి అలవాట్లకు సహాయం, పరిహారం గురించి ఎలా అడగాలి?'],
+    ],
+    en: [
+      ['🔮 Curious about someone else’s chart?', 'Share their birth details and ask AI about their chart and a suitable remedy.', 'How can I ask about someone else’s chart and remedies?'],
+      ['🪔 Need clear puja steps?', 'Which temple, mantra and how many days? Share their details and ask AI.', 'How can I get a chart-based puja procedure for someone else?'],
+      ['💬 Worried about someone’s habits?', 'Ask for practical support and an optional traditional practice for alcohol or gambling.', 'How can I ask for help and remedies for another person’s habits?'],
+    ],
+    hi: [
+      ['🔮 किसी और की कुंडली जानें?', 'उनकी जन्म जानकारी देकर कुंडली और उपाय के बारे में AI से पूछें।', 'किसी और की कुंडली और उपाय कैसे पूछूँ?'],
+      ['🪔 पूजा की विधि जाननी है?', 'कौन सा मंदिर, मंत्र और कितने दिन? उनकी जानकारी देकर AI से पूछें।', 'किसी और के लिए कुंडली आधारित पूजा विधि कैसे जानूँ?'],
+      ['💬 किसी की आदतों की चिंता है?', 'शराब या जुए के लिए व्यावहारिक सहायता और वैकल्पिक उपाय पूछें।', 'किसी और की आदतों में मदद और उपाय कैसे पूछूँ?'],
+    ],
+  };
+  function otherChatNotifications(now) {
+    const copy = OTHER_CHAT_COPY[state.lang] || OTHER_CHAT_COPY.en;
+    return [1, 3, 5].map((weekday, index) => {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 18, 15, 0);
+      at.setDate(at.getDate() + (weekday - at.getDay() + 7) % 7);
+      if (at <= now) at.setDate(at.getDate() + 7);
+      const [title, body, ask] = copy[index];
+      return { id: OTHER_CHAT_FIRST_ID + index, title, body, schedule: { at, every: 'week', allowWhileIdle: true },
+        extra: { page: 'chat', ask, guide: 'other_person' } };
+    });
+  }
   const notifier = () => { const cap = window.Capacitor; return cap && cap.Plugins && cap.Plugins.LocalNotifications ? cap.Plugins.LocalNotifications : null; };
   function loadNotify() {
     try {
@@ -1977,7 +2006,7 @@
     notifyBusy = true;
     try {
       const pending = await plugin.getPending().catch(() => ({ notifications: [] }));
-      const ours = (pending.notifications || []).filter(item => (item.id >= NOTIFY_FIRST_ID && item.id < NOTIFY_FIRST_ID + 50) || (item.id >= TEASE_FIRST_ID && item.id < TEASE_FIRST_ID + TEASE_MAX) || (item.id >= MORE_FIRST_ID && item.id < MORE_FIRST_ID + MORE_MAX)).map(item => ({ id: item.id }));
+      const ours = (pending.notifications || []).filter(item => (item.id >= NOTIFY_FIRST_ID && item.id < NOTIFY_FIRST_ID + 50) || (item.id >= TEASE_FIRST_ID && item.id < TEASE_FIRST_ID + TEASE_MAX) || (item.id >= MORE_FIRST_ID && item.id < MORE_FIRST_ID + MORE_MAX) || (item.id >= OTHER_CHAT_FIRST_ID && item.id < OTHER_CHAT_FIRST_ID + 3)).map(item => ({ id: item.id }));
       if (!notify.on) { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = null; return; }
       const permission = await plugin.checkPermissions().catch(() => ({ display: 'granted' }));
       if (permission.display !== 'granted') { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = { blocked: true }; return; }
@@ -2025,6 +2054,7 @@
       // A repeating local alarm does not depend on a server job or on the app staying open.
       const last = new Date(now.getFullYear(), now.getMonth(), now.getDate() + NOTIFY_DAYS, hour, minute, 0);
       list.push({ id: NOTIFY_FIRST_ID + NOTIFY_DAYS, title: copy.reopenTitle, body: copy.reopenBody, schedule: { at: last, repeats: true, allowWhileIdle: true }, extra: { page: 'home' } });
+      list.push(...otherChatNotifications(now));
       try { list.push(...eveningNotifications(now, days)); } catch (error) { console.warn('evening notifications', error); }
       try { list.push(...teaserNotifications(now)); } catch (error) { console.warn('reading reminders', error); }
       // A button under each reading reminder and timing alert (like "Reveal it"), opening the same screen as a tap.
@@ -2391,14 +2421,21 @@
   // When a notification opens the app, its question waits until the saved Kundli is restored and the AI is known to be on,
   // so the chat is not reset under it and the reply comes from Jyotirmaya AstroChat, not the offline answers.
   const startup = { profile: false, readiness: false, pending: null };
+  const FEATURE_GUIDE_FACTS = ['Reading source: general feature guidance; no birth chart has been provided for the other person. Explain how to share their birth date, place and time using the Ask about someone else button, then invite a specific question. Never invent chart facts.'];
+  function askNotificationPrompt(prompt) {
+    if (prompt.guide === 'other_person') {
+      addMessage('user', prompt.question);
+      route(prompt.question, FEATURE_GUIDE_FACTS);
+    } else ask(prompt.question, prompt.question, true);
+  }
   let markReadiness = () => {};
   const readinessSeen = new Promise(resolve => { markReadiness = resolve; });   // the server's settings (ads etc.) have arrived
   function startupDone(part) {
     if (part === 'readiness') markReadiness();
     startup[part] = true;
     if (startup.profile && startup.readiness && startup.pending) {
-      const question = startup.pending; startup.pending = null;
-      showPage('chat'); ask(question, question, true);
+      const prompt = startup.pending; startup.pending = null;
+      showPage('chat'); askNotificationPrompt(prompt);
     }
   }
   function openFromNotification(extra) {
@@ -2409,8 +2446,9 @@
     const question = extra && typeof extra.ask === 'string' ? extra.ask.trim().slice(0, 300) : '';
     if (!question) return;
     showPage('chat');
-    if (startup.profile && startup.readiness) ask(question, question, true);
-    else startup.pending = question;
+    const prompt = { question, guide: extra && extra.guide === 'other_person' ? 'other_person' : null };
+    if (startup.profile && startup.readiness) askNotificationPrompt(prompt);
+    else startup.pending = prompt;
   }
   try { const plugin = notifier(); if (plugin) plugin.addListener('localNotificationActionPerformed', event => openFromNotification(event && event.notification && event.notification.extra)); } catch (_error) { /* optional */ }
 

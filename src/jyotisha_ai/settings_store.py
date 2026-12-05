@@ -101,8 +101,8 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("JYOTISHA_PAYMENTS_PROVIDER", "Payments", "Payment provider", "Lets users pay a small amount instead of watching an ad, for extra AI questions or a single reading unlock. Off (empty) until you add the keys below and choose a provider; no card or UPI details ever reach this server, only Razorpay's own signed confirmation.", "choice", "", choices=("", "razorpay")),
     Setting("RAZORPAY_KEY_ID", "Payments", "Razorpay Key ID", "From your Razorpay dashboard (Settings -> API Keys). Safe to use in the app itself.", "pattern", "", pattern=r"rzp_(live|test)_[A-Za-z0-9]{10,}", example="rzp_live_abcdEFGH1234"),
     Setting("RAZORPAY_KEY_SECRET", "Payments", "Razorpay Key Secret", "Write-only, like the AI provider keys. Never shown to users or sent to the browser.", "secret"),
-    Setting("JYOTISHA_PRICE_CHAT_BONUS_RS", "Payments", "Price: extra AI questions (Rs)", "Pay instead of watching an ad, for the same number of bonus questions set above.", "int", "9", minimum=1, maximum=999),
-    Setting("JYOTISHA_PRICE_UNLOCK_RS", "Payments", "Price: unlock one reading (Rs)", "Pay instead of watching an ad, for one Palm, Tarot, Life Guide, Sign match, Moon sign, Rashiphal or ideal-partner reading.", "int", "9", minimum=1, maximum=999),
+    Setting("JYOTISHA_PRICE_CHAT_BONUS_RS", "Payments", "Price: extra AI questions (Rs)", "Pay instead of watching an ad, for the same number of bonus questions set above.", "int", "19", minimum=1, maximum=999),
+    Setting("JYOTISHA_PRICE_UNLOCK_RS", "Payments", "Price: unlock one reading (Rs)", "Pay instead of watching an ad, for one Palm, Tarot, Life Guide, Sign match, Moon sign, Rashiphal or ideal-partner reading.", "int", "19", minimum=1, maximum=999),
     # ---- Messages to users
     Setting("JYOTISHA_ANNOUNCEMENT", "Announcement", "Announcement text", "Shown as a banner at the top of the app and website. Empty hides it.", "text", "", maxlen=300),
     Setting("JYOTISHA_ANNOUNCEMENT_LINK", "Announcement", "Announcement link (optional)", "Must start with https://", "pattern", "", pattern=r"https://[^\s<>\"']{3,300}", example="https://example.com/news"),
@@ -115,12 +115,12 @@ SETTINGS: tuple[Setting, ...] = (
 )
 # Each named add-on can be priced and switched off independently. Defaults preserve the existing catalog.
 FEATURE_PRODUCTS = (
-    ("dosha_remedies", "Doshas & remedies", 9), ("kundli_complete", "Complete Kundli", 9),
-    ("ai_questions_5", "7 AI questions", 9), ("ai_action_plan_7d", "AI 7-day plan", 9),
-    ("rashiphal_forecast_7d", "Weekly Rashiphal", 9), ("rashiphal_forecast_month", "Monthly Rashiphal", 19),
-    ("tarot_detailed", "Detailed Tarot", 5), ("palm_detailed", "Detailed Palm", 5),
-    ("sign_match_full", "Full sign match", 3), ("partner_portrait", "Partner portrait", 3),
-    ("kundli_match_full", "Full Kundli match", 9),
+    ("dosha_remedies", "Doshas & remedies", 19), ("kundli_complete", "Complete Kundli", 19),
+    ("ai_questions_5", "7 AI questions", 19), ("ai_action_plan_7d", "AI 7-day plan", 19),
+    ("rashiphal_forecast_7d", "Weekly Rashiphal", 19), ("rashiphal_forecast_month", "Monthly Rashiphal", 29),
+    ("tarot_detailed", "Detailed Tarot", 9), ("palm_detailed", "Detailed Palm", 9),
+    ("sign_match_full", "Full sign match", 19), ("partner_portrait", "Partner portrait", 19),
+    ("kundli_match_full", "Full Kundli match", 19),
 )
 SETTINGS += tuple(setting for product, label, price in FEATURE_PRODUCTS for setting in (
     Setting(f"JYOTISHA_PRODUCT_{product.upper()}_ON", "Payments", f"{label}: paid access", "Off removes checkout for this feature. The app uses its existing free/ad flow where available.", "bool", "1"),

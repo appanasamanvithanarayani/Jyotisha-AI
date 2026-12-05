@@ -20,17 +20,17 @@ from jyotisha_ai import settings_store as store
 PACKAGE_NAME = "store.karthiktraders.jyotisha"
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
 PRODUCTS = {
-    "dosha_remedies": {"price_rs": 9, "title": "Doshas & detailed remedies"},
-    "kundli_complete": {"price_rs": 9, "title": "Detailed Kundli report (PDF)"},
-    "ai_questions_5": {"price_rs": 9, "title": "7 additional AI questions", "credits": 7},
-    "ai_action_plan_7d": {"price_rs": 9, "title": "Personalized 7-day action plan"},
-    "rashiphal_forecast_7d": {"price_rs": 9, "title": "Personalized 7-day forecast"},
-    "rashiphal_forecast_month": {"price_rs": 19, "title": "Personalized monthly forecast"},
-    "tarot_detailed": {"price_rs": 5, "title": "Detailed Tarot interpretation & guidance"},
-    "palm_detailed": {"price_rs": 5, "title": "Detailed palm guidance"},
-    "sign_match_full": {"price_rs": 3, "title": "Full sign compatibility explanation"},
-    "partner_portrait": {"price_rs": 3, "title": "Ideal-partner portrait"},
-    "kundli_match_full": {"price_rs": 9, "title": "Full Kundli compatibility report"},
+    "dosha_remedies": {"price_rs": 19, "title": "Doshas & detailed remedies"},
+    "kundli_complete": {"price_rs": 19, "title": "Detailed Kundli report (PDF)"},
+    "ai_questions_5": {"price_rs": 19, "title": "7 additional AI questions", "credits": 7},
+    "ai_action_plan_7d": {"price_rs": 19, "title": "Personalized 7-day action plan"},
+    "rashiphal_forecast_7d": {"price_rs": 19, "title": "Personalized 7-day forecast"},
+    "rashiphal_forecast_month": {"price_rs": 29, "title": "Personalized monthly forecast"},
+    "tarot_detailed": {"price_rs": 9, "title": "Detailed Tarot interpretation & guidance"},
+    "palm_detailed": {"price_rs": 9, "title": "Detailed palm guidance"},
+    "sign_match_full": {"price_rs": 19, "title": "Full sign compatibility explanation"},
+    "partner_portrait": {"price_rs": 19, "title": "Ideal-partner portrait"},
+    "kundli_match_full": {"price_rs": 19, "title": "Full Kundli compatibility report"},
 }
 
 _lock = threading.RLock()
