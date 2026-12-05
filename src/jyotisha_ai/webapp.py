@@ -1301,10 +1301,16 @@ class LocalHandler(BaseHTTPRequestHandler):
             place_field = "pob" if path in ("/api/birth-chart", "/api/chakra-forecast") else "place" if path in ("/api/day-panchang", "/api/month-calendar", "/api/panchang-noon", "/api/panchang-month") else None
             if place_field and isinstance(payload, dict) and isinstance(payload.get(place_field), str):
                 try:
-                    resolved, changed = place_normalizer.verified_place(self.server.project_root, payload[place_field])
-                    if changed:
+                    if path in ("/api/day-panchang", "/api/month-calendar"):
+                        resolved, source = place_normalizer.panchang_place(self.server.project_root, payload[place_field])
+                    else:
+                        resolved, changed = place_normalizer.verified_place(self.server.project_root, payload[place_field])
+                        source = "gemini_catalog_verified" if changed else "exact"
+                    if source in ("gemini_catalog_verified", "india_reference"):
                         payload = {**payload, place_field: resolved}
-                        place_adjusted = resolved
+                        place_adjusted = {"used": resolved, "source": source}
+                        if source == "india_reference":
+                            place_adjusted["approximate"] = True
                 except BirthResolutionError:
                     pass  # The normal calculator reports a missing or invalid catalog.
             if path.startswith("/api/admin/"):
@@ -1456,7 +1462,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             self._json(400, {"error": str(exc)})
             return
         if place_adjusted and isinstance(result, dict):
-            result = {**result, "place_resolution": {"used": place_adjusted, "source": "gemini_catalog_verified"}}
+            result = {**result, "place_resolution": place_adjusted}
         response_status = 200 if path == "/api/chart" or (path == "/api/chakra-forecast" and result.get("status") == "ok") or result.get("chart") is not None or result.get("indices") is not None or result.get("days") is not None or result.get("day") is not None or result.get("suggestions") is not None or result.get("candidate") is not None or result.get("answer") is not None or result.get("batches") is not None or "readings" in result or "teasers" in result or "report" in result or "reading" in result or "variants" in result or "image" in result or result.get("status") in ("unconfigured", "unavailable") or result.get("status") == "no_nearby_city" else 422
         generation_type = {"/api/birth-chart": "kundli", "/api/ask": "ai_chat", "/api/rashiphal": "rashiphal",
                            "/api/life-guide": "life_guide", "/api/moon-sign": "moon_sign", "/api/tarot": "tarot",

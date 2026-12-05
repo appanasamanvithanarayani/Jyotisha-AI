@@ -63,6 +63,14 @@
         ? 'यह स्थान नहीं मिला। शहर का नाम लिखें और सुझावों में से चुनें। उदाहरण: Bengaluru, IN.'
         : 'Place not found. Type the city and select a suggested place, for example Bengaluru, IN.';
   }
+  function indiaReferenceText(body) {
+    if (body?.place_resolution?.source !== 'india_reference') return '';
+    return state.lang === 'te'
+      ? 'మీ ఊరు గుర్తించబడలేదు. ఇది ఢిల్లీని ఆధారంగా తీసుకున్న భారతదేశ అంచనా; మీ ఊరి సూర్యోదయం, శుభ సమయాలు వేరుగా ఉండవచ్చు.'
+      : state.lang === 'hi'
+        ? 'आपका शहर नहीं मिला। यह दिल्ली पर आधारित भारतीय अनुमान है; आपके शहर का सूर्योदय और शुभ समय अलग हो सकता है।'
+        : 'City not found. Showing a Delhi-based India estimate; sunrise and good times may differ in your city.';
+  }
   const shiftIso = (iso, days) => { const date = new Date(`${iso}T12:00:00Z`); date.setUTCDate(date.getUTCDate() + days); return date.toISOString().slice(0, 10); };
 
   // Native-app ad state (stays empty in a browser); declared early because switching screens can ask it for an interstitial.
@@ -4729,6 +4737,7 @@
     }
     const days = month.days.filter(row => row.moon_rashi_index && row.planet_rashis);
     if (!days.length) { reportHost.appendChild(el('p', null, t('dpUnavailable'))); return; }
+    if (indiaReferenceText(month)) reportHost.appendChild(el('p', 'muted-note', indiaReferenceText(month)));
     const wrapper = el('div', 'month-guide-days');
     wrapper.append(el('h3', null, `${copy.day} · ${calendarUI.monthTitle(state.view.year, state.view.month, state.lang)}`), el('p', 'muted-note', copy.timeNote));
     const actionCopy = MONTH_GUIDE_ACTIONS[state.lang] || MONTH_GUIDE_ACTIONS.en;
@@ -5020,7 +5029,7 @@
       }
       state.todayIso = body.day.today_local_date;
       if (followToday && body.day.today_local_date !== body.day.date) { selectDate(body.day.today_local_date); return; }
-      state.day = body.day; status.textContent = '';
+      state.day = body.day; status.textContent = indiaReferenceText(body);
       $('dp-date').value = state.day.date;
       renderDay(); renderCalendar(); renderDayEvents();
       if (state.day.date === state.todayIso) keepToday(state.day);
@@ -5094,7 +5103,7 @@
       button.addEventListener('click', () => openDay(iso));
       grid.appendChild(button);
     }
-    if (loaded) $('month-sub').textContent = lunarLine(loaded);
+    if (loaded) $('month-sub').textContent = [lunarLine(loaded), indiaReferenceText(state.month)].filter(Boolean).join(' · ');
     const legend = $('cal-legend'); legend.replaceChildren();
     for (const [color, text] of [['var(--good)', names.tithiName(11, state.lang)], ['var(--gold2)', names.tithiName(15, state.lang)], ['#59477f', names.tithiName(30, state.lang)], ['var(--saffron)', t('festivalTag')], ['var(--bad)', t('holidayTag')]]) {
       const item = el('b', null, text); item.setAttribute('style', `--c:${color}`); legend.appendChild(item);

@@ -77,3 +77,20 @@ def verified_place(root: Path, query: str) -> tuple[str, bool]:
         except BirthResolutionError:
             _candidate_cache.pop(query.strip(), None)
     return query, False
+
+
+def panchang_place(root: Path, query: str) -> tuple[str, str]:
+    """Use Delhi only for an unresolved Indian Panchang, never for a natal chart."""
+    resolved, changed = verified_place(root, query)
+    if changed:
+        return resolved, "gemini_catalog_verified"
+    catalog = _approved_catalog(root)
+    try:
+        _matching_places(catalog, resolved)
+        return resolved, "exact"
+    except BirthResolutionError as exc:
+        if _country_hint(query) not in ("", "IN") or "place not found" not in str(exc):
+            return query, "unresolved"
+    reference = "Delhi, IN"
+    _matching_places(catalog, reference)  # fail closed if the local catalog itself is broken
+    return reference, "india_reference"
