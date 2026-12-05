@@ -1,7 +1,7 @@
 name: Deploy to droplet
 
 # Every merge to main that touches the server or web app redeploys the DigitalOcean droplet, then checks the live
-# site is serving the new service-worker version. Needs one repository secret: DROPLET_SSH_KEY (a private key whose
+# site is serving the new service-worker version. Needs DROPLET_SSH_KEY and DROPLET_HOST repository secrets (a private key whose
 # public half is in the droplet's ~/.ssh/authorized_keys). Host, user and folder can be overridden with secrets.
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      HOST: ${{ secrets.DROPLET_HOST || '139.59.66.1' }}
+      HOST: ${{ secrets.DROPLET_HOST || '139.59.14.243' }}
       USER: ${{ secrets.DROPLET_USER || 'root' }}
       APP_DIR: ${{ secrets.DROPLET_APP_DIR || '/root/Jyotisha-AI' }}
       SITE: https://jyotisha.karthiktraders.store
