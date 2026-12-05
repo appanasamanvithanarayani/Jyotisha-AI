@@ -161,11 +161,15 @@ def reading(payload: object) -> dict:
         text = assistant.complete(SYSTEM.format(hand=hand, language=name), prompt, json_output=True,
                                   max_tokens=3000, image=(mime, data))
         found = validate(_parse(text)) if text else None
+        if found is None and text and not attempt:
+            continue  # One schema retry for malformed or rejected AI output.
         # Vision replies sometimes slip into English; ask once more in the user's language (keep the second answer).
         if found and found["palm"] and not attempt and not all(assistant.in_language(found[key], language) for key in (*LINES, "summary")):
             continue
         break
     if found is None:
+        if text:
+            assistant.mark_invalid_output()
         return {"status": "unavailable", "reading": None}
     if not found["palm"]:
         return {"status": "not_palm", "reading": None}

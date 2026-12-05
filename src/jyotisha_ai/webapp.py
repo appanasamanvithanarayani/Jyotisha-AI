@@ -929,7 +929,9 @@ class LocalHandler(BaseHTTPRequestHandler):
         if getattr(self, "_activity_path", ""):
             try:
                 activity_ledger.api_result(self._activity_device, self._activity_path, getattr(self, "_activity_payload", None),
-                                           data, status, round((clock_time.monotonic() - self._activity_at) * 1000))
+                                           data, status, round((clock_time.monotonic() - self._activity_at) * 1000),
+                                           assistant.failure_code() if self._activity_path in ("/api/ask", "/api/palm", "/api/tarot")
+                                           and isinstance(data, dict) and data.get("status") == "unavailable" else "")
             except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
                 print(f"activity ledger write failed: {type(exc).__name__}")
         self._send(status, json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8"), "application/json; charset=utf-8", extra_headers)

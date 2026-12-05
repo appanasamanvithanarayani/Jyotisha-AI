@@ -7,6 +7,7 @@ import json
 import os
 import re
 import time
+import threading
 import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
@@ -195,6 +196,7 @@ def ask_status(payload: object, _strict: bool = False) -> dict:
     if not isinstance(payload, dict):
         raise ValueError("JSON object required")
     selected = provider()
+    _diagnostic.code = ""
     if selected is None:
         return {"status": "unconfigured"}
     question = payload.get("question")
@@ -251,31 +253,66 @@ def ask_status(payload: object, _strict: bool = False) -> dict:
     try:
         with urllib.request.urlopen(request, timeout=40) as response:
             reply = json.loads(response.read())
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeError, OSError):
+    except urllib.error.HTTPError as exc:
+        _diagnostic.code = ("provider_rate_limited" if exc.code == 429 else
+                            "provider_auth_failed" if exc.code in (401, 403) else
+                            "provider_server_error" if exc.code >= 500 else "provider_request_failed")
+        return {"status": "unavailable"}
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeError, OSError) as exc:
+        _diagnostic.code = "provider_request_failed" if not isinstance(exc, json.JSONDecodeError) else "invalid_provider_response"
         return {"status": "unavailable"}
     if not isinstance(reply, dict):
+        _diagnostic.code = "invalid_provider_response"
         return {"status": "unavailable"}
     if selected == "gemini":
         candidates = reply.get("candidates") or []
         if not isinstance(candidates, list) or not candidates or not isinstance(candidates[0], dict):
+            _diagnostic.code = "empty_provider_response"
             return {"status": "unavailable"}
         content = candidates[0].get("content") or {}
         parts = content.get("parts", []) if isinstance(content, dict) else []
         if not isinstance(parts, list):
+            _diagnostic.code = "invalid_provider_response"
             return {"status": "unavailable"}
         text = "".join(part.get("text", "") for part in parts if isinstance(part, dict)).strip()
     else:
         text = "".join(block.get("text", "") for block in reply.get("content", []) if block.get("type") == "text").strip()
     if text and not _strict and not in_language(text, language):
         return ask_status(payload, _strict=True)
+    if not text:
+        _diagnostic.code = "empty_provider_response"
     return {"answer": text} if text else {"status": "unavailable"}
 
 
 LAST_ERROR = {"text": ""}   # why the last complete() call returned nothing (shown in the admin panel)
+_diagnostic = threading.local()
+
+
+def failure_code() -> str:
+    """A request-local, credential-free reason for an unavailable AI result."""
+    return getattr(_diagnostic, "code", "") or "unknown_ai_failure"
+
+
+def mark_invalid_output() -> None:
+    _diagnostic.code = "invalid_ai_output"
 
 
 def _fail(reason: str) -> None:
     LAST_ERROR["text"] = reason[:300]
+    if "HTTP 429" in reason:
+        _diagnostic.code = "provider_rate_limited"
+    elif "HTTP 401" in reason or "HTTP 403" in reason:
+        _diagnostic.code = "provider_auth_failed"
+    elif "HTTP 5" in reason:
+        _diagnostic.code = "provider_server_error"
+    elif "cut off" in reason:
+        _diagnostic.code = "provider_output_truncated"
+    elif "No AI provider" in reason:
+        _diagnostic.code = "provider_not_configured"
+    elif "reach" in reason:
+        _diagnostic.code = "provider_request_failed"
+    else:
+        _diagnostic.code = "invalid_provider_response"
 
 
 def complete(system: str, prompt: str, max_tokens: int = 4096, json_output: bool = False, timeout: float = 60.0,
@@ -287,6 +324,7 @@ def complete(system: str, prompt: str, max_tokens: int = 4096, json_output: bool
     On failure the reason is kept in LAST_ERROR for the admin panel.
     """
     LAST_ERROR["text"] = ""
+    _diagnostic.code = ""
     if model is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", model):
         _fail(f"Invalid model name {model!r}")
         return None
@@ -352,7 +390,10 @@ def complete(system: str, prompt: str, max_tokens: int = 4096, json_output: bool
         if reply.get("stop_reason") == "max_tokens":
             _fail("The reply was cut off (output limit reached)")
             return None
-    return text.strip() or None
+    if not text.strip():
+        _fail("Empty reply from the AI")
+        return None
+    return text.strip()
 
 
 FAL_URL = "https://fal.run/"

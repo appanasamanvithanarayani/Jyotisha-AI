@@ -51,3 +51,9 @@ def test_off_or_a_bad_reply_falls_back_to_the_built_in_meanings(ai, monkeypatch)
     assert tarot.reading(DRAW) == {"status": "unavailable", "reading": None}
     monkeypatch.setenv("JYOTISHA_AI_TAROT", "0")
     assert tarot.reading(DRAW) == {"status": "off", "reading": None}
+
+
+def test_bad_first_tarot_reply_recovers_on_second_attempt(ai, monkeypatch):
+    answers = iter(["not json", json.dumps(GOOD)])
+    monkeypatch.setattr(tarot.assistant, "complete", lambda *a, **k: next(answers))
+    assert tarot.reading(DRAW)["status"] == "ok"

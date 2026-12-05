@@ -272,6 +272,7 @@
     const summary = el('div', 'tiles');
     summary.append(tile('Stored events', data.total || 0), tile('Unique devices', data.devices || 0),
       tile('Successful generations', data.summary?.generations || 0), tile('Failed requests', data.summary?.failures || 0),
+      tile('Failures in last 24h', data.summary?.failures_24h || 0),
       tile('Ad impressions', data.summary?.ads_shown || 0), tile('Rewarded ads completed', data.summary?.ads_rewarded || 0),
       tile('Verified paid', `₹${((data.summary?.paid_paise || 0) / 100).toFixed(2)}`));
     view.appendChild(summary);

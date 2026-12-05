@@ -123,7 +123,8 @@ def order_amount(order_id: str, device: str, feature: str) -> int | None:
         return row[0] if row else None
 
 
-def api_result(device: str, path: str, payload: object, response: object, http_status: int, duration_ms: int):
+def api_result(device: str, path: str, payload: object, response: object, http_status: int, duration_ms: int,
+               failure_reason: str = ""):
     if not device or not path.startswith("/api/") or path in ("/api/activity", "/api/usage", "/api/install"):
         return
     request = payload if isinstance(payload, dict) else {}
@@ -134,7 +135,8 @@ def api_result(device: str, path: str, payload: object, response: object, http_s
     feature = path.removeprefix("/api/")
     detail = {"http": http_status, "kind": request.get("kind"), "language": request.get("language"),
               "date": request.get("date"), "product": request.get("product_id") or request.get("feature"),
-              "context": request.get("context_id"), "reason": body.get("error") or body.get("message") or body.get("detail")}
+              "context": request.get("context_id"), "reason": body.get("error") or body.get("message") or body.get("detail")
+              or ("not_palm_photo" if body.get("status") == "not_palm" else failure_reason if status == "failed" else None)}
     detail = {key: value for key, value in detail.items() if value is not None}
     for key in ("rashi", "sign", "spread", "cards", "month", "year", "mode"):
         if key in request:
@@ -215,13 +217,16 @@ def snapshot(device: str = "", limit: int = 100, category: str = "all") -> dict:
         total = db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
         devices = db.execute("SELECT COUNT(DISTINCT device) FROM events").fetchone()[0]
         where = " WHERE device LIKE ?" if device else ""
-        summary = db.execute("SELECT COUNT(*) FILTER (WHERE (event='client_result' AND status='displayed') OR (event='api' AND status IN ('ok','experimental_chart') AND feature IN ('birth-chart','palm','tarot','rashiphal','paid-report','partner-portrait','ask','chakra-forecast'))), "
+        cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat(timespec="seconds")
+        recent_failures = db.execute("SELECT COUNT(*) FROM events WHERE status='failed' AND at>=?"
+                                     + (" AND device LIKE ?" if device else ""), (cutoff, *args)).fetchone()[0]
+        summary = db.execute("SELECT COUNT(*) FILTER (WHERE (event='client_result' AND status='displayed') OR (event='api' AND status IN ('ok','experimental_chart','experimental_sunrise_day','experimental_sunrise_month','experimental_noon_month') AND feature IN ('birth-chart','palm','tarot','rashiphal','paid-report','partner-portrait','ask','chakra-forecast','day-panchang','month-calendar'))), "
                              "COUNT(*) FILTER (WHERE status='failed'), "
                              "COUNT(*) FILTER (WHERE feature='ad-event' AND json_extract(detail,'$.event')='shown'), "
                              "COUNT(*) FILTER (WHERE feature='ad-event' AND json_extract(detail,'$.event')='rewarded'), "
                              "COALESCE(SUM(amount_paise) FILTER (WHERE feature IN ('payment/verify','play-purchase/verify') AND status='ok'),0) FROM events" + where, args).fetchone()
     keys = ("id", "at", "device", "event", "feature", "screen", "status", "duration_ms", "amount_paise", "detail", "result")
-    return {"total": total, "devices": devices, "summary": dict(zip(("generations", "failures", "ads_shown", "ads_rewarded", "paid_paise"), summary)), "events": [{**dict(zip(keys, row)),
+    return {"total": total, "devices": devices, "summary": {**dict(zip(("generations", "failures", "ads_shown", "ads_rewarded", "paid_paise"), summary)), "failures_24h": recent_failures}, "events": [{**dict(zip(keys, row)),
             "detail": json.loads(row[9]), "result": json.loads(row[10])} for row in rows]}
 
 
@@ -233,7 +238,7 @@ def overview(device: str = "") -> dict:
     args = (device + "%",) if device else ()
     with _lock, _db() as db:
         bounds = db.execute("SELECT MIN(at), MAX(at), COUNT(*), COUNT(DISTINCT device) FROM events" + where, args).fetchone()
-        features = db.execute("SELECT feature, COUNT(*), SUM(status='failed'), SUM(status IN ('ok','experimental_chart','displayed')), "
+        features = db.execute("SELECT feature, COUNT(*), SUM(status='failed'), SUM(status IN ('ok','experimental_chart','experimental_sunrise_day','experimental_sunrise_month','experimental_noon_month','displayed')), "
                               "COALESCE(SUM(amount_paise) FILTER (WHERE feature IN ('payment/verify','play-purchase/verify') AND status='ok'),0) "
                               "FROM events" + where + (" AND " if where else " WHERE ") + "feature != '' GROUP BY feature ORDER BY COUNT(*) DESC", args).fetchall()
         screens = db.execute("SELECT screen, SUM(event='screen_open'), ROUND(COALESCE(SUM(duration_ms) FILTER (WHERE event='screen_duration'),0)/1000.0,1) "
