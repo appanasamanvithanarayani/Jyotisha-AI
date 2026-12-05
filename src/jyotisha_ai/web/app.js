@@ -2480,6 +2480,8 @@
     document.querySelectorAll('[data-i18n-aria]').forEach(node => node.setAttribute('aria-label', t(node.dataset.i18nAria)));
     document.querySelectorAll('.place-options').forEach(node => node.setAttribute('aria-label', t('matchingCitiesAria')));
     $('chat-question').placeholder = t('questionPlaceholder');
+    const otherButton = $('chat-other-person');
+    if (otherButton) otherButton.textContent = otherIntake.step ? ({ te: 'నా జాతకానికి తిరిగి వెళ్ళండి', hi: 'मेरी कुंडली पर लौटें' }[state.lang] || 'Back to my chart') : ({ te: 'వేరొకరి జాతకం అడగండి', hi: 'किसी और की कुंडली पूछें' }[state.lang] || 'Ask about someone else');
     $('dp-note').textContent = t('dpNote');
     try { document.documentElement.style.setProperty('--free-label', JSON.stringify(t('freeBadge'))); } catch (_error) { /* optional */ }
     renderHome();
@@ -5445,8 +5447,8 @@
   }
   // With the optional assistant enabled on the server, free-form questions in any language/spelling are answered by it
   // from the calculated facts below; everything else (and any failure) uses the offline answers.
-  function chartFacts() {
-    const chart = state.chart, d = state.details, birth = chart.panchanga_at_birth;
+  function chartFacts(chart = state.chart, d = state.details) {
+    const birth = chart.panchanga_at_birth;
     const sign = i => chartUI.signName(i, 'en'), facts = [
       `Lagna: ${sign(chart.ascendant.rashi_index)}`, `Moon sign (Janma Rashi): ${sign(chart.positions.Moon.rashi_index)}`,
       `Birth Nakshatra: ${names.nakshatraName(birth.nakshatra_index, 'en')} pada ${birth.nakshatra_pada}`, `Birth Tithi: ${names.tithiName(birth.tithi_index, 'en')}`];
@@ -6352,6 +6354,41 @@
   }
   /* ---- No chart yet: the chat asks for date, place and time of birth, then calculates the chart ---- */
   const intake = { step: 'dob', dob: '', pob: '', tob: '', pending: null, recalculating: false };
+  const otherIntake = { step: null, dob: '', pob: '', tob: '', facts: null };
+  const otherCopy = (te, en, hi) => ({ te, hi }[state.lang] || en);
+  function toggleOtherPerson() {
+    otherIntake.step = otherIntake.step ? null : 'dob';
+    otherIntake.dob = ''; otherIntake.pob = ''; otherIntake.tob = ''; otherIntake.facts = null;
+    history.length = 0;
+    $('chat-other-person').textContent = otherIntake.step ? otherCopy('నా జాతకానికి తిరిగి వెళ్ళండి', 'Back to my chart', 'मेरी कुंडली पर लौटें') : otherCopy('వేరొకరి జాతకం అడగండి', 'Ask about someone else', 'किसी और की कुंडली पूछें');
+    addMessage('assistant', otherIntake.step ? otherCopy('వారి పుట్టిన తేదీ చెప్పండి (DD-MM-YYYY). తర్వాత పుట్టిన ఊరు, సమయం అడుగుతాను.', 'Enter their date of birth (DD-MM-YYYY). I will then ask for place and time.', 'उनकी जन्म तारीख लिखें (DD-MM-YYYY)। फिर स्थान और समय पूछूँगा।') : otherCopy('ఇప్పుడు మీ జాతకం గురించి అడగండి.', 'Now ask about your chart.', 'अब अपनी कुंडली के बारे में पूछें।'));
+  }
+  async function otherPersonInput(query) {
+    if (otherIntake.step === 'dob') {
+      const dob = chartUI.parseBirthDate(query);
+      if (!dob) { addMessage('assistant', t('chatBadInput')); return; }
+      otherIntake.dob = dob; otherIntake.step = 'pob'; addMessage('assistant', t('chatAskPob')); return;
+    }
+    if (otherIntake.step === 'pob') {
+      if (query.trim().length < 2) { addMessage('assistant', t('chatAskPob')); return; }
+      otherIntake.pob = query.trim().slice(0, 200); otherIntake.step = 'tob'; addMessage('assistant', t('chatAskTob')); return;
+    }
+    if (otherIntake.step === 'tob') {
+      const tob = chartUI.parseBirthTime(query);
+      if (!tob) { addMessage('assistant', t('chatBadInput')); return; }
+      otherIntake.tob = tob; otherIntake.step = 'busy'; addMessage('assistant', t('processing'));
+      try {
+        const { ok, body } = await post('/api/birth-chart', { dob: otherIntake.dob, pob: otherIntake.pob, tob });
+        if (ok && body && body.chart) {
+          otherIntake.facts = ['Reading subject: another person. These chart facts belong to that person, not the app user. Address questions about them accordingly.', ...chartFacts(body.chart, body.details || null)];
+          otherIntake.step = 'question';
+          addMessage('assistant', otherCopy('వారి జాతకం సిద్ధంగా ఉంది. ఇప్పుడు వారి గురించి మీ ప్రశ్న అడగండి.', 'Their chart is ready. Ask your question about them.', 'उनकी कुंडली तैयार है। अब उनके बारे में पूछें।'));
+        } else { otherIntake.step = 'pob'; addMessage('assistant', `${t('chartFailed')} ${t('chatAskPob')}`); }
+      } catch (_error) { otherIntake.step = 'pob'; addMessage('assistant', t('serviceUnavailable')); }
+      return;
+    }
+    if (otherIntake.step === 'question') route(query, otherIntake.facts);
+  }
   const stepPrompt = () => t(intake.step === 'dob' ? 'chatAskDob' : intake.step === 'pob' ? 'chatAskPob' : 'chatAskTob');
   function startIntake() { intake.step = 'dob'; intake.dob = ''; intake.pob = ''; intake.tob = ''; intake.pending = null; resetChat(t('chatAskDob')); }
   function applyChart(body, inputs) {
@@ -6430,6 +6467,10 @@
     return false;
   }
   function ask(shown, query, fromPrompt, contextFacts, paidAccess) {
+    if (otherIntake.step && !contextFacts) {
+      if (otherIntake.step === 'busy') return;
+      addMessage('user', shown); void otherPersonInput(query); return;
+    }
     if (Array.isArray(contextFacts) && contextFacts.length) {
       readingContextFacts = contextFacts;
       readingContextPaidAccess = paidContextActive(paidAccess) ? paidAccess : null;
@@ -6514,7 +6555,7 @@
     if (offer) { offer.classList.add('chat-premium'); chatLog.appendChild(offer); chatLog.scrollTop = chatLog.scrollHeight; }
   }
   function route(query, factsOverride, paidAccess) {
-    if (state.assistant && !chartUI.isJathakamRequest(query) && !/^(What is my Lagna\?|Where is the Moon\?|Which planets are in house 1\?)$/.test(query)) {
+    if (state.assistant && (factsOverride || !chartUI.isJathakamRequest(query)) && (factsOverride || !/^(What is my Lagna\?|Where is the Moon\?|Which planets are in house 1\?)$/.test(query))) {
       void (async () => {
         if (!(await aiQuestionAllowed(paidAccess))) {
           if (paidAddonsActive() && state.payments.products.ai_questions_5) { showQuestionsOffer(() => route(query, factsOverride, paidAccess)); return; }
@@ -6614,6 +6655,7 @@
     if (!question) return;
     ask(question, question); chatQuestion.value = ''; chatQuestion.focus();
   });
+  $('chat-other-person').addEventListener('click', toggleOtherPerson);
   // Home: relatable questions that open the chat and ask them straight away (asking for birth details first when there is no chart).
   document.querySelectorAll('.ai-chip').forEach(button => button.addEventListener('click', () => {
     const question = button.textContent;

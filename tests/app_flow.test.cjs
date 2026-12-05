@@ -705,6 +705,30 @@ test('the forget button removes the saved birth details and the chart', async ()
   assert.equal(app.element('chat-log').children.at(-1).textContent, calendar.tr('en', 'chatAskDob'));
 });
 
+test('chat reads another person’s chart without replacing the saved profile', async () => {
+  const profile = { dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' };
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.profile.v1', JSON.stringify(profile));
+  const app = boot({ storage, birth: syntheticBirth, assistant: true });
+  await settle();
+  const send = async value => {
+    app.element('chat-question').value = value;
+    app.element('chat-form').listeners.submit({ preventDefault() {} });
+    await settle();
+  };
+  app.element('chat-other-person').listeners.click();
+  await send('15-08-1998');
+  await send('Bengaluru, IN');
+  await send('08:30');
+  assert.deepEqual(birthRequests(app).at(-1).body, { dob: '1998-08-15', pob: 'Bengaluru, IN', tob: '08:30' });
+  await send('How can my brother stop gambling? Which mantra should he chant?');
+  const request = app.requests.filter(r => r.url === '/api/ask').at(-1);
+  assert.ok(request.body.facts.some(fact => fact.includes('Reading subject: another person')));
+  assert.deepEqual(JSON.parse(storage.getItem('jyotisha.profile.v1')), profile);
+  app.element('chat-other-person').listeners.click();
+  assert.match(app.element('chat-other-person').textContent, /someone else/);
+});
+
 test('Kundli matching can compare two other people, without needing your own chart', async () => {
   const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }), birth: syntheticBirth });
   await settle();
