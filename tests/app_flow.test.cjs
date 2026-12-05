@@ -2033,6 +2033,29 @@ test('daily notifications: the Android app asks for permission at the start, onc
   assert.equal(calls.requested, 1);                                   // not asked again
 });
 
+test('three weekly other-person reminders open AI chat and receive a reply without a saved chart', async () => {
+  const scheduled = [];
+  const LocalNotifications = {
+    checkPermissions: async () => ({ display: 'granted' }), getPending: async () => ({ notifications: [] }),
+    cancel: async () => {}, schedule: async ({ notifications }) => { scheduled.push(notifications); },
+    addListener: (name, fn) => { if (name === 'localNotificationActionPerformed') LocalNotifications.tap = fn; },
+  };
+  const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.notify.v1', JSON.stringify({ on: true, asked: true }));
+  const app = boot({ storage, assistant: true, capacitor: { Plugins: { LocalNotifications }, getPlatform: () => 'android' } });
+  await settle(); await settle(); await settle();
+  const reminders = scheduled.at(-1).filter(item => item.id >= 7700 && item.id < 7703);
+  assert.equal(reminders.length, 3);
+  assert.equal(reminders.map(item => item.schedule.at.getDay()).join(','), '1,3,5');
+  assert.ok(reminders.every(item => item.schedule.every === 'week' && item.extra.guide === 'other_person'));
+  LocalNotifications.tap({ notification: { extra: reminders[0].extra } });
+  await settle(); await settle();
+  assert.equal(app.element('top').children.find(item => item.id === 'page-chat').hidden, false);
+  assert.ok(app.element('chat-log').children.some(item => item.textContent === 'AI answer'));
+  assert.ok(app.requests.some(item => item.url === '/api/ask' && item.body.facts.some(fact => /general feature guidance/.test(fact))));
+  assert.equal(storage.getItem('jyotisha.profile.v1'), null);
+});
+
 test('daily notifications are not offered in a browser (no Android plugin)', async () => {
   const app = boot({ storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }) });
   await settle();
@@ -2182,7 +2205,7 @@ test('AI-written copy: evenings use the day\'s fresh lines (with the user\'s das
   assert.ok(evening.every(item => /^(🆕 Fresh question|👀 Rahu – Sun has news)/.test(item.title)), evening.map(item => item.title).join(' | '));
   assert.ok(evening.some(item => item.extra.ask === 'What does my Rahu – Sun period bring?'));
   assert.ok(evening.every(item => !/[{}]/.test(item.title + item.body + item.extra.ask)));
-  const muhurta = runs.at(-1).filter(item => item.id >= 7130);
+  const muhurta = runs.at(-1).filter(item => item.id >= 7130 && item.id < 7150);
   assert.ok(muhurta.every(item => /^(⏰ AI golden hour|🚦 AI red signal)/.test(item.title)));
 });
 

@@ -577,7 +577,7 @@
     const tiles = el('div', 'tiles');
     tiles.append(tile('App advertising', ads ? 'On' : 'Off', ads ? 'on-text' : 'off-text', 'AdMob'),
       tile('Ad inventory', ads ? (ads.testing ? 'Test' : 'Live') : '—', '', 'AdMob'),
-      tile('Chat bonus', `₹${pay.chat_bonus_rs || 9}`, '', providerLabel), tile('Reading unlock', `₹${pay.reading_unlock_rs || 9}`, '', providerLabel));
+      tile('Chat bonus', `₹${pay.chat_bonus_rs || 19}`, '', providerLabel), tile('Reading unlock', `₹${pay.reading_unlock_rs || 19}`, '', providerLabel));
     view.appendChild(tiles);
     const delivery = el('div', 'panel'); delivery.append(el('h2', null, 'Ad viewing & delivery'),
       el('p', 'hint', 'Watched counts only rewarded ads where the ad SDK granted the reward. Requested counts attempts; shown/loaded counts SDK display callbacks.'));
@@ -648,8 +648,8 @@
       providers.google_play ? 'Products and server verification are ready' : (pay.google_play_selected ? 'Selected; add server verification credentials' : 'Off'));
     statusLine(payList, 'Razorpay checkout', !!providers.razorpay,
       providers.razorpay ? 'Key ID and secret are configured' : 'Off or incomplete');
-    statusLine(payList, 'Extra questions', !!pay.ready, `₹${pay.chat_bonus_rs || 9} per bonus pack`);
-    statusLine(payList, 'Single reading', !!pay.ready, `₹${pay.reading_unlock_rs || 9} per unlock`);
+    statusLine(payList, 'Extra questions', !!pay.ready, `₹${pay.chat_bonus_rs || 19} per bonus pack`);
+    statusLine(payList, 'Single reading', !!pay.ready, `₹${pay.reading_unlock_rs || 19} per unlock`);
     grid.append(adPanel, payPanel); view.appendChild(grid);
     const open = el('button', 'btn primary', 'Manage payment settings'); open.type = 'button'; open.addEventListener('click', () => { tab = 'Payments'; render(); }); payPanel.appendChild(open);
   }
