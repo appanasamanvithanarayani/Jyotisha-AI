@@ -169,7 +169,7 @@ def _teasers() -> dict | None:
         raw = store.value(name, str(default))
         return int(raw) if raw.isdigit() and low <= int(raw) <= high else default
 
-    every = hour("JYOTISHA_TEASER_HOURS", 1, 0, 12)
+    every = hour("JYOTISHA_TEASER_HOURS", 0, 0, 12)
     start, end = hour("JYOTISHA_TEASER_FROM", 5, 0, 23), hour("JYOTISHA_TEASER_TO", 21, 0, 23)
     if not every or end < start:
         return None
@@ -201,6 +201,14 @@ def _welcome_month_offer() -> dict:
                        for part, limit in (("title", 70), ("body", 170))}
                  for lang in ("te", "en", "hi")},
     }
+
+
+def _daily_spotlight() -> dict:
+    hour = store.number("JYOTISHA_DAILY_SPOTLIGHT_HOUR", 12)
+    minute = store.number("JYOTISHA_DAILY_SPOTLIGHT_MINUTE", 30)
+    return {"on": store.value("JYOTISHA_DAILY_SPOTLIGHT_ON", "1") == "1",
+            "hour": hour if 0 <= hour <= 23 else 12,
+            "minute": minute if 0 <= minute <= 59 else 30}
 
 
 def _app_ads() -> dict | None:
@@ -1269,6 +1277,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             readiness["teasers"] = _teasers()
             readiness["other_chat_reminders"] = _other_chat_reminders()
             readiness["welcome_month_offer"] = _welcome_month_offer()
+            readiness["daily_spotlight"] = _daily_spotlight()
             contact = store.value("JYOTISHA_CONTACT")
             readiness["contact_email"] = contact if re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[^@\s<>\"]+", contact) else None
             self._json(200 if readiness["can_calculate"] else 503, readiness)
