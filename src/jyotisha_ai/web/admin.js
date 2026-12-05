@@ -500,6 +500,7 @@
     const panel = el('div', 'panel'); panel.appendChild(el('h2', null, group));
     panel.appendChild(el('p', 'hint', 'Changes apply immediately, no restart. “Server” means the value comes from the server’s .env file until you change it here.'));
     if (group === 'Payments') panel.appendChild(el('p', 'hint', 'Each paid-access switch and Razorpay price below controls one add-on. Off removes its payment prompt; the app follows its existing free or rewarded-ad flow. For Google Play purchases, update the actual price in Play Console. Existing verified purchases remain valid.'));
+    if (group === 'Notifications') panel.appendChild(el('p', 'hint', 'Other-person AI Chat reminders: choose Off, daily, or Monday/Wednesday/Friday and a local phone time. Telugu, English and Hindi message fields are optional; blank fields use built-in copy. Phones pick up saved changes when the app next opens and notifications are enabled.'));
     const inputs = {};
     items.forEach(item => {
       const field = el('div', 'field');
@@ -511,7 +512,8 @@
         input = el('select'); [['1', 'On'], ['0', 'Off']].forEach(([v, t]) => { const o = el('option', null, t); o.value = v; input.appendChild(o); });
         input.value = item.value === '1' ? '1' : '0';
       } else if (item.kind === 'choice') {
-        input = el('select'); item.choices.forEach(v => { const o = el('option', null, v || 'automatic'); o.value = v; input.appendChild(o); });
+        const otherChatLabels = { off: 'Off', daily: 'Every day', three_weekly: '3 times a week (Mon / Wed / Fri)' };
+        input = el('select'); item.choices.forEach(v => { const o = el('option', null, item.key === 'JYOTISHA_OTHER_CHAT_REMINDERS' ? otherChatLabels[v] : v || 'automatic'); o.value = v; input.appendChild(o); });
         input.value = item.value;
       } else if (item.kind === 'secret') {
         input = el('input'); input.type = 'password'; input.autocomplete = 'off'; input.spellcheck = false;

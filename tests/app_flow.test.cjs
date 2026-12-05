@@ -138,7 +138,7 @@ function boot(setup = {}) {
   const fetch = async (url, options) => {
     requests.push({ url, body: options && options.body ? JSON.parse(options.body) : null });
     const reply = body => ({ ok: true, json: async () => body });
-    if (url === '/api/birth-readiness') return reply({ can_calculate: true, assistant_available: setup.assistant === true, app_ads: setup.appAds || null, teasers: setup.teasers || null, payments: setup.payments || null });
+    if (url === '/api/birth-readiness') return reply({ can_calculate: true, assistant_available: setup.assistant === true, app_ads: setup.appAds || null, teasers: setup.teasers || null, payments: setup.payments || null, other_chat_reminders: setup.otherChatReminders || null });
     // A small copy of the server's per-phone AI question count (chat_quota.py): 5 free, then paid ones kept until used.
     const quota = setup.serverQuota || (setup.serverQuota = { rows: {} });
     const quotaRow = id => quota.rows[id] || (quota.rows[id] = { free: 0, credits: 0, carried: false, grants: [] });
@@ -2054,6 +2054,28 @@ test('three weekly other-person reminders open AI chat and receive a reply witho
   assert.ok(app.element('chat-log').children.some(item => item.textContent === 'AI answer'));
   assert.ok(app.requests.some(item => item.url === '/api/ask' && item.body.facts.some(fact => /general feature guidance/.test(fact))));
   assert.equal(storage.getItem('jyotisha.profile.v1'), null);
+});
+
+test('admin can switch other-person AI reminders off or to daily and change their message', async () => {
+  const schedule = [];
+  const plugin = { checkPermissions: async () => ({ display: 'granted' }), getPending: async () => ({ notifications: [] }),
+    cancel: async () => {}, schedule: async ({ notifications }) => { schedule.push(notifications); }, addListener: () => {} };
+  const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.notify.v1', JSON.stringify({ on: true, asked: true }));
+  const make = otherChatReminders => boot({ storage, assistant: true, otherChatReminders,
+    capacitor: { Plugins: { LocalNotifications: plugin }, getPlatform: () => 'android' } });
+  make({ mode: 'off', hour: 10, minute: 30, copy: {} });
+  await settle(); await settle(); await settle();
+  assert.equal(schedule.at(-1).filter(item => item.id >= 7700 && item.id < 7703).length, 0);
+  make({ mode: 'daily', hour: 10, minute: 30, copy: { te: { title: 'మీ AI జాతకం', body: 'వారి వివరాలు ఇవ్వండి', question: 'వారి జాతకం ఎలా అడగాలి?' } } });
+  await settle(); await settle(); await settle();
+  const notifications = schedule.at(-1).filter(item => item.id >= 7700 && item.id < 7703);
+  assert.equal(notifications.length, 1);
+  assert.equal(notifications[0].schedule.every, 'day');
+  assert.equal(notifications[0].schedule.at.getHours(), 10);
+  assert.equal(notifications[0].schedule.at.getMinutes(), 30);
+  assert.equal(notifications[0].title, 'మీ AI జాతకం');
+  assert.equal(notifications[0].extra.ask, 'వారి జాతకం ఎలా అడగాలి?');
 });
 
 test('daily notifications are not offered in a browser (no Android plugin)', async () => {
