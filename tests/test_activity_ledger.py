@@ -44,6 +44,23 @@ def test_failure_and_screen_time(monkeypatch, tmp_path):
     assert "private question" not in str(events)
 
 
+def test_ai_failure_reason_is_recorded_without_provider_error_text(monkeypatch, tmp_path):
+    monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
+    device = ledger.device_key("phone-id-1234567890")
+    ledger.api_result(device, "/api/palm", {}, {"status": "unavailable", "reading": None}, 200, 900,
+                      failure_reason="invalid_ai_output")
+    row = ledger.snapshot(device)["events"][0]
+    assert row["status"] == "failed" and row["detail"]["reason"] == "invalid_ai_output"
+
+
+def test_successful_panchang_status_counts_as_delivered(monkeypatch, tmp_path):
+    monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
+    device = ledger.device_key("phone-id-1234567890")
+    ledger.api_result(device, "/api/day-panchang", {}, {"status": "experimental_sunrise_day", "day": {"date": "2026-12-05"}}, 200, 50)
+    assert ledger.snapshot(device)["summary"]["generations"] == 1
+    assert ledger.overview(device)["features"][0]["successful"] == 1
+
+
 def test_filters_and_counts_separate_success_from_attempt_and_ad_reward(monkeypatch, tmp_path):
     monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
     device = ledger.device_key("phone-id-1234567890")

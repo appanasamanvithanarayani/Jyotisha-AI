@@ -74,6 +74,12 @@ def test_not_a_palm_off_and_bad_replies(ai, monkeypatch):
     assert palm.reading(REQUEST) == {"status": "off", "reading": None}
 
 
+def test_malformed_first_palm_reply_recovers_on_second_attempt(ai, monkeypatch):
+    answers = iter(['{"palm": true}', json.dumps(GOOD)])
+    monkeypatch.setattr(palm.assistant, "complete", lambda *a, **k: next(answers))
+    assert palm.reading(REQUEST)["status"] == "ok"
+
+
 def test_the_photo_is_not_written_anywhere(ai, tmp_path, monkeypatch):
     monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path / "data"))
     palm.reading(REQUEST)
