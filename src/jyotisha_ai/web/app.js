@@ -2542,9 +2542,18 @@
   // Home never opens with empty details; then one full-screen ad if switched on in the admin panel; then Home.
   // With today's Panchang already saved on the phone (and no ad) Home opens straight away.
   async function launchSplash() {
-    const ad = !!admobPlugin() && launchAdWanted();
-    if (!nativeApp() || (!ad && state.day)) return;
+    if (!nativeApp()) return;
     appAds.launching = true;
+    // The admin switch can change between launches. Use the current server setting when it arrives,
+    // falling back to the last known setting only when startup cannot reach the server promptly.
+    await within(readinessSeen, 2500);
+    const current = appAds.waiting || appAds.config;
+    const ad = !!admobPlugin() && (current ? adUnitOk(current.launch_interstitial_id) : launchAdWanted());
+    if (!ad && state.day) {
+      appAds.launching = false;
+      if (appAds.waiting) { const config = appAds.waiting; appAds.waiting = null; void startAppAds(config); }
+      return;
+    }
     showOnboardingStep('welcome');
     $('welcome-next').hidden = true;
     const fill = $('splash-fill'), pct = $('splash-pct'), started = Date.now();

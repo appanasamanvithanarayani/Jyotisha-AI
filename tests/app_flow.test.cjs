@@ -3297,8 +3297,9 @@ test('when switched on, each later opening of the app shows the loading screen, 
   const shown = calls.filter(c => c === 'showInterstitial').length;
   const fresh = boot({ storage, capacitor: { Plugins: { AdMob }, isNativePlatform: () => true }, appAds });
   await new Promise(resolve => setTimeout(resolve, 900)); await settle();
-  assert.equal(fresh.element('welcome-screen').hidden, true);                    // Home, and no ad when the last start had it off
-  assert.equal(calls.filter(c => c === 'showInterstitial').length, shown);
+  await new Promise(resolve => setTimeout(resolve, 2900)); await settle();
+  assert.equal(fresh.element('welcome-screen').hidden, true);                    // the current admin setting takes effect on this launch
+  assert.equal(calls.filter(c => c === 'showInterstitial').length, shown + 1);
   assert.ok(later);
 });
 
