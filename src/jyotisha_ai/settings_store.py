@@ -77,6 +77,10 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("JYOTISHA_OTHER_CHAT_MINUTE", "Notifications", "Other-person reminder minute", "Phone's local time.", "int", "15", minimum=0, maximum=59),
     *(Setting(f"JYOTISHA_OTHER_CHAT_{part.upper()}_{lang.upper()}", "Notifications", f"Other-person reminder {part} ({lang})", "Optional. Leave blank to rotate the built-in messages. A notification tap sends the question to AI Chat.", "text", "", maxlen=220 if part == "question" else 170 if part == "body" else 70)
       for lang in ("te", "en", "hi") for part in ("title", "body", "question")),
+    Setting("JYOTISHA_WELCOME_MONTH_OFFER_ON", "Notifications", "Free month guide welcome reminder", "One notification 30 minutes after a new install's first open; tap opens the free Complete Month Guide. Only for phones with notifications enabled.", "bool", "1"),
+    Setting("JYOTISHA_WELCOME_MONTH_OFFER_MINUTES", "Notifications", "Welcome reminder delay (minutes)", "From the first app open. Applies to new installs when the app next loads this setting.", "int", "30", minimum=1, maximum=1440),
+    *(Setting(f"JYOTISHA_WELCOME_MONTH_OFFER_{part.upper()}_{lang.upper()}", "Notifications", f"Free month guide welcome {part} ({lang})", "Optional. Blank uses the built-in wording.", "text", "", maxlen=170 if part == "body" else 70)
+      for lang in ("te", "en", "hi") for part in ("title", "body")),
     Setting("JYOTISHA_AI_LIFEGUIDE_TEXT", "AI chat", "AI-written Life Guide wording", "The AI writes four short sentences for each life area and score band once a day per language (shared by everyone), so the Life Guide does not read the same every day. Off: the built-in sentences are used.", "bool", "1"),
     Setting("JYOTISHA_AI_NUDGES", "AI chat", "AI-written daily notifications", "The AI writes fresh notification text every day for each language. Off uses the built-in messages only.", "bool", "1"),
     Setting("JYOTISHA_AI_PALM", "AI chat", "AI palm reading (photo)", "Users scan their palm with the camera and the AI reads it. The photo is used once and never stored.", "bool", "1"),

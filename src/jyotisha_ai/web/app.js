@@ -1925,6 +1925,41 @@
   /* ---- Daily notifications (Android app only): scheduled on the phone, no server or account needed ---- */
   const NOTIFY_KEY = 'jyotisha.notify.v1', NOTIFY_FIRST_ID = 7100, NOTIFY_DAYS = 7, NOTIFY_ACTION = 'JYOTI_OPEN', MANTRA_REMINDER_ID = 7600, MANTRA_REMINDER_MAX = 12;
   const OTHER_CHAT_FIRST_ID = 7700;
+  const WELCOME_OFFER_ID = 7710, WELCOME_OFFER_KEY = 'jyotisha.welcome-month-offer.v1', WELCOME_OFFER_CONFIG_KEY = 'jyotisha.welcome-month-offer-config.v1';
+  const WELCOME_OFFER_COPY = {
+    te: ['🎁 మీరు మా అదృష్ట కస్టమర్!', 'మీ కోసం సంపూర్ణ నెలవారీ మార్గదర్శిని ఉచితంగా అందుబాటులో ఉంచాం. ఈ నెల ప్రతి రోజు సూచనలు, మంత్రాలు, పరిహారాలు ఇప్పుడే చూడండి.'],
+    en: ['🎁 You’re our lucky customer!', 'Your Complete Month Guide is free. Open daily timings, mantras and remedies for the whole month.'],
+    hi: ['🎁 आप हमारे भाग्यशाली ग्राहक हैं!', 'आपकी संपूर्ण मासिक मार्गदर्शिका मुफ़्त है। पूरे महीने के समय, मंत्र और उपाय देखें।'],
+  };
+  let welcomeOfferConfig = { on: true, minutes: 30, copy: {} };
+  try { welcomeOfferConfig = JSON.parse(window.localStorage.getItem(WELCOME_OFFER_CONFIG_KEY)) || welcomeOfferConfig; } catch (_error) { /* use defaults */ }
+  function setWelcomeOfferConfig(value) {
+    if (!value || typeof value.on !== 'boolean') return;
+    const next = { on: value.on, minutes: Number.isInteger(value.minutes) && value.minutes >= 1 && value.minutes <= 1440 ? value.minutes : 30, copy: value.copy || {} };
+    if (JSON.stringify(next) === JSON.stringify(welcomeOfferConfig)) return;
+    welcomeOfferConfig = next;
+    try { window.localStorage.setItem(WELCOME_OFFER_CONFIG_KEY, JSON.stringify(next)); } catch (_error) { /* optional */ }
+    void scheduleNotifications();
+  }
+  function initializeWelcomeOffer(existingInstall) {
+    try {
+      if (window.localStorage.getItem(WELCOME_OFFER_KEY) === null) window.localStorage.setItem(WELCOME_OFFER_KEY,
+        JSON.stringify(existingInstall ? { excluded: true } : { firstOpen: Date.now() }));
+    } catch (_error) { /* no one-time reminder without persistent storage */ }
+  }
+  function welcomeOfferNotification(now) {
+    if (!welcomeOfferConfig.on) return null;
+    try {
+      const record = JSON.parse(window.localStorage.getItem(WELCOME_OFFER_KEY) || 'null');
+      if (!record || !Number.isSafeInteger(record.firstOpen)) return null;
+      const at = new Date(record.firstOpen + welcomeOfferConfig.minutes * 60000);
+      if (at <= now) return null;
+      const [defaultTitle, defaultBody] = WELCOME_OFFER_COPY[state.lang] || WELCOME_OFFER_COPY.en;
+      const custom = welcomeOfferConfig.copy && welcomeOfferConfig.copy[state.lang] || {};
+      return { id: WELCOME_OFFER_ID, title: custom.title || defaultTitle, body: custom.body || defaultBody,
+        schedule: { at, allowWhileIdle: true }, extra: { page: 'report' }, actionTypeId: NOTIFY_ACTION };
+    } catch (_error) { return null; }
+  }
   const OTHER_CHAT_CONFIG_KEY = 'jyotisha.other-chat-reminders.v1';
   const DEFAULT_OTHER_CHAT_CONFIG = { mode: 'three_weekly', hour: 18, minute: 15, copy: {} };
   function readOtherChatConfig() {
@@ -2026,7 +2061,7 @@
     notifyBusy = true;
     try {
       const pending = await plugin.getPending().catch(() => ({ notifications: [] }));
-      const ours = (pending.notifications || []).filter(item => (item.id >= NOTIFY_FIRST_ID && item.id < NOTIFY_FIRST_ID + 50) || (item.id >= TEASE_FIRST_ID && item.id < TEASE_FIRST_ID + TEASE_MAX) || (item.id >= MORE_FIRST_ID && item.id < MORE_FIRST_ID + MORE_MAX) || (item.id >= OTHER_CHAT_FIRST_ID && item.id < OTHER_CHAT_FIRST_ID + 3)).map(item => ({ id: item.id }));
+      const ours = (pending.notifications || []).filter(item => (item.id >= NOTIFY_FIRST_ID && item.id < NOTIFY_FIRST_ID + 50) || (item.id >= TEASE_FIRST_ID && item.id < TEASE_FIRST_ID + TEASE_MAX) || (item.id >= MORE_FIRST_ID && item.id < MORE_FIRST_ID + MORE_MAX) || (item.id >= OTHER_CHAT_FIRST_ID && item.id < OTHER_CHAT_FIRST_ID + 3) || item.id === WELCOME_OFFER_ID).map(item => ({ id: item.id }));
       if (!notify.on) { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = null; return; }
       const permission = await plugin.checkPermissions().catch(() => ({ display: 'granted' }));
       if (permission.display !== 'granted') { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = { blocked: true }; return; }
@@ -2075,6 +2110,8 @@
       const last = new Date(now.getFullYear(), now.getMonth(), now.getDate() + NOTIFY_DAYS, hour, minute, 0);
       list.push({ id: NOTIFY_FIRST_ID + NOTIFY_DAYS, title: copy.reopenTitle, body: copy.reopenBody, schedule: { at: last, repeats: true, allowWhileIdle: true }, extra: { page: 'home' } });
       list.push(...otherChatNotifications(now));
+      const welcomeOffer = welcomeOfferNotification(now);
+      if (welcomeOffer) list.push(welcomeOffer);
       try { list.push(...eveningNotifications(now, days)); } catch (error) { console.warn('evening notifications', error); }
       try { list.push(...teaserNotifications(now)); } catch (error) { console.warn('reading reminders', error); }
       // A button under each reading reminder and timing alert (like "Reveal it"), opening the same screen as a tap.
@@ -6927,6 +6964,7 @@
     showNotice(readiness.notice);
     setTeaserConfig(readiness.teasers);
     setOtherChatConfig(readiness.other_chat_reminders);
+    setWelcomeOfferConfig(readiness.welcome_month_offer);
     rememberLaunchAd(readiness.app_ads && readiness.app_ads.enabled === true ? readiness.app_ads : null);
     if (readiness.app_ads && readiness.app_ads.enabled === true) void startAppAds(readiness.app_ads);
     // Ads are off unless the server was configured with an AdSense publisher id.
@@ -6944,6 +6982,7 @@
     }
   }).catch(() => { $('availability').textContent = t('inputDisabled'); startupDone('readiness'); });
   const saved = loadSettings();
+  initializeWelcomeOffer(!!saved);
   if (saved) {
     state.city = saved.city; state.useLocation = saved.useLocation; state.onboarded = true; state.userName = saved.name; state.userDob = saved.dob;
     $('welcome-screen').hidden = true; document.body.classList.remove('onboarding-active');

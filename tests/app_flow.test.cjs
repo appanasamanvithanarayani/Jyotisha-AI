@@ -138,7 +138,7 @@ function boot(setup = {}) {
   const fetch = async (url, options) => {
     requests.push({ url, body: options && options.body ? JSON.parse(options.body) : null });
     const reply = body => ({ ok: true, json: async () => body });
-    if (url === '/api/birth-readiness') return reply({ can_calculate: true, assistant_available: setup.assistant === true, app_ads: setup.appAds || null, teasers: setup.teasers || null, payments: setup.payments || null, other_chat_reminders: setup.otherChatReminders || null });
+    if (url === '/api/birth-readiness') return reply({ can_calculate: true, assistant_available: setup.assistant === true, app_ads: setup.appAds || null, teasers: setup.teasers || null, payments: setup.payments || null, other_chat_reminders: setup.otherChatReminders || null, welcome_month_offer: setup.welcomeMonthOffer || null });
     // A small copy of the server's per-phone AI question count (chat_quota.py): 5 free, then paid ones kept until used.
     const quota = setup.serverQuota || (setup.serverQuota = { rows: {} });
     const quotaRow = id => quota.rows[id] || (quota.rows[id] = { free: 0, credits: 0, carried: false, grants: [] });
@@ -2076,6 +2076,54 @@ test('admin can switch other-person AI reminders off or to daily and change thei
   assert.equal(notifications[0].schedule.at.getMinutes(), 30);
   assert.equal(notifications[0].title, 'మీ AI జాతకం');
   assert.equal(notifications[0].extra.ask, 'వారి జాతకం ఎలా అడగాలి?');
+});
+
+test('new install gets one free month guide offer after 30 minutes; existing users do not', async () => {
+  const scheduled = [];
+  const plugin = { checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }),
+    getPending: async () => ({ notifications: [] }), cancel: async () => {},
+    schedule: async ({ notifications }) => { scheduled.push(notifications); },
+    addListener: (name, fn) => { if (name === 'localNotificationActionPerformed') plugin.tap = fn; } };
+  const storage = memoryStorage();
+  const firstOpen = Date.now();
+  const app = boot({ storage, capacitor: { Plugins: { LocalNotifications: plugin }, getPlatform: () => 'android' } });
+  await enter(app, 'te'); await settle();
+  const offer = scheduled.at(-1).filter(item => item.id === 7710);
+  assert.equal(offer.length, 1);
+  assert.ok(Math.abs(offer[0].schedule.at.getTime() - firstOpen - 30 * 60000) < 1000);
+  assert.match(offer[0].body, /ఉచితంగా/);
+  plugin.tap({ notification: { extra: offer[0].extra } });
+  assert.equal(app.element('top').children.find(item => item.id === 'page-report').hidden, false);
+  const storedFirstOpen = JSON.parse(storage.getItem('jyotisha.welcome-month-offer.v1')).firstOpen;
+  const next = boot({ storage, capacitor: { Plugins: { LocalNotifications: plugin }, getPlatform: () => 'android' } });
+  await settle(); await settle();
+  assert.equal(JSON.parse(storage.getItem('jyotisha.welcome-month-offer.v1')).firstOpen, storedFirstOpen);
+  assert.ok(next.element('top').children);
+  const existing = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  const before = scheduled.length;
+  boot({ storage: existing, capacitor: { Plugins: { LocalNotifications: plugin }, getPlatform: () => 'android' } });
+  await settle(); await settle();
+  assert.equal(JSON.parse(existing.getItem('jyotisha.welcome-month-offer.v1')).excluded, true);
+  assert.ok(scheduled.slice(before).every(batch => !batch.some(item => item.id === 7710)));
+});
+
+test('admin can disable or customize the one-time welcome guide notification', async () => {
+  const batches = [], plugin = { checkPermissions: async () => ({ display: 'granted' }), getPending: async () => ({ notifications: [] }),
+    cancel: async () => {}, schedule: async ({ notifications }) => { batches.push(notifications); }, addListener: () => {} };
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  storage.setItem('jyotisha.notify.v1', JSON.stringify({ on: true, asked: true }));
+  const firstOpen = Date.now();
+  storage.setItem('jyotisha.welcome-month-offer.v1', JSON.stringify({ firstOpen }));
+  const make = welcomeMonthOffer => boot({ storage, welcomeMonthOffer, capacitor: { Plugins: { LocalNotifications: plugin }, getPlatform: () => 'android' } });
+  make({ on: false, minutes: 30, copy: {} });
+  await settle(); await settle();
+  assert.ok(batches.at(-1).every(item => item.id !== 7710));
+  make({ on: true, minutes: 45, copy: { en: { title: 'Free guide', body: 'Open your monthly report' } } });
+  await settle(); await settle();
+  const offer = batches.at(-1).find(item => item.id === 7710);
+  assert.equal(offer.title, 'Free guide');
+  assert.equal(offer.body, 'Open your monthly report');
+  assert.ok(Math.abs(offer.schedule.at.getTime() - firstOpen - 45 * 60000) < 1000);
 });
 
 test('daily notifications are not offered in a browser (no Android plugin)', async () => {

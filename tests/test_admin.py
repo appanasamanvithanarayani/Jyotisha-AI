@@ -8,7 +8,7 @@ from threading import Thread
 import pytest
 
 from jyotisha_ai import admin, settings_store as store
-from jyotisha_ai.webapp import LocalServer, _app_ads, _notice, _other_chat_reminders
+from jyotisha_ai.webapp import LocalServer, _app_ads, _notice, _other_chat_reminders, _welcome_month_offer
 
 PASSWORD = "a-long-test-password"
 
@@ -36,6 +36,19 @@ def test_other_person_reminders_are_admin_configurable(monkeypatch):
         "copy": {lang: {part: ("మీ AI జాతకం" if part == "title" else "వారి గురించి చెప్పండి" if part == "question" else "") if lang == "te" else ""
                        for part in ("title", "body", "question")} for lang in ("te", "en", "hi")},
     }
+
+
+def test_free_month_welcome_offer_is_admin_configurable(monkeypatch):
+    settings = {item["key"]: item for item in store.describe()}
+    assert settings["JYOTISHA_WELCOME_MONTH_OFFER_ON"]["group"] == "Notifications"
+    assert settings["JYOTISHA_WELCOME_MONTH_OFFER_MINUTES"]["default"] == "30"
+    monkeypatch.setattr(store, "value", lambda key, default="": {
+        "JYOTISHA_WELCOME_MONTH_OFFER_ON": "0", "JYOTISHA_WELCOME_MONTH_OFFER_MINUTES": "45",
+        "JYOTISHA_WELCOME_MONTH_OFFER_TITLE_TE": "మీ గైడ్ ఉచితం",
+    }.get(key, default))
+    result = _welcome_month_offer()
+    assert result["on"] is False and result["minutes"] == 45
+    assert result["copy"]["te"] == {"title": "మీ గైడ్ ఉచితం", "body": ""}
 
 
 @pytest.fixture

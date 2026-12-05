@@ -192,6 +192,17 @@ def _other_chat_reminders() -> dict:
             "minute": minute if 0 <= minute <= 59 else 15, "copy": copy}
 
 
+def _welcome_month_offer() -> dict:
+    delay = store.number("JYOTISHA_WELCOME_MONTH_OFFER_MINUTES", 30)
+    return {
+        "on": store.value("JYOTISHA_WELCOME_MONTH_OFFER_ON", "1") == "1",
+        "minutes": delay if 1 <= delay <= 1440 else 30,
+        "copy": {lang: {part: store.value(f"JYOTISHA_WELCOME_MONTH_OFFER_{part.upper()}_{lang.upper()}")[:limit]
+                       for part, limit in (("title", 70), ("body", 170))}
+                 for lang in ("te", "en", "hi")},
+    }
+
+
 def _app_ads() -> dict | None:
     """Settings for the banner shown by the native Android app (AdMob), or None while it is switched off (the default).
 
@@ -1257,6 +1268,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             readiness["notice"] = _notice()
             readiness["teasers"] = _teasers()
             readiness["other_chat_reminders"] = _other_chat_reminders()
+            readiness["welcome_month_offer"] = _welcome_month_offer()
             contact = store.value("JYOTISHA_CONTACT")
             readiness["contact_email"] = contact if re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[^@\s<>\"]+", contact) else None
             self._json(200 if readiness["can_calculate"] else 503, readiness)
