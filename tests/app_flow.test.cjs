@@ -10,6 +10,7 @@ const root = path.join(__dirname, '..', 'src', 'jyotisha_ai', 'web');
 const calendar = require(path.join(root, 'calendar-ui.js'));
 const names = require(path.join(root, 'panchang-names.js'));
 const specialCopy = require(path.join(root, 'special-copy.js'));
+const toolsLib = require(path.join(root, 'tools.js'));
 const chart = require(path.join(root, 'chart-ui.js'));
 const match = require(path.join(root, 'match-ui.js'));
 const nudges = require(path.join(root, 'nudges.js'));
@@ -191,7 +192,7 @@ function boot(setup = {}) {
   };
   const context = {
     document, fetch, Intl, Date: setup.Date || Date, console, setTimeout, clearTimeout, navigator: setup.navigator || {}, FormData: class {}, crypto: webcrypto, TextEncoder,
-    window: { JyotishaCalendar: calendar, JyotishaPanchangNames: names, JyotishaSpecial: specialCopy, JyotishaChart: chart, matchUI: match, JyotishaNudges: nudges, JyotishaArt: art, JyotishaNumerology: numerologyTool, scrollTo() {}, history: setup.history, addEventListener: setup.windowEvents ? (name, fn) => { setup.windowEvents[name] = fn; } : undefined, localStorage: setup.storage, Capacitor: setup.capacitor, confirm: setup.confirm, matchMedia: () => ({ matches: false }), Razorpay: setup.razorpay },
+    window: { JyotishaCalendar: calendar, JyotishaPanchangNames: names, JyotishaSpecial: specialCopy, JyotishaTools: toolsLib, JyotishaChart: chart, matchUI: match, JyotishaNudges: nudges, JyotishaArt: art, JyotishaNumerology: numerologyTool, scrollTo() {}, history: setup.history, addEventListener: setup.windowEvents ? (name, fn) => { setup.windowEvents[name] = fn; } : undefined, localStorage: setup.storage, Capacitor: setup.capacitor, confirm: setup.confirm, matchMedia: () => ({ matches: false }), Razorpay: setup.razorpay },
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), context);
   context.document.documentElement.style.setProperty = (name, value) => { (context.cssVars = context.cssVars || {})[name] = value; };
@@ -4171,4 +4172,25 @@ test('Life Guide wording: the AI’s sentences of the day are used (varying by a
   await settle(); await settle();
   const builtIn = plain.element('lifeguide').children.filter(item => /^lg-aspect/.test(item.className)).map(item => item.children[1].textContent);
   assert.equal(builtIn[0], 'Warmth comes easily. A good time to share your feelings.');
+});
+
+test('day panchang adds Choghadiya, Hora, Lagna and 7-day timings sections', () => {
+  const tools = require(path.join(root, 'tools.js'));
+  const made = [];
+  const ctx = { lang: 'te', clock: iso => iso.slice(11), signName: i => `S${i}`, bodyName: n => n, nowIso: '2026-12-06T08:00',
+    section: (title, rows, kind) => { made.push({ title, rows, kind }); return title; },
+    weekRows: [6, 7, 8].map(d => ({ date: `2026-12-0${d}`, timings: { rahu_kalam: ['2026-12-06T16:00', '2026-12-06T17:30'], abhijit: ['2026-12-06T11:50', '2026-12-06T12:35'] } })) };
+  const day = { date: '2026-12-06',
+    choghadiya: [{ name: 'char', quality: 'neutral', night: false, starts_at: '2026-12-06T07:56', ends_at: '2026-12-06T09:20' }, { name: 'shubh', quality: 'good', night: true, starts_at: '2026-12-06T17:41', ends_at: '2026-12-06T19:18' }],
+    hora: [{ planet: 'Venus', night: false, starts_at: '2026-12-06T07:29', ends_at: '2026-12-06T08:24' }],
+    lagna: [{ rashi_index: 9, starts_at: '2026-12-06T07:23', ends_at: '2026-12-06T09:29' }] };
+  const out = tools.daySections(day, ctx);
+  assert.equal(out.length, 4);
+  assert.match(made[0].title, /చౌఘడియ/);
+  assert.match(made[0].rows[0][1][0].text, /చర · 07:56 – 09:20/);
+  assert.match(made[0].rows[0][1][0].note, /ఇప్పుడు/, 'the running Choghadiya is marked');
+  assert.match(made[1].rows[0][1][0].note, /కొనుగోళ్లు/);
+  assert.equal(made[2].rows[0][0], 'S9');
+  assert.equal(made[3].rows.length, 4, 'three days plus the note');
+  assert.deepEqual(tools.daySections(null, ctx), []);
 });

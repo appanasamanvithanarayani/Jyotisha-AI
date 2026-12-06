@@ -182,3 +182,19 @@ def test_samvatsara_changes_at_ugadi_and_adhika_month_is_flagged():
     adhika = day_panchang(ROOT, "2026-05-21", "Hyderabad, IN")
     assert adhika["adhika_month"] is True and adhika["lunar_month"] == 3              # Adhika Jyeshtha 2026
     assert all(windows == [] for windows in adhika["event_muhurtas"].values())        # no muhurtas in an Adhika month
+
+
+def test_choghadiya_hora_and_lagna_follow_the_weekday_tables():
+    day = day_panchang(ROOT, "2026-12-06", "Hyderabad, IN")   # a Sunday
+    names = [item["name"] for item in day["choghadiya"]]
+    assert names[:8] == ["udveg", "char", "labh", "amrit", "kaal", "shubh", "rog", "udveg"]
+    assert names[8:] == ["shubh", "amrit", "char", "rog", "kaal", "labh", "udveg", "shubh"]
+    assert day["choghadiya"][0]["starts_at"] == day["sunrise"] and day["choghadiya"][7]["ends_at"] == day["sunset"]
+    assert [item["planet"] for item in day["hora"][:8]] == ["Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars", "Sun"]
+    assert len(day["hora"]) == 24 and day["hora"][12]["starts_at"] == day["sunset"]
+    lagnas = day["lagna"]
+    assert lagnas[0]["starts_at"] == day["sunrise"] and lagnas[-1]["ends_at"] == day["next_sunrise"]
+    assert all(a["ends_at"] == b["starts_at"] for a, b in zip(lagnas, lagnas[1:]))
+    assert all(b["rashi_index"] == a["rashi_index"] % 12 + 1 for a, b in zip(lagnas, lagnas[1:]))
+    monday = day_panchang(ROOT, "2026-12-07", "Hyderabad, IN")
+    assert monday["choghadiya"][0]["name"] == "amrit" and monday["hora"][0]["planet"] == "Moon"
