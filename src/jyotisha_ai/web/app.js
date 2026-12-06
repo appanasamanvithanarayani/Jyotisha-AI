@@ -349,6 +349,18 @@
     const timeName = (specialCopy.timingNames && specialCopy.timingNames[special.timing_key]) || SPECIAL_COPY.en.timingNames[special.timing_key];
     const timing = special.timing && special.timing.length === 2 ? `${clock(special.timing[0], iso)}–${clock(special.timing[1], iso)}` : '';
     if (timeName) guide.appendChild(el('p', 'special-timing', `⏰ ${specialCopy.timing}: ${timeName}${timing ? ` · ${timing}` : ''}`));
+    const guides = window.JyotishaPujaGuides;
+    if (special.festival_key && guides && guides.hasGuide(special.festival_key)) {
+      const words = guides.ui(state.lang), holder = el('div', 'puja-guide-holder');
+      const toggle = el('button', 'cute-btn soft puja-guide-toggle', words.open); toggle.type = 'button';
+      toggle.addEventListener('click', () => {
+        const open = !holder.children.length;
+        holder.replaceChildren(...(open ? [guides.renderGuide(el, special.festival_key, state.lang)] : []));
+        toggle.textContent = open ? words.close : words.open;
+        if (open) activity('puja_guide_open', { festival: special.festival_key });
+      });
+      guide.append(toggle, holder);
+    }
     guide.appendChild(el('p', 'special-optional', specialCopy.optional));
     return guide;
   }
@@ -1643,6 +1655,7 @@
       },
       openKundli: openJathakam, shareText: (title, text) => shareText(title, text),
       openNumerology: () => openNumerology(), openDoshas: () => openTool('kundli', 'doshas'),
+      pujaGuides: window.JyotishaPujaGuides || null, events: knownEvents(), festivalName: key => calendarUI.festivalName(state.lang, key),
       onOpen: key => activity('tool_open', { tool: key }),
     };
   }

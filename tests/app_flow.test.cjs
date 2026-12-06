@@ -11,6 +11,7 @@ const calendar = require(path.join(root, 'calendar-ui.js'));
 const names = require(path.join(root, 'panchang-names.js'));
 const specialCopy = require(path.join(root, 'special-copy.js'));
 const toolsLib = require(path.join(root, 'tools.js'));
+const pujaGuides = require(path.join(root, 'puja-guides.js'));
 const chart = require(path.join(root, 'chart-ui.js'));
 const match = require(path.join(root, 'match-ui.js'));
 const nudges = require(path.join(root, 'nudges.js'));
@@ -192,7 +193,7 @@ function boot(setup = {}) {
   };
   const context = {
     document, fetch, Intl, Date: setup.Date || Date, console, setTimeout, clearTimeout, navigator: setup.navigator || {}, FormData: class {}, crypto: webcrypto, TextEncoder,
-    window: { JyotishaCalendar: calendar, JyotishaPanchangNames: names, JyotishaSpecial: specialCopy, JyotishaTools: toolsLib, JyotishaChart: chart, matchUI: match, JyotishaNudges: nudges, JyotishaArt: art, JyotishaNumerology: numerologyTool, scrollTo() {}, history: setup.history, addEventListener: setup.windowEvents ? (name, fn) => { setup.windowEvents[name] = fn; } : undefined, localStorage: setup.storage, Capacitor: setup.capacitor, confirm: setup.confirm, matchMedia: () => ({ matches: false }), Razorpay: setup.razorpay },
+    window: { JyotishaCalendar: calendar, JyotishaPanchangNames: names, JyotishaSpecial: specialCopy, JyotishaTools: toolsLib, JyotishaPujaGuides: pujaGuides, JyotishaChart: chart, matchUI: match, JyotishaNudges: nudges, JyotishaArt: art, JyotishaNumerology: numerologyTool, scrollTo() {}, history: setup.history, addEventListener: setup.windowEvents ? (name, fn) => { setup.windowEvents[name] = fn; } : undefined, localStorage: setup.storage, Capacitor: setup.capacitor, confirm: setup.confirm, matchMedia: () => ({ matches: false }), Razorpay: setup.razorpay },
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), context);
   context.document.documentElement.style.setProperty = (name, value) => { (context.cssVars = context.cssVars || {})[name] = value; };
@@ -3380,6 +3381,50 @@ test('Today special also turns every calculated calendar festival into a localiz
   assert.match(guide.children[2].textContent, /అమ్మవారి ఆరాధన/);
   assert.equal(guide.children.find(item => item.className === 'special-actions').children.length, 3);
   assert.equal(card.children.find(item => item.className === 'mantra-verse').children[0].textContent, 'ఓం శ్రీం హ్రీం శ్రీం మహాలక్ష్మ్యై నమః');
+  // Maha Navami shares the Navaratri puja guide, opened from the festival guide.
+  const toggle = guide.children.find(item => /puja-guide-toggle/.test(item.className || ''));
+  assert.equal(toggle.textContent, '📖 పూర్తి పూజా విధానం');
+  const holder = guide.children.find(item => item.className === 'puja-guide-holder');
+  assert.equal(holder.children.length, 0);
+  toggle.listeners.click();
+  const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
+  assert.match(contents(holder), /సామగ్రి/);
+  assert.match(contents(holder), /మహిషాసురుడిని/);
+  assert.match(contents(holder), /కలశ స్థాపన/);
+  assert.equal(toggle.textContent, 'పూజా విధానం దాచు');
+  toggle.listeners.click();
+  assert.equal(holder.children.length, 0);
+});
+
+test('festival puja guides: every festival has full samagri, vidhi, katha, do’s and don’ts in en/te/hi, and a hub tool', async () => {
+  const guides = require(path.join(root, 'puja-guides.js'));
+  const hindu = Object.keys(specialCopy.FESTIVAL_SPECIALS).filter(key => !['mahavir_jayanti', 'buddha_purnima', 'mesha_sankranti', 'good_friday', 'easter', 'christmas', 'republic_day', 'independence_day', 'gandhi_jayanti'].includes(key));
+  for (const key of hindu) {
+    assert.ok(guides.hasGuide(key), `${key} has a puja guide`);
+    for (const lang of ['en', 'te', 'hi']) {
+      const guide = guides.GUIDES[guides.guideKey(key)][lang];
+      assert.deepEqual(Object.keys(guide).sort(), ['donts', 'dos', 'katha', 'samagri', 'vidhi'], `${key} ${lang}`);
+      for (const field of ['samagri', 'vidhi', 'dos', 'donts']) assert.ok(guide[field].length >= 2 && guide[field].every(item => typeof item === 'string' && item.trim().length > 1), `${key} ${lang} ${field}`);
+      assert.ok(guide.katha.length > 60, `${key} ${lang} katha`);
+    }
+  }
+  assert.equal(guides.guideFor('holi', 'ta'), guides.GUIDES.holika_dahan.en, 'other languages read English');
+  // The hub lists the guides with upcoming festivals first and remembers the choice.
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  const app = boot({ storage });
+  await settle();
+  app.element('menu-btn').listeners.click();
+  app.element('side-list').children.find(item => item.children[1].textContent === 'Puja & Tools').listeners.click();
+  const hub = app.element('top').children.find(item => item.id === 'page-tools').children[0];
+  hub.children.filter(item => item.className === 'tool-group').flatMap(group => group.children[1].children).find(tile => tile.dataset.tool === 'festivals').listeners.click();
+  const panel = () => hub.children[1];
+  const chips = () => panel().children.find(item => item.className === 'puja-chips').children;
+  assert.equal(chips().length, guides.keys().length);
+  chips().find(chip => chip.dataset.festival === 'maha_shivaratri').listeners.click();
+  const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
+  assert.match(contents(panel()), /bilva leaves/);
+  assert.match(contents(panel()), /hunter/);
+  assert.match(JSON.parse(storage.getItem('jyotisha.tools.v1')).festival, /maha_shivaratri/);
 });
 
 test('the special-day guide can be read for any other date from Home and from the guide itself', async () => {
