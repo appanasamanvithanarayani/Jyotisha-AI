@@ -4256,3 +4256,37 @@ test('Puja & Tools hub: sankalp fills today’s Panchang, beej counter, Ram Shal
   assert.match(contents(hub.children[1]), /సంకల్పం ఎలా చెప్పుకోవాలి/);
   assert.match(contents(hub.children[1]), /మమోపాత్త/);
 });
+
+test('numerology extras: Lo Shu, Kua, soul urge, house number, destiny matrix and angel numbers', async () => {
+  const tools = require(path.join(root, 'tools.js'));
+  const grid = tools.loShu('1990-08-15');
+  assert.deepEqual(grid.missing, [2, 3, 4, 7]);
+  assert.deepEqual(grid.planes, ['practical', 'will']);
+  assert.equal(grid.counts[6], 2, 'Moolank 6 and Bhagyank 6 are added');
+  assert.deepEqual(tools.kuaNumber('1990-08-15', 'male'), { kua: 1, group: 'east', year: 1990 });
+  assert.equal(tools.kuaNumber('1990-08-15', 'female').kua, 8);
+  assert.equal(tools.kuaNumber('2001-01-10', 'male').year, 2000, 'before 4 February the previous year is used');
+  assert.equal(tools.kuaNumber('1977-06-01', 'male').kua, 2, 'kua 5 becomes 2 for men');
+  assert.deepEqual(tools.nameNumbers('Rama Krishna'), { soul: 3, personality: 11, expression: 5 });
+  assert.equal(tools.houseNumber('12B'), 5);
+  assert.deepEqual(tools.destinyMatrix('1990-08-15'), { personality: 15, talent: 8, money: 19, karma: 6, comfort: 12 });
+  assert.equal(tools.angelNumber('1111').special, '1111');
+  assert.equal(tools.angelNumber('777').base, 7);
+  // In the app, the hub opens the Lo Shu grid with the saved birth date.
+  const storage = memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false });
+  const app = boot({ storage });
+  await settle();
+  homeCard(app, 'Puja & Tools').listeners.click();
+  const hub = app.element('top').children.find(item => item.id === 'page-tools').children[0];
+  const tile = key => hub.children.filter(item => item.className === 'tool-group').flatMap(group => group.children[1].children).find(item => item.dataset.tool === key);
+  tile('loshu').listeners.click();
+  const panel = hub.children[1], form = panel.children.find(item => item.className === 'tool-form');
+  form.children[0].children[1].value = '1990-08-15';
+  form.children.at(-1).listeners.click();
+  const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
+  assert.match(contents(panel), /Practical plane.*Will plane/);
+  assert.match(contents(panel), /2: sensitivity and patience/);
+  hub.children[0].listeners.click();
+  tile('numerology').listeners.click();
+  assert.equal(app.element('top').children.find(item => item.id === 'page-numbers').hidden, false, 'shortcut tiles open the existing page');
+});

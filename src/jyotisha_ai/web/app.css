@@ -1705,3 +1705,6 @@ body.page-chat.typing #chat .prompts{display:none}
 .shalaka-grid{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;margin:10px 0}
 .shalaka-cell{aspect-ratio:1;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font-size:.72rem;line-height:1;overflow:hidden}
 .shalaka-cell:active{background:var(--saffron);color:#fff}
+.loshu-grid{display:grid;grid-template-columns:repeat(3,72px);gap:6px;justify-content:center;margin:12px 0}
+.loshu-cell{height:72px;display:flex;align-items:center;justify-content:center;border:2px solid var(--saffron);border-radius:12px;background:var(--surface);font-weight:700;font-size:1.05rem;word-break:break-all;text-align:center}
+.loshu-cell.empty{border-style:dashed;opacity:.55}

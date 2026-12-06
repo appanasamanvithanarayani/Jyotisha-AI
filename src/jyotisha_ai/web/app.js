@@ -1642,6 +1642,7 @@
         return ok && body && body.day ? body.day : null;
       },
       openKundli: openJathakam, shareText: (title, text) => shareText(title, text),
+      openNumerology: () => openNumerology(), openDoshas: () => openTool('kundli', 'doshas'),
       onOpen: key => activity('tool_open', { tool: key }),
     };
   }
