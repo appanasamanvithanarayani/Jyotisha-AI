@@ -1708,3 +1708,13 @@ body.page-chat.typing #chat .prompts{display:none}
 .loshu-grid{display:grid;grid-template-columns:repeat(3,72px);gap:6px;justify-content:center;margin:12px 0}
 .loshu-cell{height:72px;display:flex;align-items:center;justify-content:center;border:2px solid var(--saffron);border-radius:12px;background:var(--surface);font-weight:700;font-size:1.05rem;word-break:break-all;text-align:center}
 .loshu-cell.empty{border-style:dashed;opacity:.55}
+.puja-guide-toggle{margin-top:10px}
+.puja-guide{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.puja-guide-h{margin:12px 0 4px;font-size:.9rem;color:var(--saffron)}.puja-guide-h:first-child{margin-top:0}
+.puja-list{margin:0;padding-left:20px;line-height:1.55}.puja-list li{margin:3px 0}
+.puja-katha{margin:0;line-height:1.6}
+.puja-donts li::marker{color:#c0392b}
+.puja-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.puja-chip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--surface);color:var(--ink);font-size:.82rem;cursor:pointer}
+.puja-chip.active{background:var(--saffron);border-color:var(--saffron);color:#fff}
+.puja-guide-title{margin:8px 0 0}

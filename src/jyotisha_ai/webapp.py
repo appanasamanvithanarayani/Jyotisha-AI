@@ -1262,6 +1262,9 @@ class LocalHandler(BaseHTTPRequestHandler):
         elif path == "/tools.js":
             body = files("jyotisha_ai.web").joinpath("tools.js").read_bytes()
             self._send(200, body, "application/javascript; charset=utf-8")
+        elif path == "/puja-guides.js":
+            body = files("jyotisha_ai.web").joinpath("puja-guides.js").read_bytes()
+            self._send(200, body, "application/javascript; charset=utf-8")
         elif path == "/special-copy.js":
             body = files("jyotisha_ai.web").joinpath("special-copy.js").read_bytes()
             self._send(200, body, "application/javascript; charset=utf-8")

@@ -408,6 +408,40 @@
       gods: { ganesha: 'गणेश', lakshmi: 'लक्ष्मी', saraswati: 'सरस्वती', durga: 'दुर्गा', hanuman: 'हनुमान', shiva: 'शिव', vishnu: 'विष्णु', subrahmanya: 'कार्तिकेय' },
       days: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'] },
   };
+  /* ---------------- Festival puja guides ---------------- */
+  const pujaGuides = ctx => ctx.pujaGuides || root.JyotishaPujaGuides || null;
+  tool({ key: 'festivals', group: 'puja', icon: '🎉', title: { en: 'Festival puja guides', te: 'పండుగ పూజా విధానాలు', hi: 'त्योहार पूजा विधि' },
+    sub: { en: 'Samagri, vidhi, katha, do’s and don’ts', te: 'సామగ్రి, పూజా విధానం, కథ, చేయాల్సినవి', hi: 'सामग्री, विधि, कथा, क्या करें-न करें' },
+    render(host, ctx) {
+      const guides = pujaGuides(ctx), el = ctx.el;
+      if (!guides) { host.appendChild(el('p', 'muted-note', ctx.copy.failed)); return; }
+      const copy = guides.ui(ctx.lang);
+      host.appendChild(el('p', 'muted-note', copy.toolSub));
+      // Upcoming festivals first (when the calendar knows their dates), the rest in the year's order.
+      const today = ctx.todayIso || '';
+      const next = {};
+      for (const event of (ctx.events || [])) {
+        if (!event || !event.key || !event.date || event.date < today) continue;
+        const key = guides.guideKey(event.key);
+        if (guides.hasGuide(key) && (!next[key] || event.date < next[key])) next[key] = event.date;
+      }
+      // Undated ones follow, from the current month round the year.
+      const month = Number(today.slice(5, 7)) || 1, ahead = key => ((guides.MONTH && guides.MONTH[key]) || 13) - month + (((guides.MONTH && guides.MONTH[key]) || 13) < month ? 12 : 0);
+      const keys = guides.keys().map((key, index) => ({ key, index, date: next[key] || null }))
+        .sort((a, b) => (a.date && b.date ? a.date.localeCompare(b.date) : a.date ? -1 : b.date ? 1 : ahead(a.key) - ahead(b.key) || a.index - b.index));
+      const name = key => (ctx.festivalName && ctx.festivalName(key)) || key.replace(/_/g, ' ');
+      let chosen = ctx.load && ctx.load('festival');
+      if (!guides.hasGuide(chosen)) chosen = keys[0].key;
+      const chips = el('div', 'puja-chips');
+      for (const item of keys) {
+        const chip = el('button', `puja-chip${item.key === chosen ? ' active' : ''}`, item.date && ctx.formatDate ? `${name(item.key)} · ${ctx.formatDate(item.date)}` : name(item.key));
+        chip.type = 'button'; chip.dataset.festival = item.key;
+        chip.addEventListener('click', () => { if (ctx.save) ctx.save('festival', item.key); ctx.rerender(); });
+        chips.appendChild(chip);
+      }
+      host.append(el('h4', null, copy.pickFestival), chips, el('h3', 'puja-guide-title', `🪔 ${name(chosen)}`), guides.renderGuide(el, chosen, ctx.lang));
+    } });
+
   tool({ key: 'beej', group: 'puja', icon: '🕉️', title: { en: 'Beej mantras', te: 'బీజ మంత్రాలు', hi: 'बीज मंत्र' }, sub: { en: BEEJ_UI.en.sub, te: BEEJ_UI.te.sub, hi: BEEJ_UI.hi.sub },
     render(host, ctx) {
       const ui = pick(BEEJ_UI, ctx.lang), el = ctx.el, saved = ctx.load('beej') || {};
