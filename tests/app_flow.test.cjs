@@ -1162,13 +1162,13 @@ test('the complete month guide is free for valued customers with every day and P
   dates[1].listeners.click();
   assert.equal(dailyCards[1].open, true, 'tapping a month date opens its matching daily details');
   assert.notEqual(contents(dailyCards[0].children[1].children.at(-1)), contents(dailyCards[1].children[1].children.at(-1)), 'the daily action and mantra change with the day');
-  assert.match(contents(dailyCards[0]), /హనుమాన్ ఆలయానికి/);
-  assert.match(contents(dailyCards[1]), /గణేశుడి ఆలయానికి/);
+  assert.match(contents(dailyCards[0]), /ఆంజనేయస్వామి రోజు. గుడికి వెళ్లి 11 ప్రదక్షిణలు/);
+  assert.match(contents(dailyCards[1]), /వినాయకుడిని దర్శించుకోండి/);
   assert.match(contents(dailyCards[1]), /వెళ్లలేకపోతే/, 'an at-home alternative appears in the PDF-ready day card');
-  assert.match(contents(dailyCards[0]), /మాంసాహారం మానండి; ఇది తప్పనిసరి కాదు/);
-  assert.match(contents(dailyCards[1]), /నోట్‌బుక్ లేదా పెన్నులు దానం/);
-  assert.match(contents(dailyCards[2]), /కుక్కల సంరక్షణ సంస్థ/);
-  assert.match(contents(dailyCards[2]), /దీపం వెలిగించి/);
+  assert.match(contents(dailyCards[0]), /ఈ రోజు శాకాహారం తినండి, కోపం తగ్గించుకోండి/);
+  assert.match(contents(dailyCards[1]), /నోట్‌బుక్ గానీ పెన్నులు గానీ ఇవ్వండి/);
+  assert.match(contents(dailyCards[2]), /నువ్వుల నూనె దీపం పెట్టి/);
+  assert.match(contents(dailyCards[2]), /శనైశ్చరాయ నమః 108/);
 });
 
 test('free monthly Panchangam popup uses an AI line once per month and opens the guide without checkout', async () => {
