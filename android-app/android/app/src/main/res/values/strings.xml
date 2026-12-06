@@ -4,5 +4,5 @@
     <string name="title_activity_main">Jyotirmaya</string>
     <string name="package_name">store.karthiktraders.jyotisha</string>
     <string name="custom_url_scheme">store.karthiktraders.jyotisha</string>
-    <string name="widget_description">Today's Tithi, Nakshatra, sunrise and Rahu Kalam</string>
+    <string name="widget_description">Today\'s Tithi, Nakshatra, sunrise and Rahu Kalam</string>
 </resources>
