@@ -26,14 +26,23 @@
     return { all: row, pada: pada >= 1 && pada <= 4 ? row[pada - 1] : null };
   }
   // Which star pada a name's first sound belongs to (longest matching Roman sound wins). Used for name matching.
+  // Roman, Telugu or Devanagari names; the script decides the table. Short and long vowels count as the same sound,
+  // so "సీత"/"सिया" match "సి"/"सी". Approximate: a few sounds sit in two stars; the first one is used.
+  const VOWEL_FOLD = { te: [[/ా/g, ''], [/ీ/g, 'ి'], [/ూ/g, 'ు'], [/ె/g, 'ే'], [/ొ/g, 'ో']], hi: [[/ा/g, ''], [/ि/g, 'ी'], [/ु/g, 'ू']] };
+  const fold = (text, script) => (VOWEL_FOLD[script] || []).reduce((out, [from, to]) => out.replace(from, to), text);
   function starFromName(name) {
-    const word = String(name || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+    const raw = String(name || '').trim();
+    const script = /[\u0C00-\u0C7F]/.test(raw) ? 'te' : /[\u0900-\u097F]/.test(raw) ? 'hi' : 'en';
+    const word = script === 'en' ? raw.toLowerCase().replace(/[^a-z]/g, '') : fold(raw.replace(/\s+/g, ''), script);
     if (!word) return null;
     let best = null;
-    NAMAKSHAR.en.forEach((row, star) => row.toLowerCase().split(' ').forEach((sound, index) => {
-      if (word.startsWith(sound) && (!best || sound.length > best.sound.length)) best = { nakshatra: star + 1, pada: index + 1, sound };
+    NAMAKSHAR[script].forEach((row, star) => row.split(' ').forEach((sound, index) => {
+      const key = script === 'en' ? sound.toLowerCase() : fold(sound, script);
+      if (key && word.startsWith(key) && (!best || key.length > best.key.length)) best = { nakshatra: star + 1, pada: index + 1, sound, key };
     }));
-    return best;
+    // A Roman cluster like "Kr" or "Sr" takes its first consonant with "a".
+    if (!best && script === 'en' && word.length > 1) return starFromName(`${word[0]}a`);
+    return best && { nakshatra: best.nakshatra, pada: best.pada, sound: best.sound };
   }
   const NAMES_UI = {
     en: { sub: 'Lucky first letters for a name, from the birth star', yours: 'Your birth star: {star}, pada {pada}', letter: 'Your name letter: {letter}', all: 'All four letters of {star}: {letters}',

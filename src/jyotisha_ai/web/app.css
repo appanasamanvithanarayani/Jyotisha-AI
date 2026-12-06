@@ -1721,3 +1721,9 @@ body.page-chat.typing #chat .prompts{display:none}
 .tool-big{margin:6px 0;font-size:1.25rem;color:var(--saffron)}
 .tool-result{margin:8px 0}
 .tool-now{font-weight:700;color:var(--saffron)}
+.tool-grid5{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:6px 8px;font-size:.84rem;margin:8px 0;align-items:center}
+.tool-grid5 b{font-size:.78rem;color:var(--saffron)}.tool-strong{font-weight:700}
+.tool-bars{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.tool-bar-row{display:grid;grid-template-columns:80px 1fr 44px;gap:8px;align-items:center;font-size:.86rem}
+.tool-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.tool-bar i{display:block;height:100%;background:var(--saffron);border-radius:99px}
+.tool-warn{color:#d35400;font-weight:600}

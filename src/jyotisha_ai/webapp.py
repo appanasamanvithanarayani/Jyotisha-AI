@@ -28,6 +28,7 @@ import urllib.request
 
 from jyotisha_ai import activity_ledger, admin, special_push, assistant, chakra_forecast, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot, place_normalizer
 from jyotisha_ai.ayanamsha import AyanamshaUnavailableError, TRUE_METHOD_ID, true_lahiri_for_utc
+from jyotisha_ai import varshphal as varshphal_lib
 from jyotisha_ai.birth_resolution import BirthResolutionError, _approved_catalog, _matching_places, _pinned_zone, nearby_place, resolve_birth, suggest_places
 from jyotisha_ai.chart import calculate_chart
 from jyotisha_ai.kundli_details import kundli_details
@@ -44,7 +45,7 @@ PUBLIC_ASK_PER_DAY = 60
 VISITOR_COOKIE = "jyotisha_visitor"
 VISITOR_MAX_AGE = 365 * 24 * 60 * 60
 OBSERVABILITY_ROUTES = {
-    "/api/chart": "research_chart", "/api/birth-chart": "kundli", "/api/chakra-forecast": "kundli", "/api/panchang-noon": "panchang",
+    "/api/chart": "research_chart", "/api/birth-chart": "kundli", "/api/chakra-forecast": "kundli", "/api/varshphal": "kundli", "/api/prashna": "prashna", "/api/panchang-noon": "panchang",
     "/api/panchang-month": "calendar", "/api/day-panchang": "panchang", "/api/month-calendar": "calendar",
     "/api/places": "place_search", "/api/nearby-place": "nearby_place", "/api/ask": "ai_chat", "/api/nudges": "nudges",
     "/api/rashiphal": "rashiphal", "/api/rashiphal-teasers": "rashiphal", "/api/popup-teasers": "rashiphal", "/api/life-guide": "life_guide", "/api/life-guide-text": "life_guide_text",
@@ -544,6 +545,41 @@ def birth_input_status(payload: object, root: Path | None = None) -> dict:
         "status": "experimental_chart", "chart": chart, "details": details, "resolved_birth": resolved,
         "message": "Experimental local chart calculated. Do not treat it as a verified Jathakam or prediction.",
     }
+
+
+def varshphal_status(payload: object, root: Path | None = None) -> dict:
+    """Annual (Tajik) chart: the three birth inputs plus the year, recalculated here and never stored."""
+    if not isinstance(payload, dict) or set(payload) != {"dob", "pob", "tob", "year"}:
+        raise ValueError("provide only dob, pob, tob and year")
+    year = payload["year"]
+    if type(year) is not int or not 1971 <= year <= 2099:
+        raise ValueError("year must be 1971..2099")
+    result = birth_input_status({key: payload[key] for key in ("dob", "pob", "tob")}, root)
+    if result["status"] != "experimental_chart":
+        return {"status": "unavailable", "message": result["message"]}
+    place = result["resolved_birth"]["place"]
+    birth = datetime.fromisoformat(result["resolved_birth"]["local_datetime"])
+    try:
+        annual = varshphal_lib.varshphal(result["chart"], birth, year, place["latitude"], place["longitude"], _pinned_zone(place["timezone"]))
+    except (ValueError, KeyError, ArithmeticError, AyanamshaUnavailableError, BirthResolutionError) as exc:
+        return {"status": "unavailable", "message": f"No annual chart was calculated: {exc}."}
+    return {"status": "ok", "varshphal": annual, "natal_lagna": result["chart"]["ascendant"]["rashi_index"]}
+
+
+def prashna_status(payload: object, root: Path | None = None) -> dict:
+    """Chart for this minute at the asker's city."""
+    if not isinstance(payload, dict) or set(payload) != {"place"}:
+        raise ValueError("provide only place")
+    query = payload["place"]
+    if not isinstance(query, str) or not 2 <= len(query.strip()) <= 200 or any(ord(c) < 32 for c in query):
+        raise ValueError("place must be a city name without control characters")
+    try:
+        place = _matching_places(_approved_catalog(root or _project_root()), query)[0]
+        moment = datetime.now(_pinned_zone(place["timezone"])).replace(second=0, microsecond=0)
+        chart = varshphal_lib.prashna(moment, place["latitude"], place["longitude"])
+    except (BirthResolutionError, ValueError, KeyError, ArithmeticError, AyanamshaUnavailableError) as exc:
+        return {"status": "unavailable", "message": f"No Prashna chart was calculated: {exc}."}
+    return {"status": "ok", "prashna": chart, "place": place["name"]}
 
 
 def chakra_forecast_status(payload: object, root: Path | None = None) -> dict:
@@ -1262,6 +1298,9 @@ class LocalHandler(BaseHTTPRequestHandler):
         elif path == "/tools.js":
             body = files("jyotisha_ai.web").joinpath("tools.js").read_bytes()
             self._send(200, body, "application/javascript; charset=utf-8")
+        elif path == "/chart-tools.js":
+            body = files("jyotisha_ai.web").joinpath("chart-tools.js").read_bytes()
+            self._send(200, body, "application/javascript; charset=utf-8")
         elif path == "/fun-tools.js":
             body = files("jyotisha_ai.web").joinpath("fun-tools.js").read_bytes()
             self._send(200, body, "application/javascript; charset=utf-8")
@@ -1321,7 +1360,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             if observed_feature:
                 store.analytics.observe(self._visitor(), observed_feature, success, round((clock_time.monotonic() - observed_at) * 1000))
 
-        if path not in ("/api/chart", "/api/birth-chart", "/api/chakra-forecast", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/palm-lines", "/api/paid-report", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/chat-quota", "/api/usage", "/api/install", "/api/ad-event", "/api/activity") and not path.startswith("/api/admin/"):
+        if path not in ("/api/chart", "/api/birth-chart", "/api/chakra-forecast", "/api/varshphal", "/api/prashna", "/api/panchang-noon", "/api/panchang-month", "/api/day-panchang", "/api/month-calendar", "/api/places", "/api/nearby-place", "/api/ask", "/api/nudges", "/api/rashiphal", "/api/rashiphal-teasers", "/api/popup-teasers", "/api/life-guide", "/api/life-guide-text", "/api/moon-sign", "/api/tarot", "/api/palm", "/api/palm-lines", "/api/paid-report", "/api/partner-portrait", "/api/rating", "/api/payment/create-order", "/api/payment/verify", "/api/play-purchase/verify", "/api/chat-quota", "/api/usage", "/api/install", "/api/ad-event", "/api/activity") and not path.startswith("/api/admin/"):
             self._json(404, {"error": "not found"})
             return
         if not self._origin_ok():
@@ -1349,7 +1388,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             if not path.startswith("/api/admin/"):
                 self._activity_payload = payload
             place_adjusted = None
-            place_field = "pob" if path in ("/api/birth-chart", "/api/chakra-forecast") else "place" if path in ("/api/day-panchang", "/api/month-calendar", "/api/panchang-noon", "/api/panchang-month") else None
+            place_field = "pob" if path in ("/api/birth-chart", "/api/chakra-forecast", "/api/varshphal") else "place" if path in ("/api/prashna", "/api/day-panchang", "/api/month-calendar", "/api/panchang-noon", "/api/panchang-month") else None
             if place_field and isinstance(payload, dict) and (place_field in payload or path in ("/api/birth-chart", "/api/chakra-forecast")):
                 try:
                     # Typed place -> nearest city the AI model finds in the catalog -> India reference (also when empty).
@@ -1400,6 +1439,10 @@ class LocalHandler(BaseHTTPRequestHandler):
                 result = birth_input_status(payload, self.server.project_root)
             elif path == "/api/chakra-forecast":
                 result = chakra_forecast_status(payload, self.server.project_root)
+            elif path == "/api/varshphal":
+                result = varshphal_status(payload, self.server.project_root)
+            elif path == "/api/prashna":
+                result = prashna_status(payload, self.server.project_root)
             elif path == "/api/panchang-noon":
                 result = panchang_noon_status(payload, self.server.project_root)
             elif path == "/api/panchang-month":
@@ -1511,7 +1554,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             return
         if place_adjusted and isinstance(result, dict):
             result = {**result, "place_resolution": place_adjusted}
-        response_status = 200 if path == "/api/chart" or (path == "/api/chakra-forecast" and result.get("status") == "ok") or result.get("chart") is not None or result.get("indices") is not None or result.get("days") is not None or result.get("day") is not None or result.get("suggestions") is not None or result.get("candidate") is not None or result.get("answer") is not None or result.get("batches") is not None or "readings" in result or "teasers" in result or "report" in result or "reading" in result or "variants" in result or "image" in result or result.get("status") in ("unconfigured", "unavailable") or result.get("status") == "no_nearby_city" else 422
+        response_status = 200 if path == "/api/chart" or (path in ("/api/chakra-forecast", "/api/varshphal", "/api/prashna") and result.get("status") == "ok") or result.get("chart") is not None or result.get("indices") is not None or result.get("days") is not None or result.get("day") is not None or result.get("suggestions") is not None or result.get("candidate") is not None or result.get("answer") is not None or result.get("batches") is not None or "readings" in result or "teasers" in result or "report" in result or "reading" in result or "variants" in result or "image" in result or result.get("status") in ("unconfigured", "unavailable") or result.get("status") == "no_nearby_city" else 422
         generation_type = {"/api/birth-chart": "kundli", "/api/ask": "ai_chat", "/api/rashiphal": "rashiphal",
                            "/api/life-guide": "life_guide", "/api/moon-sign": "moon_sign", "/api/tarot": "tarot",
                            "/api/palm": "palm", "/api/partner-portrait": "partner_portrait"}.get(path)
