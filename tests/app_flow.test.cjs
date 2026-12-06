@@ -3320,6 +3320,24 @@ test('Today special shows the calculated Karthika Monday + Masik Shivaratri guid
   assert.equal(JSON.parse(app.setup.storage.getItem('jyotisha.daily-mantra.v2')).counts['special:1'], 1);
 });
 
+test('Today special also turns every calculated calendar festival into a localized guide', async () => {
+  const time = new Date(2026, 9, 20, 9).getTime();
+  class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }
+  const app = boot({ Date: Clock, storage: memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false }),
+    dayExtra: { today_local_date: '2026-10-20', daily_special: { key: 'tuesday_hanuman', is_special: false, deity: 'hanuman', mantra_index: 2,
+      chant_count: 108, timing_key: 'brahma_muhurta', timing: day.timings.brahma_muhurta, action_keys: ['light_lamp', 'chant_108', 'kind_action'], source: 'calculated_panchang' } } });
+  await settle(); await settle();
+  const shortcut = app.element('home-special');
+  assert.equal(shortcut.hidden, false);
+  assert.match(shortcut.children[1].children[1].textContent, /మహార్నవమి/);
+  shortcut.onclick();
+  const card = app.element('daily-mantra').children.find(item => item.className === 'mantra-card');
+  const guide = card.children.find(item => item.className === 'daily-special major');
+  assert.match(guide.children[2].textContent, /అమ్మవారి ఆరాధన/);
+  assert.equal(guide.children.find(item => item.className === 'special-actions').children.length, 3);
+  assert.equal(card.children.find(item => item.className === 'mantra-verse').children[0].textContent, 'ఓం శ్రీం హ్రీం శ్రీం మహాలక్ష్మ్యై నమః');
+});
+
 test('a started mantra gets two-hour reminders until evening, completion and reset cancel them, and tapping opens mantra', async () => {
   let time = new Date(2026, 11, 1, 10).getTime();
   class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }

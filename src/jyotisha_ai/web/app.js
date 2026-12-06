@@ -256,7 +256,7 @@
         monday_shiva: 'Monday is traditionally associated with Shiva and the Moon.', tuesday_hanuman: 'Tuesday is traditionally associated with Hanuman and Mars.', wednesday_ganesha: 'Wednesday is traditionally associated with Ganesha and Mercury.', thursday_vishnu: 'Thursday is traditionally associated with Vishnu and Jupiter.', friday_lakshmi: 'Friday is traditionally associated with Lakshmi and Venus.', saturday_shani: 'Saturday is traditionally associated with Shani and service.', sunday_surya: 'Sunday is traditionally associated with Surya.',
       },
       actions: { water_abhishekam: 'Offer a simple water abhishekam to Shiva.', light_lamp: 'Light one lamp safely at home or in a temple.', chant_108: 'Chant the shown mantra up to 108 times at your own pace.', sattvic_or_fast: 'If suitable for your health, choose sattvic food or an optional fast.', night_meditation: 'Spend a few quiet minutes in Shiva meditation at night.', quiet_prayer: 'Keep a few minutes for quiet prayer.', charity: 'Offer food or a small act of charity.', kind_action: 'Do one kind or helpful action today.' },
-      timingNames: { nishita_muhurta: 'Nishita', sayahna_sandhya: 'Evening Sandhya', brahma_muhurta: 'Brahma Muhurta', sunrise: 'Around sunrise' },
+      timingNames: { nishita_muhurta: 'Nishita', sayahna_sandhya: 'Evening Sandhya', brahma_muhurta: 'Brahma Muhurta', madhyahna: 'Midday', aparahna: 'Afternoon', sunrise: 'Around sunrise' },
     },
     te: {
       homeTitle: 'ఈరోజు ప్రత్యేకత', read: 'ఏం చేయాలో చూడండి ›', what: 'ఈరోజు ఏం చేయవచ్చు?', timing: 'సంప్రదాయంగా సూచించే సమయం', optional: 'ఇవి ఐచ్ఛిక సంప్రదాయ ఆచారాలు మాత్రమే; ఫలితాలకు హామీ కాదు.', specialChoice: 'ఈరోజు ప్రత్యేకత ప్రకారం',
@@ -272,15 +272,65 @@
         monday_shiva: 'సోమవారం శివుడు, చంద్రుడికి సంబంధించిన రోజుగా భావిస్తారు.', tuesday_hanuman: 'మంగళవారం హనుమంతుడు, కుజుడికి సంబంధించిన రోజు.', wednesday_ganesha: 'బుధవారం గణేశుడు, బుధుడికి సంబంధించిన రోజు.', thursday_vishnu: 'గురువారం విష్ణువు, గురుడికి సంబంధించిన రోజు.', friday_lakshmi: 'శుక్రవారం లక్ష్మీదేవి, శుక్రుడికి సంబంధించిన రోజు.', saturday_shani: 'శనివారం శని దేవుని ఆరాధన, సేవకు సంబంధించిన రోజు.', sunday_surya: 'ఆదివారం సూర్యారాధనకు సంబంధించిన రోజు.',
       },
       actions: { water_abhishekam: 'శివునికి సాధారణంగా నీటితో అభిషేకం చేయండి.', light_lamp: 'ఇంట్లో లేదా ఆలయంలో సురక్షితంగా ఒక దీపం వెలిగించండి.', chant_108: 'చూపించిన మంత్రాన్ని మీకు వీలైనంత వరకు 108 సార్లు జపించండి.', sattvic_or_fast: 'మీ ఆరోగ్యానికి అనుకూలమైతే సాత్విక ఆహారం లేదా ఐచ్ఛిక ఉపవాసం పాటించండి.', night_meditation: 'రాత్రి కొన్ని నిమిషాలు ప్రశాంతంగా శివధ్యానం చేయండి.', quiet_prayer: 'కొన్ని నిమిషాలు ప్రశాంతంగా ప్రార్థించండి.', charity: 'అన్నదానం లేదా మీకు సాధ్యమైన చిన్న దానం చేయండి.', kind_action: 'ఈరోజు ఒక మంచి పని లేదా సహాయం చేయండి.' },
-      timingNames: { nishita_muhurta: 'నిశీథ కాలం', sayahna_sandhya: 'సాయంసంధ్య', brahma_muhurta: 'బ్రహ్మ ముహూర్తం', sunrise: 'సూర్యోదయ సమయం' },
+      timingNames: { nishita_muhurta: 'నిశీథ కాలం', sayahna_sandhya: 'సాయంసంధ్య', brahma_muhurta: 'బ్రహ్మ ముహూర్తం', madhyahna: 'మధ్యాహ్నం', aparahna: 'అపరాహ్నం', sunrise: 'సూర్యోదయ సమయం' },
     },
     hi: {
       homeTitle: 'आज का आध्यात्मिक महत्व', read: 'क्या करें देखें ›', what: 'आज क्या कर सकते हैं?', timing: 'पारंपरिक रूप से सुझाया समय', optional: 'ये वैकल्पिक पारंपरिक अभ्यास हैं; परिणाम की गारंटी नहीं है।', specialChoice: 'आज के विशेष दिन से',
       titles: { karthika_last_monday_masik_shivaratri: 'कार्तिक का अंतिम सोमवार + मासिक शिवरात्रि 🔱', masik_shivaratri: 'मासिक शिवरात्रि 🔱', pradosham: 'प्रदोष 🪔', ekadashi: 'एकादशी 🙏', purnima: 'पूर्णिमा 🌕', amavasya: 'अमावस्या 🌑', monday_shiva: 'सोमवार · शिव', tuesday_hanuman: 'मंगलवार · हनुमान', wednesday_ganesha: 'बुधवार · गणेश', thursday_vishnu: 'गुरुवार · विष्णु', friday_lakshmi: 'शुक्रवार · लक्ष्मी', saturday_shani: 'शनिवार · शनि', sunday_surya: 'रविवार · सूर्य' },
       importance: { karthika_last_monday_masik_shivaratri: 'कार्तिक का अंतिम सोमवार और मासिक शिवरात्रि एक साथ हैं। परंपरा में यह शिव पूजा, संयम और रात्रि ध्यान के लिए विशेष माना जाता है।', masik_shivaratri: 'कृष्ण पक्ष चतुर्दशी को मासिक शिवरात्रि माना जाता है; निशिता समय शिव पूजा और ध्यान की परंपरा है।', pradosham: 'संध्या की त्रयोदशी शिव पूजा और शांत चिंतन से जुड़ी है।', ekadashi: 'एकादशी विष्णु पूजा, संयम और सात्त्विक दिनचर्या से जुड़ी है।', purnima: 'पूर्णिमा प्रार्थना, कृतज्ञता और दान से जुड़ी है।', amavasya: 'अमावस्या स्मरण, प्रार्थना और दीप से जुड़ी है।', monday_shiva: 'सोमवार का संबंध शिव और चंद्र से माना जाता है।', tuesday_hanuman: 'मंगलवार का संबंध हनुमान और मंगल से माना जाता है।', wednesday_ganesha: 'बुधवार का संबंध गणेश और बुध से माना जाता है।', thursday_vishnu: 'गुरुवार का संबंध विष्णु और गुरु से माना जाता है।', friday_lakshmi: 'शुक्रवार का संबंध लक्ष्मी और शुक्र से माना जाता है।', saturday_shani: 'शनिवार का संबंध शनि और सेवा से माना जाता है।', sunday_surya: 'रविवार का संबंध सूर्य से माना जाता है।' },
       actions: { water_abhishekam: 'शिव को साधारण जल अभिषेक अर्पित करें।', light_lamp: 'घर या मंदिर में सुरक्षित रूप से एक दीप जलाएँ।', chant_108: 'दिखाए गए मंत्र का अपनी गति से 108 बार तक जप करें।', sattvic_or_fast: 'स्वास्थ्य अनुकूल हो तो सात्त्विक भोजन या वैकल्पिक उपवास रखें।', night_meditation: 'रात में कुछ मिनट शांत शिव ध्यान करें।', quiet_prayer: 'कुछ मिनट शांत प्रार्थना करें।', charity: 'भोजन या छोटा दान दें।', kind_action: 'आज एक दयालु या सहायक काम करें।' },
-      timingNames: { nishita_muhurta: 'निशिता काल', sayahna_sandhya: 'सायं संध्या', brahma_muhurta: 'ब्रह्म मुहूर्त', sunrise: 'सूर्योदय के आसपास' },
+      timingNames: { nishita_muhurta: 'निशिता काल', sayahna_sandhya: 'सायं संध्या', brahma_muhurta: 'ब्रह्म मुहूर्त', madhyahna: 'मध्याह्न', aparahna: 'अपराह्न', sunrise: 'सूर्योदय के आसपास' },
     },
+  };
+  // Festival dates already come from the calculated lunar calendar.  These profiles add a
+  // suitable deity/mantra and a small set of safe, optional practices without inventing a prediction.
+  const FESTIVAL_SPECIALS = {
+    ugadi: ['new_year', 3, ['light_lamp', 'quiet_prayer', 'kind_action']],
+    ram_navami: ['vishnu', 4, ['light_lamp', 'chant_108', 'charity']],
+    mahavir_jayanti: ['compassion', null, ['quiet_prayer', 'charity', 'kind_action']],
+    hanuman_jayanti: ['hanuman', 2, ['light_lamp', 'chant_108', 'charity']],
+    akshaya_tritiya: ['prosperity', 5, ['light_lamp', 'charity', 'kind_action']],
+    buddha_purnima: ['compassion', null, ['quiet_prayer', 'charity', 'kind_action']],
+    rath_yatra: ['vishnu', 4, ['light_lamp', 'chant_108', 'charity']],
+    guru_purnima: ['guru', 4, ['quiet_prayer', 'chant_108', 'kind_action']],
+    nag_panchami: ['nature', null, ['quiet_prayer', 'charity', 'kind_action']],
+    raksha_bandhan: ['family', null, ['quiet_prayer', 'charity', 'kind_action']],
+    janmashtami: ['vishnu', 4, ['light_lamp', 'chant_108', 'sattvic_or_fast']],
+    ganesh_chaturthi: ['ganesha', 3, ['light_lamp', 'chant_108', 'charity']],
+    anant_chaturdashi: ['vishnu', 4, ['light_lamp', 'chant_108', 'charity']],
+    navaratri: ['devi', 5, ['light_lamp', 'chant_108', 'sattvic_or_fast']],
+    durga_ashtami: ['devi', 5, ['light_lamp', 'chant_108', 'charity']],
+    maha_navami: ['devi', 5, ['light_lamp', 'chant_108', 'charity']],
+    vijayadashami: ['devi', 5, ['light_lamp', 'quiet_prayer', 'kind_action']],
+    sharad_purnima: ['prosperity', 5, ['light_lamp', 'quiet_prayer', 'charity']],
+    dhanteras: ['prosperity', 5, ['light_lamp', 'quiet_prayer', 'charity']],
+    naraka_chaturdashi: ['devi', 5, ['light_lamp', 'quiet_prayer', 'kind_action']],
+    diwali: ['prosperity', 5, ['light_lamp', 'quiet_prayer', 'charity']],
+    govardhan_puja: ['vishnu', 4, ['light_lamp', 'chant_108', 'charity']],
+    bhai_dooj: ['family', null, ['quiet_prayer', 'charity', 'kind_action']],
+    chhath: ['surya', 0, ['quiet_prayer', 'chant_108', 'charity']],
+    karthika_purnima: ['shiva', 1, ['water_abhishekam', 'light_lamp', 'chant_108']],
+    vasant_panchami: ['learning', null, ['light_lamp', 'quiet_prayer', 'kind_action']],
+    ratha_saptami: ['surya', 0, ['quiet_prayer', 'chant_108', 'charity']],
+    maha_shivaratri: ['shiva', 1, ['water_abhishekam', 'light_lamp', 'chant_108', 'sattvic_or_fast', 'night_meditation']],
+    holika_dahan: ['celebration', null, ['quiet_prayer', 'kind_action']], holi: ['celebration', null, ['charity', 'kind_action']],
+    makar_sankranti: ['surya', 0, ['quiet_prayer', 'chant_108', 'charity']], mesha_sankranti: ['surya', 0, ['quiet_prayer', 'chant_108', 'charity']],
+    onam: ['vishnu', 4, ['light_lamp', 'quiet_prayer', 'charity']],
+    good_friday: ['compassion', null, ['quiet_prayer', 'charity', 'kind_action']], easter: ['compassion', null, ['quiet_prayer', 'charity', 'kind_action']],
+    christmas: ['compassion', null, ['quiet_prayer', 'charity', 'kind_action']],
+    republic_day: ['national', null, ['quiet_prayer', 'charity', 'kind_action']], independence_day: ['national', null, ['quiet_prayer', 'charity', 'kind_action']],
+    gandhi_jayanti: ['national', null, ['quiet_prayer', 'charity', 'kind_action']],
+  };
+  const FESTIVAL_TIMINGS = {
+    ram_navami: 'madhyahna', nag_panchami: 'madhyahna', ganesh_chaturthi: 'madhyahna',
+    raksha_bandhan: 'aparahna', vijayadashami: 'aparahna', bhai_dooj: 'aparahna',
+    janmashtami: 'nishita_muhurta', maha_shivaratri: 'nishita_muhurta',
+    sharad_purnima: 'sayahna_sandhya', dhanteras: 'sayahna_sandhya', diwali: 'sayahna_sandhya', chhath: 'sayahna_sandhya', holika_dahan: 'sayahna_sandhya',
+  };
+  const FESTIVAL_IMPORTANCE = {
+    en: { new_year: '{name} marks a traditional new beginning, suited to prayer, gratitude and a clear intention for the year.', vishnu: '{name} is traditionally observed with devotion to Vishnu or one of his forms.', compassion: '{name} is a day for prayer, compassion, restraint and service.', hanuman: '{name} is traditionally dedicated to Hanuman, courage, discipline and service.', prosperity: '{name} is traditionally associated with gratitude, prosperity and generous action.', guru: '{name} honours teachers and the wisdom received from them.', nature: '{name} honours nature and the living world in traditional practice.', family: '{name} celebrates family bonds, protection and mutual care.', ganesha: '{name} is traditionally dedicated to Ganesha and a prayerful beginning.', devi: '{name} is traditionally dedicated to the Divine Mother, courage and protection.', surya: '{name} is traditionally associated with Surya, gratitude and disciplined practice.', shiva: '{name} is traditionally dedicated to Shiva, prayer and inward reflection.', learning: '{name} is traditionally associated with learning, arts and a fresh start in study.', celebration: '{name} marks renewal, gratitude and the victory of what is constructive over what is harmful.', national: '{name} remembers the country’s shared history and the responsibility to serve others with integrity.' },
+    te: { new_year: '{name} సంప్రదాయ నూతన ఆరంభాన్ని సూచిస్తుంది. ప్రార్థన, కృతజ్ఞత, మంచి సంకల్పానికి అనుకూలమైన రోజు.', vishnu: '{name} రోజున విష్ణువు లేదా ఆయన అవతారాలను భక్తితో ఆరాధించడం సంప్రదాయం.', compassion: '{name} ప్రార్థన, కరుణ, నియమం, సేవకు సంబంధించిన రోజు.', hanuman: '{name} హనుమంతుని ఆరాధన, ధైర్యం, నియమం, సేవకు సంబంధించిన పవిత్ర రోజు.', prosperity: '{name} కృతజ్ఞత, శ్రేయస్సు, దానానికి సంబంధించిన శుభదినంగా భావిస్తారు.', guru: '{name} గురువులను, వారి ద్వారా పొందిన జ్ఞానాన్ని గౌరవించే రోజు.', nature: '{name} ప్రకృతిని, జీవరాశులను గౌరవించే సంప్రదాయ దినం.', family: '{name} కుటుంబ బంధం, రక్షణ, పరస్పర శ్రద్ధను గుర్తుచేసే రోజు.', ganesha: '{name} గణేశుని ఆరాధించి శుభారంభం కోరుకునే పవిత్ర రోజు.', devi: '{name} అమ్మవారి ఆరాధన, ధైర్యం, రక్షణకు సంబంధించిన పవిత్ర రోజు.', surya: '{name} సూర్యారాధన, కృతజ్ఞత, నియమానికి సంబంధించిన రోజు.', shiva: '{name} శివారాధన, ప్రార్థన, అంతర్ముఖ ధ్యానానికి సంబంధించిన పవిత్ర రోజు.', learning: '{name} విద్య, కళలు, కొత్త అధ్యయన ఆరంభానికి సంబంధించిన పవిత్ర రోజు.', celebration: '{name} పునరుద్ధరణ, కృతజ్ఞత, చెడుపై మంచి విజయాన్ని గుర్తుచేసే పండుగ.', national: '{name} మన దేశ చరిత్రను, బాధ్యతతో ఇతరులకు సేవ చేయాల్సిన విలువను గుర్తుచేసే రోజు.' },
+    hi: { new_year: '{name} पारंपरिक नई शुरुआत, प्रार्थना, कृतज्ञता और अच्छे संकल्प का दिन है।', vishnu: '{name} पर विष्णु या उनके किसी रूप की भक्ति की परंपरा है।', compassion: '{name} प्रार्थना, करुणा, संयम और सेवा का दिन है।', hanuman: '{name} हनुमान भक्ति, साहस, अनुशासन और सेवा से जुड़ा है।', prosperity: '{name} कृतज्ञता, समृद्धि और दान से जुड़ा शुभ दिन माना जाता है।', guru: '{name} गुरु और उनसे मिले ज्ञान का सम्मान करने का दिन है।', nature: '{name} प्रकृति और जीव-जगत के सम्मान से जुड़ा पारंपरिक दिन है।', family: '{name} परिवार, रक्षा और परस्पर देखभाल के बंधन का उत्सव है।', ganesha: '{name} गणेश पूजा और शुभ शुरुआत से जुड़ा है।', devi: '{name} देवी पूजा, साहस और रक्षा से जुड़ा पवित्र दिन है।', surya: '{name} सूर्य पूजा, कृतज्ञता और अनुशासन से जुड़ा है।', shiva: '{name} शिव पूजा, प्रार्थना और आत्मचिंतन से जुड़ा पवित्र दिन है।', learning: '{name} विद्या, कला और अध्ययन की नई शुरुआत से जुड़ा है।', celebration: '{name} नवीकरण, कृतज्ञता और बुराई पर अच्छाई की विजय का उत्सव है।', national: '{name} देश के साझा इतिहास और ईमानदारी से सेवा करने की जिम्मेदारी का स्मरण कराता है।' },
   };
   const mantraText = () => MANTRA_COPY[state.lang] || MANTRA_COPY.en;
   const specialText = () => SPECIAL_COPY[state.lang] || SPECIAL_COPY.en;
@@ -290,9 +340,22 @@
     return { ...raw, title: (copy.titles && copy.titles[raw.key]) || SPECIAL_COPY.en.titles[raw.key],
       importance: (copy.importance && copy.importance[raw.key]) || SPECIAL_COPY.en.importance[raw.key] };
   }
+  function translatedFestivalSpecial(event, base, day) {
+    const profile = event && FESTIVAL_SPECIALS[event.key];
+    if (!profile) return base;
+    const [kind, mantraIndex, actions] = profile, name = calendarUI.festivalName(state.lang, event.key);
+    const importance = (FESTIVAL_IMPORTANCE[state.lang] || FESTIVAL_IMPORTANCE.en)[kind] || FESTIVAL_IMPORTANCE.en[kind];
+    const timingKey = FESTIVAL_TIMINGS[event.key] || 'brahma_muhurta';
+    return { ...(base || {}), key: `festival:${event.key}`, festival_key: event.key, is_special: true,
+      deity: kind, mantra_index: mantraIndex === null ? (base ? base.mantra_index : new Date().getDay()) : mantraIndex,
+      chant_count: 108, timing_key: timingKey, timing: day && day.timings && day.timings[timingKey] || null,
+      action_keys: actions, source: 'calculated_festival_calendar', title: `${name} ✨`, importance: fill(importance, { name }) };
+  }
   function todaysSpecial() {
     const raw = state.day && state.day.date === localIso(new Date()) && state.day.daily_special;
-    return translatedSpecial(raw);
+    const base = translatedSpecial(raw), events = state.festivals && state.festivals.events;
+    const festival = events && events.find(event => event.date === localIso(new Date()) && FESTIVAL_SPECIALS[event.key]);
+    return translatedFestivalSpecial(festival, base, state.day);
   }
   function todayMantra(now = new Date()) {
     const weekday = now.getDay(), copy = mantraText(), language = state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0;
@@ -2186,7 +2249,7 @@
         const atText = `${iso}T${notify.time}`;
         const pick = items => items.find(item => item.starts_at <= atText && atText < item.ends_at) || items[0];
         const festival = festivals.find(event => event.date === iso);
-        const special = translatedSpecial(day.daily_special);
+        const special = translatedFestivalSpecial(festival, translatedSpecial(day.daily_special), day);
         const weekday = calendarUI.weekdayName(state.lang, new Date(`${iso}T12:00:00Z`).getUTCDay());
         const title = special && special.is_special ? special.title : festival ? fill(copy.fest, { name: eventName(festival) }) : `🌅 ${weekday} · ${names.tithiName(pick(day.tithi).index, state.lang)}`;
         const rahu = day.timings && day.timings.rahu_kalam;
