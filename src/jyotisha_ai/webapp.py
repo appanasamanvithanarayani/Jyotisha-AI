@@ -1110,7 +1110,7 @@ class LocalHandler(BaseHTTPRequestHandler):
                 return
             try:
                 message = push.validate(payload.get("title"), payload.get("body"), payload.get("audience"), payload.get("page", "home"),
-                                        tuple(assistant.LANGUAGES), payload.get("ask", ""))
+                                        tuple(assistant.LANGUAGES), payload.get("ask", ""), payload.get("date", ""))
                 message_id = push.send(message)
             except push.PushError as exc:
                 self._json(400, {"error": str(exc)})
@@ -1258,6 +1258,9 @@ class LocalHandler(BaseHTTPRequestHandler):
             self._send(200, body, "application/javascript; charset=utf-8")
         elif path == "/panchang-names.js":
             body = files("jyotisha_ai.web").joinpath("panchang-names.js").read_bytes()
+            self._send(200, body, "application/javascript; charset=utf-8")
+        elif path == "/special-copy.js":
+            body = files("jyotisha_ai.web").joinpath("special-copy.js").read_bytes()
             self._send(200, body, "application/javascript; charset=utf-8")
         elif path == "/usage.js":
             body = files("jyotisha_ai.web").joinpath("usage.js").read_bytes()

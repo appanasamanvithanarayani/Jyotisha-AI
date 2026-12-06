@@ -425,6 +425,71 @@
     daily.append(field('Language', lang), show, out); view.appendChild(daily);
   }
 
+
+  // Today's or tomorrow's special day as a ready notification in Telugu, Hindi and English, from the calculated Panchang.
+  function specialPush(view) {
+    const lib = window.JyotishaSpecial, calendar = window.JyotishaCalendar;
+    const panel = el('div', 'panel'); panel.appendChild(el('h2', null, 'Special-day notification (today / tomorrow)'));
+    if (!lib || !calendar) { panel.appendChild(el('p', 'off-text', 'The day-guide words did not load. Reload the page.')); view.appendChild(panel); return; }
+    panel.appendChild(el('p', 'hint', 'Fills the message from the app’s own day guide (Ekadashi, Shivaratri, festivals…). Each language goes only to users of that language; tapping it opens that day’s guide in the app.'));
+    const field = (label, input) => { const box = el('label'); box.style.display = 'block'; box.style.margin = '10px 0'; box.append(el('b', null, label), input); return box; };
+    const when = el('select'); when.append(new Option('Tomorrow (send in the evening)', 'tomorrow'), new Option('Today (send in the morning)', 'today'));
+    const city = el('input'); city.value = 'Hyderabad, IN'; city.maxLength = 80;
+    const langs = el('div'); const picks = {};
+    [['te', 'Telugu'], ['hi', 'Hindi'], ['en', 'English']].forEach(([code, name]) => {
+      const box = el('label'); box.style.marginInlineEnd = '14px';
+      const check = el('input'); check.type = 'checkbox'; check.checked = true; picks[code] = check;
+      box.append(check, document.createTextNode(` ${name}`)); langs.appendChild(box);
+    });
+    const prepare = el('button', 'btn', 'Prepare message'); prepare.type = 'button';
+    const out = el('div'); let drafts = [], draftDate = '';
+    const istToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    const shift = (iso, days) => { const date = new Date(`${iso}T12:00:00Z`); date.setUTCDate(date.getUTCDate() + days); return date.toISOString().slice(0, 10); };
+    prepare.addEventListener('click', async () => {
+      prepare.disabled = true; out.textContent = 'Calculating the day…'; drafts = [];
+      try {
+        const iso = when.value === 'tomorrow' ? shift(istToday(), 1) : istToday();
+        const [dayReply, monthReply] = await Promise.all([
+          api('/api/day-panchang', { date: iso, place: city.value.trim() }),
+          api('/api/month-calendar', { year: Number(iso.slice(0, 4)), month: Number(iso.slice(5, 7)), place: city.value.trim() })]);
+        const events = (monthReply && monthReply.events) || [];
+        out.textContent = ''; draftDate = iso;
+        const chosen = Object.keys(picks).filter(code => picks[code].checked);
+        if (!chosen.length) { out.textContent = 'Pick at least one language.'; prepare.disabled = false; return; }
+        const first = lib.specialFor(dayReply.day, events, 'en', calendar.festivalName);
+        out.appendChild(el('p', first && first.is_special ? 'on-text' : 'off-text',
+          first && first.is_special ? `${iso}: ${first.title}` : `${iso}: no special observance — only the weekday guide (${first ? first.title : '—'}). Sending is not recommended.`));
+        for (const code of chosen) {
+          const guide = lib.specialFor(dayReply.day, events, code, calendar.festivalName), message = lib.notificationFor(guide, code, when.value);
+          if (!message) continue;
+          const title = el('input'); title.maxLength = 65; title.value = message.title;
+          const body = el('textarea'); body.maxLength = 240; body.rows = 4; body.value = message.body;
+          const card = el('div'); card.style.cssText = 'border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0';
+          card.append(el('b', null, code.toUpperCase()), field('Title', title), field('Message', body));
+          out.appendChild(card); drafts.push({ code, title, body });
+        }
+        if (drafts.length) {
+          const send = el('button', 'btn primary', `Send to ${drafts.map(item => item.code.toUpperCase()).join(', ')} users`); send.type = 'button';
+          send.addEventListener('click', async () => {
+            if (!window.confirm(`Send the ${draftDate} special-day message to ${drafts.length} language group(s)? This cannot be undone.`)) return;
+            send.disabled = true; let sent = 0;
+            for (const item of drafts) {
+              try {
+                state = Object.assign(state, await api('/api/admin/push', { title: item.title.value, body: item.body.value, audience: item.code, page: 'mantra', date: draftDate }));
+                sent += 1;
+              } catch (error) { toast(`${item.code.toUpperCase()}: ${error.message}`, true); break; }
+            }
+            if (sent) toast(`Sent to ${sent} language group(s)`);
+            send.disabled = false;
+          });
+          out.appendChild(send);
+        }
+      } catch (error) { out.textContent = error.message; }
+      prepare.disabled = false;
+    });
+    panel.append(field('Which day', when), field('City used for the Panchang', city), field('Languages', langs), prepare, out);
+    view.appendChild(panel);
+  }
   // Send a notification to every installed Android app (or one language) through Firebase.
   function notifications(view) {
     const push = state.push || {};
@@ -444,7 +509,7 @@
     audience.appendChild(new Option('Everyone', 'all'));
     (push.languages || []).forEach(([code, name]) => audience.appendChild(new Option(`Only ${name} users`, code)));
     const page = el('select');
-    const pageNames = { home: 'Home', calendar: 'Festivals', kundli: 'Kundli', relationship: 'Love (Kundli matching)', chat: 'Ask AI', rashi: 'Rashiphal', report: 'సంపూర్ణ నెలవారీ మార్గదర్శిని (Complete Month Guide)' };
+    const pageNames = { home: 'Home', calendar: 'Festivals', kundli: 'Kundli', relationship: 'Love (Kundli matching)', chat: 'Ask AI', rashi: 'Rashiphal', report: 'సంపూర్ణ నెలవారీ మార్గదర్శిని (Complete Month Guide)', mantra: 'Today’s special day & mantra' };
     (push.pages || []).forEach(name => page.appendChild(new Option(pageNames[name] || name, name)));
     // Ready-made ideas: pick one to fill the form, then edit if you like.
     const IDEAS = [
@@ -487,6 +552,7 @@
       send.disabled = false;
     });
     panel.appendChild(send); view.appendChild(panel);
+    specialPush(view);
     aiDaily(view, push);
     const tips = el('div', 'panel'); tips.appendChild(el('h2', null, 'Tips'));
     ['Keep it short and useful: a festival, a muhurat, a new feature.', 'One or two messages a week is plenty; too many makes people turn notifications off.',
