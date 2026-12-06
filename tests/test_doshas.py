@@ -42,3 +42,27 @@ def test_sade_sati_matches_published_saturn_transits():
 def test_saturn_transits_rejects_bad_moon_sign():
     with pytest.raises(ValueError):
         saturn_transits(0, date(2026, 1, 1))
+
+
+def node_chart(longitudes: dict, lagna_rashi: int = 1) -> dict:
+    rows = {}
+    for name, lon in longitudes.items():
+        rashi = int(lon // 30) + 1
+        rows[name] = {"sidereal_longitude": lon, "rashi_index": rashi, "whole_sign_bhava": (rashi - lagna_rashi) % 12 + 1}
+    return rows
+
+
+def test_kaal_sarp_and_node_doshas():
+    from jyotisha_ai.doshas import kaal_sarp, node_doshas
+    base = {"Rahu": 10.0, "Ketu": 190.0, "Sun": 40.0, "Moon": 70.0, "Mars": 100.0, "Mercury": 45.0, "Jupiter": 130.0, "Venus": 160.0, "Saturn": 185.0}
+    result = kaal_sarp(node_chart(base))
+    assert result["present"] and result["type"] == "anant" and result["rahu_house"] == 1
+    assert kaal_sarp(node_chart({**base, "Saturn": 200.0}))["partial"]
+    assert not kaal_sarp(node_chart({**base, "Saturn": 200.0, "Venus": 250.0}))["present"]
+    assert kaal_sarp(node_chart(base, lagna_rashi=12))["type"] == "kulik"
+    found = node_doshas(node_chart({**base, "Sun": 15.0, "Saturn": 12.0, "Jupiter": 195.0}))
+    assert found["pitra"]["present"] and "sun_with_rahu" in found["pitra"]["reasons"]
+    assert found["shrapit"]["present"] and found["grahan"]["reasons"] == ["sun_with_rahu"]
+    assert found["guru_chandal"] == {"present": True, "with": ["ketu"], "house": 7}
+    clean = node_doshas(node_chart({**base, "Rahu": 100.5, "Ketu": 280.5, "Sun": 40.0, "Moon": 70.0, "Saturn": 140.0, "Jupiter": 130.0}, lagna_rashi=3))
+    assert not clean["pitra"]["present"] and not clean["shrapit"]["present"] and not clean["grahan"]["present"]

@@ -115,11 +115,49 @@ def saturn_transits(moon_rashi_index: int, as_of: date) -> dict:
     }
 
 
+KAAL_SARP_TYPES = ("anant", "kulik", "vasuki", "shankhpal", "padma", "mahapadma", "takshak", "karkotak",
+                   "shankhachur", "ghatak", "vishdhar", "sheshnag")   # by Rahu's house from the Lagna
+SEVEN = ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn")
+
+
+def kaal_sarp(planets: dict) -> dict:
+    """All seven planets on one side of the Rahu-Ketu axis (by longitude). One planet outside: partial."""
+    rahu = float(planets["Rahu"]["sidereal_longitude"])
+    ahead = [((float(planets[name]["sidereal_longitude"]) - rahu) % 360.0) < 180.0 for name in SEVEN]
+    inside = max(ahead.count(True), ahead.count(False))
+    house = int(planets["Rahu"]["whole_sign_bhava"])
+    return {"present": inside == 7, "partial": inside == 6, "type": KAAL_SARP_TYPES[house - 1], "rahu_house": house,
+            "direction": "rahu_to_ketu" if ahead.count(True) >= ahead.count(False) else "ketu_to_rahu"}
+
+
+def _same_sign(planets: dict, a: str, b: str) -> bool:
+    return int(planets[a]["rashi_index"]) == int(planets[b]["rashi_index"])
+
+
+def node_doshas(planets: dict) -> dict:
+    """Pitra, Shrapit, Grahan and Guru Chandal: conventional same-sign (whole-sign) checks."""
+    house = {name: int(row["whole_sign_bhava"]) for name, row in planets.items()}
+    pitra_reasons = [reason for reason, hit in (
+        ("sun_with_rahu", _same_sign(planets, "Sun", "Rahu")), ("sun_with_ketu", _same_sign(planets, "Sun", "Ketu")),
+        ("rahu_in_9th", house["Rahu"] == 9), ("ketu_in_9th", house["Ketu"] == 9),
+        ("sun_with_saturn_in_9th", house["Sun"] == 9 and _same_sign(planets, "Sun", "Saturn"))) if hit]
+    grahan = [f"{light.lower()}_with_{node.lower()}" for light in ("Sun", "Moon") for node in ("Rahu", "Ketu") if _same_sign(planets, light, node)]
+    chandal = [node.lower() for node in ("Rahu", "Ketu") if _same_sign(planets, "Jupiter", node)]
+    return {
+        "pitra": {"present": bool(pitra_reasons), "reasons": pitra_reasons},
+        "shrapit": {"present": _same_sign(planets, "Saturn", "Rahu"), "house": house["Saturn"]},
+        "grahan": {"present": bool(grahan), "reasons": grahan},
+        "guru_chandal": {"present": bool(chandal), "with": chandal, "house": house["Jupiter"]},
+    }
+
+
 def chart_doshas(planets: dict, as_of: date | None = None) -> dict:
-    """Both checks for one chart, as returned in the Kundli details."""
+    """Every check for one chart, as returned in the Kundli details."""
     today = as_of or datetime.now(timezone.utc).date()
     return {
         "kuja": kuja_dosha(planets),
+        "kaal_sarp": kaal_sarp(planets),
+        **node_doshas(planets),
         "saturn": saturn_transits(int(planets["Moon"]["rashi_index"]), today),
-        "conventions": "Kuja: houses 1,2,4,7,8,12 from Lagna and Moon; Sade Sati: Saturn in 12th/1st/2nd from Moon sign; dates approximate (month)",
+        "conventions": "Kuja: houses 1,2,4,7,8,12 from Lagna and Moon; Kaal Sarp: all seven planets on one side of the nodes; Pitra/Shrapit/Grahan/Guru Chandal: same-sign checks; Sade Sati: Saturn in 12th/1st/2nd from Moon sign; dates approximate (month)",
     }
