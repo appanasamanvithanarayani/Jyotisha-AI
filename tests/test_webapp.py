@@ -279,17 +279,18 @@ def test_birth_readiness_reports_missing_catalog_in_empty_workspace(tmp_path):
     assert any("catalog" in blocker for blocker in result["blockers"])
 
 
-def test_three_input_flow_fails_closed_without_resolvers(local_server):
-    payload = {"dob": "2000-01-01", "pob": "Synthetic Test City", "tob": "12:00"}
-    status, _, body = request(
-        local_server, "POST", "/api/birth-chart", body=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
-    )
-    result = json.loads(body)
-    assert status == 422
-    assert result["chart"] is None
-    assert result["status"] == "resolution_unavailable"
-    assert "Synthetic Test City" not in body.decode()
+def test_an_unknown_birth_place_uses_the_india_reference_instead_of_failing(local_server, monkeypatch):
+    monkeypatch.setattr("jyotisha_ai.place_normalizer.assistant.provider", lambda: None)
+    for pob in ("Synthetic Test City", ""):
+        payload = {"dob": "2000-01-01", "pob": pob, "tob": "12:00"}
+        status, _, body = request(
+            local_server, "POST", "/api/birth-chart", body=json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        result = json.loads(body)
+        assert status == 200 and result["chart"] is not None
+        assert result["place_resolution"] == {"used": "Delhi, IN", "source": "india_reference", "approximate": True}
+        assert "Synthetic Test City" not in body.decode()
 
 
 def test_birth_chart_http_success_uses_chart_status(local_server, monkeypatch):
@@ -331,12 +332,14 @@ def test_noon_indices_return_only_limited_calendar_fields(monkeypatch):
     assert "sunrise" in result["message"]
 
 
-def test_noon_indices_fail_closed_on_invalid_or_unresolved_input(local_server):
+def test_noon_indices_use_the_india_reference_for_an_unknown_place(local_server, monkeypatch):
+    monkeypatch.setattr("jyotisha_ai.place_normalizer.assistant.provider", lambda: None)
     status, _, body = request(local_server, "POST", "/api/panchang-noon",
         body=b'{"date":"2000-01-01","place":"Synthetic Missing City"}',
         headers={"Content-Type": "application/json"})
     result = json.loads(body)
-    assert status == 422 and result["indices"] is None
+    assert status == 200 and result["indices"] is not None
+    assert result["place_resolution"]["source"] == "india_reference"
     assert "chart" not in result
     with pytest.raises(ValueError, match="only date and place"):
         panchang_noon_status({"date": "2000-01-01", "place": "Test City", "tob": "12:00"})
