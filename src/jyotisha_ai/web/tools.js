@@ -226,7 +226,11 @@
         const button = el('button', 'tool-tile'); button.type = 'button';
         button.dataset.tool = def.key;
         button.append(el('span', 'tool-ic', def.icon), el('b', null, toolTitle(def, ctx.lang)), el('small', null, def.sub[ctx.lang] || def.sub.en));
-        button.addEventListener('click', () => { hubState.tool = def.key; renderHub(host, ctx); if (ctx.onOpen) ctx.onOpen(def.key); });
+        button.addEventListener('click', () => {
+          if (ctx.onOpen) ctx.onOpen(def.key);
+          if (def.action) { if (typeof ctx[def.action] === 'function') ctx[def.action](); return; }
+          hubState.tool = def.key; renderHub(host, ctx);
+        });
         grid.appendChild(button);
       }
       box.append(el('h3', 'home-h', copy.groups[group]), grid);
@@ -624,8 +628,185 @@
       host.append(el('p', 'muted-note', copy.how), grid, out);
     } });
 
+  /* ---------------- Numerology extras ---------------- */
+  const sumDigits = value => String(value).replace(/\D/g, '').split('').reduce((sum, d) => sum + Number(d), 0);
+  const reduceTo = (value, keepMasters) => { let n = Math.abs(Math.trunc(Number(value) || 0)); while (n > 9 && !(keepMasters && [11, 22, 33].includes(n))) n = sumDigits(n); return n; };
+  const parseDob = dob => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dob || '')); return m ? { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) } : null; };
+  const PYTHAGOREAN = letter => ((letter.charCodeAt(0) - 97) % 9) + 1;
+  const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
+  // Soul urge (vowels), personality (consonants) and expression (all letters), Pythagorean values, master numbers kept.
+  function nameNumbers(name) {
+    const letters = String(name || '').toLowerCase().replace(/[^a-z]/g, '').split('');
+    if (!letters.length) return null;
+    const total = list => list.reduce((sum, letter) => sum + PYTHAGOREAN(letter), 0);
+    const vowels = letters.filter(letter => VOWELS.has(letter)), consonants = letters.filter(letter => !VOWELS.has(letter));
+    return { soul: reduceTo(total(vowels), true), personality: reduceTo(total(consonants), true), expression: reduceTo(total(letters), true) };
+  }
+  // Lo Shu: count of each digit 1-9 in the date of birth, plus the Moolank and Bhagyank (a common Indian practice).
+  const LOSHU_LAYOUT = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+  const LOSHU_PLANES = { mental: [4, 9, 2], emotional: [3, 5, 7], practical: [8, 1, 6], thought: [4, 3, 8], will: [9, 5, 1], action: [2, 7, 6], golden: [4, 5, 6], silver: [2, 5, 8] };
+  function loShu(dob, withCore = true) {
+    const d = parseDob(dob);
+    if (!d) return null;
+    const counts = Array(10).fill(0);
+    for (const ch of dob.replace(/\D/g, '')) if (ch !== '0') counts[Number(ch)] += 1;
+    if (withCore) { counts[reduceTo(d.day)] += 1; counts[reduceTo(sumDigits(dob))] += 1; }
+    const missing = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => !counts[n]);
+    const planes = Object.keys(LOSHU_PLANES).filter(key => LOSHU_PLANES[key].every(n => counts[n]));
+    return { counts, missing, planes };
+  }
+  // Kua (Feng Shui) number; the year changes at the Chinese new year, taken as 4 February.
+  function kuaNumber(dob, gender) {
+    const d = parseDob(dob);
+    if (!d) return null;
+    const year = d.month === 1 || (d.month === 2 && d.day < 4) ? d.year - 1 : d.year;
+    const tail = reduceTo(year % 100);
+    let kua = gender === 'female' ? reduceTo(tail + (year >= 2000 ? 6 : 5)) : reduceTo((year >= 2000 ? 9 : 10) - tail);
+    if (kua === 0) kua = 9;
+    if (kua === 5) kua = gender === 'female' ? 8 : 2;
+    return { kua, group: [1, 3, 4, 9].includes(kua) ? 'east' : 'west', year };
+  }
+  const KUA_DIRECTIONS = { 1: ['SE', 'E', 'S', 'N'], 2: ['NE', 'W', 'NW', 'SW'], 3: ['S', 'N', 'SE', 'E'], 4: ['N', 'S', 'E', 'SE'], 6: ['W', 'NE', 'SW', 'NW'], 7: ['NW', 'SW', 'NE', 'W'], 8: ['SW', 'NW', 'W', 'NE'], 9: ['E', 'SE', 'N', 'S'] };
+  const houseNumber = value => { const text = String(value || '').toLowerCase(); const total = [...text].reduce((sum, ch) => sum + (/[0-9]/.test(ch) ? Number(ch) : /[a-z]/.test(ch) ? PYTHAGOREAN(ch) : 0), 0); return total ? reduceTo(total) : 0; };
+  // Destiny matrix core: day, month, year and their sums, each kept within 1-22 (the Major Arcana).
+  const to22 = n => { let v = Number(n) || 0; while (v > 22) v = sumDigits(v); return v || 22; };
+  function destinyMatrix(dob) {
+    const d = parseDob(dob);
+    if (!d) return null;
+    const a = to22(d.day), b = to22(d.month), c = to22(sumDigits(d.year)), e = to22(a + b + c), center = to22(a + b + c + e);
+    return { personality: a, talent: b, money: c, karma: e, comfort: center };
+  }
+  function angelNumber(value) {
+    const digits = String(value || '').replace(/\D/g, '');
+    if (!digits) return null;
+    const special = ['1234', '1212', '1010', '1111', '2222', '0000'].find(item => digits === item);
+    const repeated = /^(\d)\1+$/.test(digits) ? Number(digits[0]) : null;
+    return { digits, special: special || null, base: repeated !== null ? repeated : reduceTo(sumDigits(digits)) };
+  }
+
+  const NUM_COPY = {
+    en: {
+      dob: 'Date of birth', name: 'Full name (English letters)', gender: 'Gender', male: 'Male', female: 'Female', show: 'Show', house: 'House or flat number', number: 'The number you keep seeing',
+      loshu: { title: 'Lo Shu grid', sub: 'The 3×3 magic square from your birth date', missing: 'Missing numbers', present: 'Strong planes', none: 'None', note: 'Your Moolank and Bhagyank are added to the birth-date digits, as most Indian numerologists do.',
+        planes: { mental: 'Mental plane (4-9-2): sharp thinking', emotional: 'Emotional plane (3-5-7): feelings and spirit', practical: 'Practical plane (8-1-6): hands-on success', thought: 'Thought plane (4-3-8): planning', will: 'Will plane (9-5-1): determination', action: 'Action plane (2-7-6): getting things done', golden: 'Golden Raj Yoga (4-5-6): property and success', silver: 'Silver Raj Yoga (2-5-8): steady growth' },
+        missingMeans: { 1: 'expressing yourself; speak up', 2: 'sensitivity and patience', 3: 'imagination and confidence', 4: 'order and discipline', 5: 'balance and staying grounded', 6: 'home and family duty', 7: 'luck through effort; learn from setbacks', 8: 'money management and patience', 9: 'ambition and kindness to others' },
+        remedy: 'For a missing number, wear its colour or chant for its planet on its day: 1 Sun, 2 Moon, 3 Jupiter, 4 Rahu, 5 Mercury, 6 Venus, 7 Ketu, 8 Saturn, 9 Mars.' },
+      kua: { title: 'Kua number', sub: 'Your lucky directions (Feng Shui)', result: 'Kua {n} · {group} group', groups: { east: 'East', west: 'West' }, uses: ['Success and money', 'Health', 'Love and family', 'Growth and study'], tip: 'Sit facing your success direction at work, and sleep with your head towards the health or growth direction. Born before 4 February? The previous year is used.', dirs: { N: 'North', S: 'South', E: 'East', W: 'West', NE: 'North-east', NW: 'North-west', SE: 'South-east', SW: 'South-west' } },
+      soul: { title: 'Soul urge and personality', sub: 'What your heart wants, from your name', soul: 'Soul urge (heart’s desire)', personality: 'Personality (how others see you)', expression: 'Expression (your talents)',
+        means: { 1: 'to lead and be independent', 2: 'peace, love and partnership', 3: 'joy, art and expressing yourself', 4: 'security and a solid life', 5: 'freedom, travel and variety', 6: 'family, care and harmony', 7: 'knowledge, quiet and spiritual depth', 8: 'success, power and wealth', 9: 'serving others and big ideals', 11: 'inspiring others; a master number', 22: 'building something great; a master number', 33: 'healing and teaching; a master number' } },
+      houseNo: { title: 'House number', sub: 'The energy of your home number', result: 'Your house number reduces to {n}',
+        means: { 1: 'Independence and new starts; good for self-employed people. Keep the entrance bright.', 2: 'Peace and partnership; good for couples. Avoid clutter and keep fresh flowers.', 3: 'Joy, learning and friends; good for families with children.', 4: 'Hard work and stability; save steadily and keep the house in good repair.', 5: 'Change, travel and business; keep a calm corner for rest.', 6: 'Love, family and comfort; the best number for a family home.', 7: 'Study, prayer and quiet; good for scholars. Add warmth and light.', 8: 'Money and discipline; good for business, but keep a lamp lit in the south-west.', 9: 'Energy and generosity; good for service. Avoid quarrels at home.' } },
+      matrix: { title: 'Destiny matrix', sub: 'Your five core energies from the birth date', parts: { personality: 'Personality', talent: 'Talent', money: 'Money and work', karma: 'Karmic lesson', comfort: 'Comfort zone (centre)' } },
+      angel: { title: 'Angel numbers', sub: 'What a repeating number means', none: 'Type a number like 111 or 1212.',
+        base: { 0: 'A fresh start; God is close to you. Pray and begin.', 1: 'New beginnings; your thoughts are turning real, so keep them positive.', 2: 'Balance and partnership; be patient, things are working out.', 3: 'Blessings and growth; express yourself and trust your guides.', 4: 'Protection and hard work; your effort is being supported.', 5: 'Change is coming; stay flexible and safe.', 6: 'Family and home need care; balance money and love.', 7: 'Luck and spiritual learning; keep going on this path.', 8: 'Money and abundance; use it wisely and share.', 9: 'An ending makes room for something new; finish what is pending.' },
+        special: { '1234': 'Step by step progress; keep things simple.', '1212': 'Stay positive; a new phase of growth is starting.', '1010': 'Spiritual awakening; trust yourself and move forward.', '1111': 'A wish window; think of what you truly want and pray.', '2222': 'Trust the timing; relationships are being healed.', '0000': 'A full circle; a big new beginning.' } },
+      arcana: ['', 'Magician · skill', 'High Priestess · intuition', 'Empress · abundance', 'Emperor · authority', 'Hierophant · tradition', 'Lovers · choice and love', 'Chariot · drive', 'Justice · balance', 'Hermit · wisdom', 'Wheel of Fortune · luck', 'Strength · courage', 'Hanged Man · patience', 'Transformation · change', 'Temperance · harmony', 'The Devil · desire', 'The Tower · sudden change', 'The Star · hope', 'The Moon · imagination', 'The Sun · joy', 'Judgement · renewal', 'The World · completion', 'The Fool · freedom'],
+    },
+    te: {
+      dob: 'పుట్టిన తేదీ', name: 'పూర్తి పేరు (ఇంగ్లీష్ అక్షరాల్లో)', gender: 'లింగం', male: 'పురుషుడు', female: 'స్త్రీ', show: 'చూపించండి', house: 'ఇంటి లేదా ఫ్లాట్ నంబర్', number: 'పదే పదే కనిపిస్తున్న సంఖ్య',
+      loshu: { title: 'లో షు గ్రిడ్', sub: 'పుట్టిన తేదీ నుంచి 3×3 మాయా చతురస్రం', missing: 'లేని సంఖ్యలు', present: 'బలమైన రేఖలు', none: 'ఏవీ లేవు', note: 'చాలామంది భారతీయ సంఖ్యాశాస్త్రజ్ఞుల లాగే, మీ మూలాంకం, భాగ్యాంకం కూడా కలిపాం.',
+        planes: { mental: 'మానసిక రేఖ (4-9-2): పదునైన ఆలోచన', emotional: 'భావోద్వేగ రేఖ (3-5-7): భావాలు, ఆధ్యాత్మికత', practical: 'ఆచరణ రేఖ (8-1-6): చేతలతో విజయం', thought: 'ఆలోచన రేఖ (4-3-8): ప్రణాళిక', will: 'సంకల్ప రేఖ (9-5-1): పట్టుదల', action: 'కార్య రేఖ (2-7-6): పని పూర్తి చేయడం', golden: 'స్వర్ణ రాజయోగం (4-5-6): ఆస్తి, విజయం', silver: 'రజత రాజయోగం (2-5-8): నిలకడైన ఎదుగుదల' },
+        missingMeans: { 1: 'మనసులో మాట బయటకు చెప్పడం', 2: 'సున్నితత్వం, ఓపిక', 3: 'ఊహాశక్తి, ఆత్మవిశ్వాసం', 4: 'క్రమశిక్షణ', 5: 'సమతుల్యత, నిలకడ', 6: 'ఇల్లు, కుటుంబ బాధ్యత', 7: 'కష్టంతో అదృష్టం; ఎదురుదెబ్బల నుంచి నేర్చుకోవడం', 8: 'డబ్బు నిర్వహణ, ఓపిక', 9: 'ఆశయం, ఇతరుల పట్ల దయ' },
+        remedy: 'లేని సంఖ్యకు, దాని గ్రహం రోజు దాని రంగు వేసుకోండి లేదా ఆ గ్రహ మంత్రం చెప్పండి: 1 సూర్యుడు, 2 చంద్రుడు, 3 గురువు, 4 రాహువు, 5 బుధుడు, 6 శుక్రుడు, 7 కేతువు, 8 శని, 9 కుజుడు.' },
+      kua: { title: 'కువా సంఖ్య', sub: 'మీకు కలిసొచ్చే దిక్కులు (ఫెంగ్ షుయ్)', result: 'కువా {n} · {group} వర్గం', groups: { east: 'తూర్పు', west: 'పడమర' }, uses: ['విజయం, డబ్బు', 'ఆరోగ్యం', 'ప్రేమ, కుటుంబం', 'ఎదుగుదల, చదువు'], tip: 'పనిలో విజయ దిక్కు వైపు ముఖం పెట్టి కూర్చోండి, ఆరోగ్య లేదా ఎదుగుదల దిక్కు వైపు తల పెట్టి పడుకోండి. ఫిబ్రవరి 4 కంటే ముందు పుట్టారా? ముందు సంవత్సరం తీసుకుంటాం.', dirs: { N: 'ఉత్తరం', S: 'దక్షిణం', E: 'తూర్పు', W: 'పడమర', NE: 'ఈశాన్యం', NW: 'వాయువ్యం', SE: 'ఆగ్నేయం', SW: 'నైరుతి' } },
+      soul: { title: 'ఆత్మ సంఖ్య, వ్యక్తిత్వ సంఖ్య', sub: 'మీ పేరు నుంచి మీ మనసు కోరేది', soul: 'ఆత్మ సంఖ్య (మనసు కోరిక)', personality: 'వ్యక్తిత్వం (ఇతరులకు ఎలా కనిపిస్తారు)', expression: 'అభివ్యక్తి (మీ ప్రతిభ)',
+        means: { 1: 'నాయకత్వం, స్వతంత్రంగా ఉండటం', 2: 'శాంతి, ప్రేమ, తోడు', 3: 'సంతోషం, కళ, మనసు విప్పి చెప్పడం', 4: 'భద్రత, స్థిరమైన జీవితం', 5: 'స్వేచ్ఛ, ప్రయాణాలు, కొత్తదనం', 6: 'కుటుంబం, ఆదరణ, సామరస్యం', 7: 'జ్ఞానం, ప్రశాంతత, ఆధ్యాత్మికత', 8: 'విజయం, అధికారం, సంపద', 9: 'సేవ, గొప్ప ఆదర్శాలు', 11: 'ఇతరులకు స్ఫూర్తి; మాస్టర్ సంఖ్య', 22: 'గొప్పది నిర్మించడం; మాస్టర్ సంఖ్య', 33: 'నయం చేయడం, బోధించడం; మాస్టర్ సంఖ్య' } },
+      houseNo: { title: 'ఇంటి నంబర్', sub: 'మీ ఇంటి సంఖ్య శక్తి', result: 'మీ ఇంటి నంబర్ కలిపితే {n}',
+        means: { 1: 'స్వతంత్రం, కొత్త ఆరంభాలు; సొంత వ్యాపారం చేసేవాళ్లకు మంచిది. గుమ్మం దగ్గర వెలుతురు ఉంచండి.', 2: 'శాంతి, తోడు; దంపతులకు మంచిది. చెత్త పేరుకోనివ్వకండి, తాజా పూలు పెట్టండి.', 3: 'సంతోషం, చదువు, స్నేహితులు; పిల్లలున్న కుటుంబాలకు మంచిది.', 4: 'కష్టం, స్థిరత్వం; క్రమంగా పొదుపు చేయండి, ఇంటికి మరమ్మతులు వాయిదా వేయకండి.', 5: 'మార్పు, ప్రయాణం, వ్యాపారం; విశ్రాంతికి ఒక ప్రశాంత మూల ఉంచండి.', 6: 'ప్రేమ, కుటుంబం, సుఖం; కుటుంబ ఇంటికి ఉత్తమ సంఖ్య.', 7: 'చదువు, ప్రార్థన, ప్రశాంతత; పండితులకు మంచిది. వెలుతురు, వెచ్చదనం పెంచండి.', 8: 'డబ్బు, క్రమశిక్షణ; వ్యాపారానికి మంచిది, నైరుతిలో దీపం పెట్టండి.', 9: 'శక్తి, దానగుణం; సేవకు మంచిది. ఇంట్లో గొడవలు రానివ్వకండి.' } },
+      matrix: { title: 'డెస్టినీ మ్యాట్రిక్స్', sub: 'పుట్టిన తేదీ నుంచి మీ ఐదు ముఖ్య శక్తులు', parts: { personality: 'వ్యక్తిత్వం', talent: 'ప్రతిభ', money: 'డబ్బు, పని', karma: 'కర్మ పాఠం', comfort: 'సౌకర్య కేంద్రం' } },
+      angel: { title: 'ఏంజెల్ నంబర్లు', sub: 'పదే పదే కనిపించే సంఖ్య అర్థం', none: '111 లేదా 1212 లాంటి సంఖ్య టైప్ చేయండి.',
+        base: { 0: 'కొత్త ఆరంభం; దేవుడు మీకు దగ్గరగా ఉన్నాడు. ప్రార్థించి మొదలుపెట్టండి.', 1: 'కొత్త ఆరంభాలు; మీ ఆలోచనలు నిజమవుతున్నాయి, మంచిగా ఆలోచించండి.', 2: 'సమతుల్యత, తోడు; ఓపిక పట్టండి, పనులు సర్దుకుంటున్నాయి.', 3: 'ఆశీర్వాదం, ఎదుగుదల; మనసు విప్పి చెప్పండి.', 4: 'రక్షణ, కష్టం; మీ ప్రయత్నానికి తోడు ఉంది.', 5: 'మార్పు వస్తోంది; సర్దుకుపోండి, జాగ్రత్తగా ఉండండి.', 6: 'ఇల్లు, కుటుంబం మీద శ్రద్ధ పెట్టండి; డబ్బు, ప్రేమ రెండూ చూసుకోండి.', 7: 'అదృష్టం, ఆధ్యాత్మిక జ్ఞానం; ఇదే దారిలో వెళ్లండి.', 8: 'డబ్బు, సమృద్ధి; తెలివిగా వాడండి, పంచుకోండి.', 9: 'ఒకటి ముగిసి కొత్తదానికి చోటు; పెండింగ్ పనులు పూర్తి చేయండి.' },
+        special: { '1234': 'అడుగు అడుగుగా పురోగతి; సరళంగా ఉంచండి.', '1212': 'సానుకూలంగా ఉండండి; కొత్త ఎదుగుదల దశ మొదలవుతోంది.', '1010': 'ఆధ్యాత్మిక మేల్కొలుపు; మిమ్మల్ని మీరు నమ్మి ముందుకు వెళ్లండి.', '1111': 'కోరిక తీరే సమయం; నిజంగా ఏం కావాలో తలుచుకుని ప్రార్థించండి.', '2222': 'సమయాన్ని నమ్మండి; సంబంధాలు బాగుపడుతున్నాయి.', '0000': 'ఒక చక్రం పూర్తి; పెద్ద కొత్త ఆరంభం.' } },
+      arcana: ['', 'మాంత్రికుడు · నైపుణ్యం', 'పూజారిణి · అంతర్దృష్టి', 'సామ్రాజ్ఞి · సమృద్ధి', 'చక్రవర్తి · అధికారం', 'గురువు · సంప్రదాయం', 'ప్రేమికులు · ఎంపిక, ప్రేమ', 'రథం · ముందడుగు', 'న్యాయం · సమతుల్యత', 'సన్యాసి · జ్ఞానం', 'అదృష్ట చక్రం · అదృష్టం', 'బలం · ధైర్యం', 'వేలాడే మనిషి · ఓపిక', 'పరివర్తన · మార్పు', 'సంయమనం · సామరస్యం', 'బంధనాలు · కోరికలు', 'గోపురం · హఠాత్ మార్పు', 'నక్షత్రం · ఆశ', 'చంద్రుడు · ఊహ', 'సూర్యుడు · ఆనందం', 'జాగృతి · పునరుత్తేజం', 'ప్రపంచం · పరిపూర్ణత', 'మూర్ఖుడు · స్వేచ్ఛ'],
+    },
+    hi: {
+      dob: 'जन्म तिथि', name: 'पूरा नाम (अंग्रेज़ी अक्षरों में)', gender: 'लिंग', male: 'पुरुष', female: 'स्त्री', show: 'दिखाएँ', house: 'मकान या फ़्लैट नंबर', number: 'बार-बार दिखने वाला अंक',
+      loshu: { title: 'लो शु ग्रिड', sub: 'जन्म तिथि से 3×3 जादुई वर्ग', missing: 'जो अंक नहीं हैं', present: 'मज़बूत रेखाएँ', none: 'कोई नहीं', note: 'ज़्यादातर भारतीय अंक ज्योतिषियों की तरह, आपका मूलांक और भाग्यांक भी जोड़ा गया है।',
+        planes: { mental: 'मानसिक रेखा (4-9-2): तेज़ सोच', emotional: 'भावनात्मक रेखा (3-5-7): भावनाएँ, आध्यात्म', practical: 'व्यावहारिक रेखा (8-1-6): काम से सफलता', thought: 'विचार रेखा (4-3-8): योजना', will: 'इच्छाशक्ति रेखा (9-5-1): दृढ़ता', action: 'कर्म रेखा (2-7-6): काम पूरा करना', golden: 'स्वर्ण राजयोग (4-5-6): संपत्ति, सफलता', silver: 'रजत राजयोग (2-5-8): स्थिर उन्नति' },
+        missingMeans: { 1: 'अपनी बात खुलकर कहना', 2: 'संवेदनशीलता, धैर्य', 3: 'कल्पना, आत्मविश्वास', 4: 'अनुशासन', 5: 'संतुलन, स्थिरता', 6: 'घर-परिवार की ज़िम्मेदारी', 7: 'मेहनत से भाग्य; ठोकर से सीखना', 8: 'पैसे का प्रबंधन, धैर्य', 9: 'महत्वाकांक्षा, दूसरों पर दया' },
+        remedy: 'जो अंक नहीं है, उसके ग्रह के दिन उसका रंग पहनिए या उस ग्रह का मंत्र बोलिए: 1 सूर्य, 2 चंद्र, 3 गुरु, 4 राहु, 5 बुध, 6 शुक्र, 7 केतु, 8 शनि, 9 मंगल।' },
+      kua: { title: 'कुआ नंबर', sub: 'आपकी शुभ दिशाएँ (फेंग शुई)', result: 'कुआ {n} · {group} समूह', groups: { east: 'पूर्व', west: 'पश्चिम' }, uses: ['सफलता और धन', 'स्वास्थ्य', 'प्रेम और परिवार', 'उन्नति और पढ़ाई'], tip: 'काम पर सफलता की दिशा की ओर मुँह करके बैठिए, और स्वास्थ्य या उन्नति की दिशा में सिर करके सोइए। 4 फ़रवरी से पहले जन्म? पिछला वर्ष लिया गया है।', dirs: { N: 'उत्तर', S: 'दक्षिण', E: 'पूर्व', W: 'पश्चिम', NE: 'ईशान', NW: 'वायव्य', SE: 'आग्नेय', SW: 'नैऋत्य' } },
+      soul: { title: 'आत्मा अंक और व्यक्तित्व अंक', sub: 'आपके नाम से आपके मन की चाह', soul: 'आत्मा अंक (मन की इच्छा)', personality: 'व्यक्तित्व (दूसरों को कैसे दिखते हैं)', expression: 'अभिव्यक्ति (आपकी प्रतिभा)',
+        means: { 1: 'नेतृत्व और आज़ादी', 2: 'शांति, प्रेम और साथ', 3: 'आनंद, कला और खुलकर कहना', 4: 'सुरक्षा और स्थिर जीवन', 5: 'आज़ादी, यात्रा और नयापन', 6: 'परिवार, देखभाल और सामंजस्य', 7: 'ज्ञान, शांति और आध्यात्म', 8: 'सफलता, अधिकार और धन', 9: 'सेवा और ऊँचे आदर्श', 11: 'दूसरों को प्रेरित करना; मास्टर अंक', 22: 'कुछ बड़ा बनाना; मास्टर अंक', 33: 'उपचार और शिक्षा; मास्टर अंक' } },
+      houseNo: { title: 'मकान नंबर', sub: 'आपके घर के अंक की ऊर्जा', result: 'आपका मकान नंबर जोड़कर {n} बनता है',
+        means: { 1: 'स्वतंत्रता और नई शुरुआत; अपना काम करने वालों के लिए अच्छा। प्रवेश द्वार पर रोशनी रखिए।', 2: 'शांति और साथ; दंपतियों के लिए अच्छा। कबाड़ मत जमा कीजिए, ताज़े फूल रखिए।', 3: 'आनंद, पढ़ाई और दोस्त; बच्चों वाले परिवार के लिए अच्छा।', 4: 'मेहनत और स्थिरता; नियमित बचत कीजिए, मरम्मत टालिए मत।', 5: 'बदलाव, यात्रा और व्यापार; आराम के लिए एक शांत कोना रखिए।', 6: 'प्रेम, परिवार और सुख; परिवार के घर के लिए सबसे अच्छा अंक।', 7: 'पढ़ाई, प्रार्थना और शांति; विद्वानों के लिए अच्छा। रोशनी और गर्माहट बढ़ाइए।', 8: 'धन और अनुशासन; व्यापार के लिए अच्छा, नैऋत्य में दीया जलाइए।', 9: 'ऊर्जा और उदारता; सेवा के लिए अच्छा। घर में झगड़े मत होने दीजिए।' } },
+      matrix: { title: 'डेस्टिनी मैट्रिक्स', sub: 'जन्म तिथि से आपकी पाँच मुख्य ऊर्जाएँ', parts: { personality: 'व्यक्तित्व', talent: 'प्रतिभा', money: 'धन और काम', karma: 'कर्म का पाठ', comfort: 'आराम का केंद्र' } },
+      angel: { title: 'एंजल नंबर', sub: 'बार-बार दिखने वाले अंक का अर्थ', none: '111 या 1212 जैसा अंक लिखिए।',
+        base: { 0: 'नई शुरुआत; भगवान आपके पास हैं। प्रार्थना करके शुरू कीजिए।', 1: 'नई शुरुआत; आपके विचार सच हो रहे हैं, अच्छा सोचिए।', 2: 'संतुलन और साथ; धैर्य रखिए, बातें बन रही हैं।', 3: 'आशीर्वाद और उन्नति; खुलकर अपनी बात कहिए।', 4: 'रक्षा और मेहनत; आपके प्रयास को साथ मिल रहा है।', 5: 'बदलाव आ रहा है; लचीले और सावधान रहिए।', 6: 'घर-परिवार पर ध्यान दीजिए; पैसा और प्रेम दोनों संभालिए।', 7: 'भाग्य और आध्यात्मिक ज्ञान; इसी राह पर चलते रहिए।', 8: 'धन और समृद्धि; समझदारी से खर्च कीजिए और बाँटिए।', 9: 'एक अंत, नई चीज़ के लिए जगह; अधूरे काम पूरे कीजिए।' },
+        special: { '1234': 'कदम-दर-कदम प्रगति; चीज़ें सरल रखिए।', '1212': 'सकारात्मक रहिए; उन्नति का नया दौर शुरू हो रहा है।', '1010': 'आध्यात्मिक जागृति; खुद पर भरोसा करके आगे बढ़िए।', '1111': 'मनोकामना का समय; जो सच में चाहिए उसे सोचकर प्रार्थना कीजिए।', '2222': 'समय पर भरोसा रखिए; रिश्ते सुधर रहे हैं।', '0000': 'एक चक्र पूरा; बड़ी नई शुरुआत।' } },
+      arcana: ['', 'जादूगर · कौशल', 'महापुजारिन · अंतर्ज्ञान', 'सम्राज्ञी · समृद्धि', 'सम्राट · अधिकार', 'गुरु · परंपरा', 'प्रेमी · चुनाव और प्रेम', 'रथ · आगे बढ़ना', 'न्याय · संतुलन', 'साधु · ज्ञान', 'भाग्य चक्र · भाग्य', 'शक्ति · साहस', 'लटका हुआ व्यक्ति · धैर्य', 'परिवर्तन · बदलाव', 'संयम · सामंजस्य', 'बंधन · इच्छाएँ', 'मीनार · अचानक बदलाव', 'तारा · आशा', 'चंद्रमा · कल्पना', 'सूर्य · आनंद', 'जागृति · नवीनता', 'संसार · पूर्णता', 'मूर्ख · स्वतंत्रता'],
+    },
+  };
+  // A tiny form: inputs, a Show button and an output box; `run(values)` returns nodes for the output.
+  function numberTool(host, ctx, fields, run) {
+    const el = ctx.el, form = el('div', 'tool-form'), out = el('div', 'tool-out'), inputs = {};
+    const copy = pick(NUM_COPY, ctx.lang), saved = ctx.load('numbers') || {};
+    for (const [key, label, type, options] of fields) {
+      const node = type === 'select' ? select(ctx, options, saved[key] || options[0][0]) : input(ctx, type, saved[key] !== undefined ? saved[key] : key === 'dob' ? ctx.userDob : key === 'name' ? ctx.userName : '');
+      inputs[key] = node; form.appendChild(field(ctx, label, node));
+    }
+    const go = el('button', 'cute-btn', copy.show); go.type = 'button';
+    form.appendChild(go);
+    host.append(form, out);
+    const show = () => {
+      const values = Object.fromEntries(Object.entries(inputs).map(([key, node]) => [key, node.value]));
+      ctx.save('numbers', { ...(ctx.load('numbers') || {}), ...values });
+      out.replaceChildren(...run(values).filter(Boolean));
+    };
+    go.addEventListener('click', show);
+    if (Object.values(inputs).every(node => node.value)) show();
+  }
+  const numTool = (key, icon, render) => tool({ key, group: 'numbers', icon, title: { en: NUM_COPY.en[key].title, te: NUM_COPY.te[key].title, hi: NUM_COPY.hi[key].title },
+    sub: { en: NUM_COPY.en[key].sub, te: NUM_COPY.te[key].sub, hi: NUM_COPY.hi[key].sub }, render(host, ctx) { host.appendChild(ctx.el('p', 'muted-note', pick(NUM_COPY, ctx.lang)[key].sub)); render(host, ctx, pick(NUM_COPY, ctx.lang)); } });
+
+  numTool('loshu', '🔢', (host, ctx, copy) => numberTool(host, ctx, [['dob', copy.dob, 'date']], ({ dob }) => {
+    const result = loShu(dob);
+    if (!result) return [ctx.el('p', 'muted-note', copy.dob)];
+    const grid = ctx.el('div', 'loshu-grid');
+    for (const n of LOSHU_LAYOUT) grid.appendChild(ctx.el('div', `loshu-cell${result.counts[n] ? '' : ' empty'}`, result.counts[n] ? String(n).repeat(result.counts[n]) : '·'));
+    const c = copy.loshu;
+    return [grid,
+      ctx.el('h4', null, c.present), result.planes.length ? list(ctx, result.planes.map(key => c.planes[key])) : ctx.el('p', null, c.none),
+      ctx.el('h4', null, c.missing), result.missing.length ? list(ctx, result.missing.map(n => `${n}: ${c.missingMeans[n]}`)) : ctx.el('p', null, c.none),
+      result.missing.length ? ctx.el('p', null, c.remedy) : null, ctx.el('p', 'muted-note', c.note)];
+  }));
+  numTool('kua', '🧭', (host, ctx, copy) => numberTool(host, ctx, [['dob', copy.dob, 'date'], ['gender', copy.gender, 'select', [['male', copy.male], ['female', copy.female]]]], ({ dob, gender }) => {
+    const result = kuaNumber(dob, gender);
+    if (!result) return [ctx.el('p', 'muted-note', copy.dob)];
+    const c = copy.kua, dirs = KUA_DIRECTIONS[result.kua];
+    return [ctx.el('h3', 'tool-answer', fill(c.result, { n: String(result.kua), group: c.groups[result.group] })),
+      list(ctx, dirs.map((dir, i) => `${c.uses[i]}: ${c.dirs[dir]}`)), ctx.el('p', 'muted-note', c.tip)];
+  }));
+  numTool('soul', '💗', (host, ctx, copy) => numberTool(host, ctx, [['name', copy.name, 'text']], ({ name }) => {
+    const result = nameNumbers(name);
+    if (!result) return [ctx.el('p', 'muted-note', copy.name)];
+    const c = copy.soul;
+    return [list(ctx, [['soul', result.soul], ['personality', result.personality], ['expression', result.expression]].map(([key, n]) => `${c[key]}: ${n} · ${c.means[n] || ''}`))];
+  }));
+  numTool('houseNo', '🏠', (host, ctx, copy) => numberTool(host, ctx, [['house', copy.house, 'text']], ({ house }) => {
+    const n = houseNumber(house), c = copy.houseNo;
+    if (!n) return [ctx.el('p', 'muted-note', copy.house)];
+    return [ctx.el('h3', 'tool-answer', fill(c.result, { n: String(n) })), ctx.el('p', null, c.means[n])];
+  }));
+  numTool('matrix', '🔮', (host, ctx, copy) => numberTool(host, ctx, [['dob', copy.dob, 'date']], ({ dob }) => {
+    const result = destinyMatrix(dob);
+    if (!result) return [ctx.el('p', 'muted-note', copy.dob)];
+    const c = copy.matrix;
+    return [list(ctx, Object.keys(c.parts).map(key => `${c.parts[key]}: ${result[key]} · ${copy.arcana[result[key]]}`))];
+  }));
+  numTool('angel', '👼', (host, ctx, copy) => numberTool(host, ctx, [['angel', copy.number, 'text']], ({ angel }) => {
+    const result = angelNumber(angel), c = copy.angel;
+    if (!result) return [ctx.el('p', 'muted-note', c.none)];
+    return [ctx.el('h3', 'tool-answer', result.digits), ctx.el('p', null, result.special ? c.special[result.special] : c.base[result.base])];
+  }));
+
+  // Shortcuts to pages the app already has, so the hub lists everything in one place.
+  tool({ key: 'numerology', group: 'numbers', icon: '🧮', action: 'openNumerology', title: { en: 'Moolank, Bhagyank & lucky numbers', te: 'మూలాంకం, భాగ్యాంకం, అదృష్ట సంఖ్యలు', hi: 'मूलांक, भाग्यांक और शुभ अंक' }, sub: { en: 'Your core numbers from birth date and name', te: 'పుట్టిన తేదీ, పేరు నుంచి మీ ముఖ్య సంఖ్యలు', hi: 'जन्म तिथि और नाम से आपके मुख्य अंक' } });
+  tool({ key: 'doshas', group: 'chart', icon: '🧿', action: 'openDoshas', title: { en: 'Dosha check', te: 'దోష పరిశీలన', hi: 'दोष जाँच' }, sub: { en: 'Kuja, Kaal Sarp, Pitra, Shrapit, Grahan, Guru Chandal, Sade Sati', te: 'కుజ, కాలసర్ప, పితృ, శాపిత, గ్రహణ, గురు చండాల, ఏలినాటి శని', hi: 'मांगलिक, काल सर्प, पितृ, श्रापित, ग्रहण, गुरु चांडाल, साढ़ेसाती' } });
+
   const api = { TIMING_COPY, daySections, DOSHA_COPY, doshaCards, fill, pick, HUB_COPY, TOOL_LIST, renderHub, openTool, hubState,
-    sankalpText, weakPlanets, ishtaDevata, chaupaiCells, SHALAKA_GRID, CHAUPAIS, BEEJ };
+    sankalpText, weakPlanets, ishtaDevata, chaupaiCells, SHALAKA_GRID, CHAUPAIS, BEEJ,
+    nameNumbers, loShu, kuaNumber, KUA_DIRECTIONS, houseNumber, destinyMatrix, angelNumber, NUM_COPY };
   root.JyotishaTools = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
