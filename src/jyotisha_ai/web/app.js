@@ -1655,7 +1655,7 @@
       },
       openKundli: openJathakam, shareText: (title, text) => shareText(title, text),
       openNumerology: () => openNumerology(), openDoshas: () => openTool('kundli', 'doshas'),
-      post: (url, body) => post(url, body), profile: loadProfile(), matchUI: window.matchUI || null, openMatch: () => showPage('relationship'),
+      post: (url, body) => post(url, body), profile: loadProfile(), window, monthName: month => calendarUI.monthName(state.lang, month - 1, 'short'), matchUI: window.matchUI || null, openMatch: () => showPage('relationship'),
       pujaGuides: window.JyotishaPujaGuides || null, events: knownEvents(), festivalName: key => calendarUI.festivalName(state.lang, key),
       onOpen: key => activity('tool_open', { tool: key }),
     };

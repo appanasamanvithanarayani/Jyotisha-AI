@@ -14,6 +14,7 @@ const toolsLib = require(path.join(root, 'tools.js'));
 const pujaGuides = require(path.join(root, 'puja-guides.js'));
 const funTools = require(path.join(root, 'fun-tools.js'));
 const chartTools = require(path.join(root, 'chart-tools.js'));
+const moreTools = require(path.join(root, 'more-tools.js'));
 const chart = require(path.join(root, 'chart-ui.js'));
 const match = require(path.join(root, 'match-ui.js'));
 const nudges = require(path.join(root, 'nudges.js'));
@@ -4446,4 +4447,39 @@ test('chart tools: name matching, KP lords, planet strength, Varshphal and Prash
   assert.deepEqual(posts[0], { url: '/api/varshphal', body: { dob: '1990-06-15', tob: '10:30', pob: 'Hyderabad, IN', year: 2026 } });
   assert.match(contents(host), /Varsha Lagna: Sign7/); assert.match(contents(host), /Muntha in the 11th/);
   assert.ok(['namematch', 'kp', 'shadbala', 'varshphal', 'prashna'].every(key => toolsLib.TOOL_LIST.some(def => def.key === key)));
+});
+
+test('more tools: yearly horoscope from slow-planet transits, Vastu compass and methodology', async () => {
+  assert.equal(moreTools.houseFrom(10, 12), 3); assert.equal(moreTools.houseFrom(1, 1), 1);
+  assert.equal(moreTools.quality('Jupiter', 11), 'good'); assert.equal(moreTools.quality('Saturn', 8), 'hard'); assert.equal(moreTools.quality('Jupiter', 1), 'mixed');
+  const transits = { Jupiter: [{ sign: 4, start: '2027-01-25', end: '2027-06-25' }, { sign: 5, start: '2027-06-26', end: '2027-12-31' }], Saturn: [{ sign: 12, start: '2027-01-01', end: '2027-12-31' }], Rahu: [{ sign: 10, start: '2027-01-01', end: '2027-12-31' }] };
+  const scores = moreTools.yearScores(transits, 1, 2027);   // Aries Moon: Jupiter 4th then 5th, Saturn 12th, Rahu 10th
+  assert.equal(scores[0].score, -1, 'January: Jupiter not yet in a listed sign, Saturn in the 12th');
+  assert.equal(scores[2].score, -2, 'March: Jupiter 4th and Saturn 12th');
+  assert.equal(scores[7].score, 0, 'August: Jupiter 5th balances Saturn 12th');
+  assert.equal(moreTools.directionOf(0), 'N'); assert.equal(moreTools.directionOf(44), 'NE'); assert.equal(moreTools.directionOf(350), 'N'); assert.equal(moreTools.directionOf(225), 'SW');
+  assert.equal(moreTools.headingFrom({ webkitCompassHeading: 90 }), 90);
+  assert.equal(moreTools.headingFrom({ absolute: true, alpha: 90 }), 270);
+  assert.equal(moreTools.headingFrom({ absolute: false, alpha: 90 }), null);
+  for (const lang of ['en', 'te', 'hi']) {
+    const y = moreTools.YEARLY[lang];
+    assert.ok(['jupiter', 'saturn', 'rahu'].every(key => y[key].length === 12), `${lang} yearly texts`);
+    const v = moreTools.VASTU[lang];
+    assert.ok(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].every(key => v.good[key] && v.avoid[key] && v.dirs[key] && v.lord[key]), `${lang} vastu`);
+    assert.equal(moreTools.METHOD[lang].sections.length, 7);
+  }
+  // The yearly tool posts the year and writes each transit with its house from the chosen Moon sign.
+  const el = (tag, cls, text) => { const node = { tag, className: cls || '', textContent: text || '', children: [], listeners: {}, value: '', append(...k) { node.children.push(...k); }, appendChild(k) { node.children.push(k); }, replaceChildren(...k) { node.children = k; }, addEventListener(n, f) { node.listeners[n] = f; } }; return node; };
+  const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
+  const posts = [];
+  const host = el('section');
+  toolsLib.TOOL_LIST.find(def => def.key === 'yearly').render(host, { lang: 'en', el, todayIso: '2027-01-10', moonSign: 1, signName: i => `Sign${i}`, monthName: m => `M${m}`,
+    post: async (url, body) => { posts.push({ url, body }); return { ok: true, body: { status: 'ok', year: 2027, transits } }; } });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(posts[0], { url: '/api/year-transits', body: { year: 2027 } });
+  const text = contents(host);
+  assert.match(text, /Jupiter in Sign5 \(your house 5\)/);
+  assert.match(text, /Saturn on your Moon|Sade Sati begins/);
+  assert.match(text, /Go carefully in: M2, M3, M4, M5, M6 /);
+  assert.ok(['yearly', 'vastu', 'method'].every(key => toolsLib.TOOL_LIST.some(def => def.key === key && def.group === 'more')));
 });

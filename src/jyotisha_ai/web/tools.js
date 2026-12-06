@@ -263,11 +263,11 @@
   /* ---------------- The Tools hub ---------------- */
   const HUB_COPY = {
     en: { title: 'Puja & Tools', intro: 'Sankalp, mantras, remedies and more, in one place.', back: '‹ All tools', needKundli: 'This needs your Kundli. Make it once and it is saved.', makeKundli: 'Make my Kundli', copy: 'Copy', copied: 'Copied', share: 'Share', loading: 'Loading the Panchang…', failed: 'Could not load the Panchang. Check the connection and try again.', retry: 'Try again',
-      groups: { puja: 'Puja and mantra', chart: 'From your chart', numbers: 'Numbers', fun: 'Just for fun' } },
+      groups: { puja: 'Puja and mantra', chart: 'From your chart', numbers: 'Numbers', fun: 'Just for fun', more: 'Year, home & about the app' } },
     te: { title: 'పూజ & ఉపకరణాలు', intro: 'సంకల్పం, మంత్రాలు, పరిహారాలు అన్నీ ఒకే చోట.', back: '‹ అన్ని ఉపకరణాలు', needKundli: 'దీనికి మీ జాతకం కావాలి. ఒక్కసారి వేస్తే దాచి ఉంచుతాం.', makeKundli: 'నా జాతకం వేయండి', copy: 'కాపీ', copied: 'కాపీ అయింది', share: 'షేర్', loading: 'పంచాంగం తెస్తున్నాం…', failed: 'పంచాంగం రాలేదు. నెట్ చూసి మళ్లీ ప్రయత్నించండి.', retry: 'మళ్లీ ప్రయత్నించండి',
-      groups: { puja: 'పూజ, మంత్రం', chart: 'మీ జాతకం నుంచి', numbers: 'సంఖ్యలు', fun: 'సరదాకి' } },
+      groups: { puja: 'పూజ, మంత్రం', chart: 'మీ జాతకం నుంచి', numbers: 'సంఖ్యలు', fun: 'సరదాకి', more: 'సంవత్సరం, ఇల్లు & యాప్ గురించి' } },
     hi: { title: 'पूजा और उपकरण', intro: 'संकल्प, मंत्र, उपाय और बहुत कुछ, एक ही जगह।', back: '‹ सभी उपकरण', needKundli: 'इसके लिए आपकी कुंडली चाहिए। एक बार बना लें, सहेज कर रखेंगे।', makeKundli: 'मेरी कुंडली बनाएँ', copy: 'कॉपी', copied: 'कॉपी हो गया', share: 'शेयर', loading: 'पंचांग ला रहे हैं…', failed: 'पंचांग नहीं आया। इंटरनेट देखकर फिर कोशिश करें।', retry: 'फिर कोशिश करें',
-      groups: { puja: 'पूजा और मंत्र', chart: 'आपकी कुंडली से', numbers: 'अंक', fun: 'मनोरंजन के लिए' } },
+      groups: { puja: 'पूजा और मंत्र', chart: 'आपकी कुंडली से', numbers: 'अंक', fun: 'मनोरंजन के लिए', more: 'वर्ष, घर और ऐप के बारे में' } },
   };
   const TOOL_LIST = [];   // { key, group, icon, title: {en,te,hi}, sub: {en,te,hi}, render(host, ctx) }
   const hubState = { tool: null };

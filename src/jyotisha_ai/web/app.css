@@ -1727,3 +1727,9 @@ body.page-chat.typing #chat .prompts{display:none}
 .tool-bar-row{display:grid;grid-template-columns:80px 1fr 44px;gap:8px;align-items:center;font-size:.86rem}
 .tool-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.tool-bar i{display:block;height:100%;background:var(--saffron);border-radius:99px}
 .tool-warn{color:#d35400;font-weight:600}
+.yearly-good{border-left:3px solid #2e9d5b;padding-left:8px}.yearly-hard{border-left:3px solid #d35400;padding-left:8px}.yearly-mixed{border-left:3px solid var(--line);padding-left:8px}
+.yearly-months{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.yearly-month{border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:.82rem;text-align:center}
+.yearly-month.good{border-color:#2e9d5b}.yearly-month.hard{border-color:#d35400}
+.vastu-compass{text-align:center}.vastu-needle{font-size:2.4rem;line-height:1;margin:6px auto;transition:transform .2s ease;display:inline-block}
+.vastu-reading{font-weight:700;color:var(--saffron);min-height:1.2em}
