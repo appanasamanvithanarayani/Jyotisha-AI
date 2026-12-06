@@ -71,6 +71,19 @@
         ? 'आपका शहर नहीं मिला। यह दिल्ली पर आधारित भारतीय अनुमान है; आपके शहर का सूर्योदय और शुभ समय अलग हो सकता है।'
         : 'City not found. Showing a Delhi-based India estimate; sunrise and good times may differ in your city.';
   }
+  // A birth place the catalog and the AI model could not find: the chart uses an India reference city.
+  function birthPlaceNote(body) {
+    const used = body?.place_resolution;
+    if (used?.source === 'india_reference') {
+      return state.lang === 'te' ? 'మీ ఊరు గుర్తించబడలేదు, కాబట్టి భారతదేశ ఆధార నగరం (ఢిల్లీ)తో లెక్కించాం. లగ్నం కొంచెం మారవచ్చు; సరైన ఊరు ఎంచుకుంటే మరింత ఖచ్చితం.'
+        : state.lang === 'hi' ? 'आपका जन्म स्थान नहीं मिला, इसलिए भारत के संदर्भ शहर (दिल्ली) से गणना की गई। लग्न थोड़ा बदल सकता है; सही शहर चुनें तो अधिक सटीक होगा।'
+          : 'Birth place not found, so an India reference city (Delhi) was used. The ascendant may differ slightly; choose your town for a more exact chart.';
+    }
+    if (used?.source === 'gemini_catalog_verified' && typeof used.used === 'string') {
+      return state.lang === 'te' ? `దగ్గరి నగరం ${used.used} ఉపయోగించాం.` : state.lang === 'hi' ? `निकटतम शहर ${used.used} का उपयोग किया गया।` : `Used the nearest city, ${used.used}.`;
+    }
+    return '';
+  }
   const shiftIso = (iso, days) => { const date = new Date(`${iso}T12:00:00Z`); date.setUTCDate(date.getUTCDate() + days); return date.toISOString().slice(0, 10); };
 
   // Native-app ad state (stays empty in a browser); declared early because switching screens can ask it for an interstitial.
@@ -2256,7 +2269,7 @@
         const rahu = day.timings && day.timings.rahu_kalam;
         const specialAction = special && special.is_special && special.action_keys && special.action_keys[0];
         const specialLine = specialAction && ((specialText().actions && specialText().actions[specialAction]) || SPECIAL_COPY.en.actions[specialAction]);
-        if (special && special.is_special && offset > 0) {
+        if (special && special.is_special && offset > 0 && !(state.serverEvePush && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging)) {
           const eveAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset - 1, 19, 0, 0);
           const eveTitle = { te: '🔱 రేపు ప్రత్యేకమైన రోజు', hi: '🔱 कल विशेष दिन है', en: '🔱 Tomorrow is a special day' }[state.lang] || '🔱 Tomorrow is a special day';
           if (eveAt > now) list.push({ id: SPECIAL_EVE_FIRST_ID + offset, title: eveTitle, body: `${special.title}\n${specialLine || special.importance}`,
@@ -5682,7 +5695,7 @@
     $('result').textContent = t('checking');
     try {
       const { ok, body } = await post('/api/birth-chart', { dob: data.get('dob'), pob: data.get('pob'), tob: data.get('tob') });
-      $('result').textContent = ok && body && body.chart ? t('chartReady') : (placeFailureText(body) || t('chartFailed'));
+      $('result').textContent = ok && body && body.chart ? [t('chartReady'), birthPlaceNote(body)].filter(Boolean).join(' ') : (placeFailureText(body) || t('chartFailed'));
       if (ok && body && body.chart) {
         state.chart = body.chart; state.details = body.details || null; state.resolved = body.resolved_birth || null;
         state.partnerPortrait = { status: 'idle', image: null };   // the old illustration no longer matches this chart
@@ -7177,6 +7190,8 @@
     setOtherChatConfig(readiness.other_chat_reminders);
     setWelcomeOfferConfig(readiness.welcome_month_offer);
     setSpotlightConfig(readiness.daily_spotlight);
+    // The server announces tomorrow's special day to every app; phones with Firebase skip their own copy.
+    if (typeof readiness.special_eve_push === 'boolean' && readiness.special_eve_push !== state.serverEvePush) { state.serverEvePush = readiness.special_eve_push; void scheduleNotifications(); }
     rememberLaunchAd(readiness.app_ads && readiness.app_ads.enabled === true ? readiness.app_ads : null);
     if (readiness.app_ads && readiness.app_ads.enabled === true) void startAppAds(readiness.app_ads);
     // Ads are off unless the server was configured with an AdSense publisher id.

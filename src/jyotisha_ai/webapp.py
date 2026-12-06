@@ -26,7 +26,7 @@ from urllib.parse import parse_qs, urlsplit
 import urllib.error
 import urllib.request
 
-from jyotisha_ai import activity_ledger, admin, assistant, chakra_forecast, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot, place_normalizer
+from jyotisha_ai import activity_ledger, admin, special_push, assistant, chakra_forecast, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot, place_normalizer
 from jyotisha_ai.ayanamsha import AyanamshaUnavailableError, TRUE_METHOD_ID, true_lahiri_for_utc
 from jyotisha_ai.birth_resolution import BirthResolutionError, _approved_catalog, _matching_places, _pinned_zone, nearby_place, resolve_birth, suggest_places
 from jyotisha_ai.chart import calculate_chart
@@ -1281,6 +1281,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             readiness["other_chat_reminders"] = _other_chat_reminders()
             readiness["welcome_month_offer"] = _welcome_month_offer()
             readiness["daily_spotlight"] = _daily_spotlight()
+            readiness["special_eve_push"] = special_push.settings()["on"]
             contact = store.value("JYOTISHA_CONTACT")
             readiness["contact_email"] = contact if re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[^@\s<>\"]+", contact) else None
             self._json(200 if readiness["can_calculate"] else 503, readiness)
@@ -1340,13 +1341,10 @@ class LocalHandler(BaseHTTPRequestHandler):
                 self._activity_payload = payload
             place_adjusted = None
             place_field = "pob" if path in ("/api/birth-chart", "/api/chakra-forecast") else "place" if path in ("/api/day-panchang", "/api/month-calendar", "/api/panchang-noon", "/api/panchang-month") else None
-            if place_field and isinstance(payload, dict) and isinstance(payload.get(place_field), str):
+            if place_field and isinstance(payload, dict) and (place_field in payload or path in ("/api/birth-chart", "/api/chakra-forecast")):
                 try:
-                    if path in ("/api/day-panchang", "/api/month-calendar"):
-                        resolved, source = place_normalizer.panchang_place(self.server.project_root, payload[place_field])
-                    else:
-                        resolved, changed = place_normalizer.verified_place(self.server.project_root, payload[place_field])
-                        source = "gemini_catalog_verified" if changed else "exact"
+                    # Typed place -> nearest city the AI model finds in the catalog -> India reference (also when empty).
+                    resolved, source = place_normalizer.place_with_india_fallback(self.server.project_root, payload.get(place_field))
                     if source in ("gemini_catalog_verified", "india_reference"):
                         payload = {**payload, place_field: resolved}
                         place_adjusted = {"used": resolved, "source": source}
@@ -1528,6 +1526,7 @@ def serve_public(port: int | None = None) -> None:
             print("Warning: JYOTISHA_ALLOWED_HOSTS is not set, so any Host header is accepted.", flush=True)
         if assistant.available():
             print(f"Chat assistant ON ({assistant.provider()}): daily cap {ask_limit} questions; per visitor {PUBLIC_ASK_PER_DAY}/day.", flush=True)
+        special_push.start(server.project_root)   # tomorrow's special day, every evening
         try:
             server.serve_forever()
         except KeyboardInterrupt:
