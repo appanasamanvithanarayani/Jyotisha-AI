@@ -5324,7 +5324,7 @@
     const nowIso = `${localIso(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
     const weekRows = state.month && Array.isArray(state.month.days) ? state.month.days : [];
     try {
-      return tools.daySections(day, { lang: state.lang, clock, signName, bodyName, section, nowIso, weekRows,
+      return tools.daySections(day, { lang: state.lang, clock, signName, bodyName, section, nowIso, weekRows, names,
         dateLabel: iso => calendarUI.formatDate(state.lang, iso, 'short') });
     } catch (_error) { return []; }
   }

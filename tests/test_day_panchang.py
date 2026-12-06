@@ -198,3 +198,16 @@ def test_choghadiya_hora_and_lagna_follow_the_weekday_tables():
     assert all(b["rashi_index"] == a["rashi_index"] % 12 + 1 for a, b in zip(lagnas, lagnas[1:]))
     monday = day_panchang(ROOT, "2026-12-07", "Hyderabad, IN")
     assert monday["choghadiya"][0]["name"] == "amrit" and monday["hora"][0]["planet"] == "Moon"
+
+
+def test_solar_months_follow_each_regional_sankranti_rule():
+    from pathlib import Path
+    from jyotisha_ai.day_panchang import day_panchang
+    root = Path(__file__).resolve().parents[1]
+    new_year = day_panchang(root, "2026-04-14", "Chennai, IN")["solar_months"]
+    assert new_year["tamil"] == {"sign": 1, "day": 1}          # Puthandu: sankranti before sunset
+    assert new_year["bengali"] == {"sign": 12, "day": 30}      # Pohela Boishakh is the next day
+    chingam = day_panchang(root, "2026-08-17", "Chennai, IN")["solar_months"]
+    assert chingam["malayalam"] == {"sign": 5, "day": 1}
+    thai = day_panchang(root, "2027-01-14", "Chennai, IN")["solar_months"]
+    assert thai["tamil"] == {"sign": 9, "day": 30}             # sankranti after sunset: Thai 1 is the 15th

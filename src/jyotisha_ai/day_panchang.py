@@ -142,6 +142,58 @@ def _to_utc(moment: astronomy.Time) -> datetime:
     return moment.Utc().replace(tzinfo=timezone.utc)
 
 
+def _sankranti_before(moment: astronomy.Time, ayanamsha: float) -> tuple[astronomy.Time, int]:
+    """The moment the Sun last entered its current sidereal sign before ``moment``, and that sign (1..12)."""
+    sign = int(_sidereal(astronomy.Body.Sun, moment, ayanamsha) // 30.0)
+    target = sign * 30.0
+    low, high = moment.AddDays(-33.0), moment
+    for _ in range(40):  # bisection to well under a minute
+        middle = low.AddDays((high.ut - low.ut) / 2.0)
+        if (_sidereal(astronomy.Body.Sun, middle, ayanamsha) - target) % 360.0 < 180.0:
+            high = middle
+        else:
+            low = middle
+    return high, sign + 1
+
+
+def solar_month_days(observer, zone, sunrise: astronomy.Time, selected: date, ayanamsha: float) -> dict:
+    """Tamil, Malayalam and Bengali solar month and day for ``selected`` (sign 1 = Mesha).
+
+    A month starts on the day of the sankranti if it falls before sunset (Tamil) or before three fifths of
+    the daytime (Malayalam); Bengali always starts on the civil day after the sankranti.
+    """
+    def local_day(moment: astronomy.Time) -> datetime:
+        return _to_utc(moment).astimezone(zone)
+
+    def starts(sankranti: astronomy.Time) -> dict:
+        when = local_day(sankranti)
+        day = when.date()
+        midnight = _astro_time(datetime.combine(day, time(0, 0), tzinfo=zone))
+        rise = astronomy.SearchRiseSet(astronomy.Body.Sun, observer, astronomy.Direction.Rise, midnight, 1.0)
+        sset = astronomy.SearchRiseSet(astronomy.Body.Sun, observer, astronomy.Direction.Set, midnight, 1.0)
+        if rise is None or sset is None:
+            raise ValueError("no sunrise or sunset on the sankranti day")
+        malayalam_cut = rise.ut + (sset.ut - rise.ut) * 3.0 / 5.0
+        return {"tamil": day if sankranti.ut <= sset.ut else day + timedelta(days=1),
+                "malayalam": day if sankranti.ut <= malayalam_cut else day + timedelta(days=1),
+                # Before midnight: the next day. After midnight (still the previous sunrise day): the day after that,
+                # which is again the next civil date.
+                "bengali": day + timedelta(days=1)}
+
+    latest, latest_sign = _sankranti_before(sunrise.AddDays(1.5), ayanamsha)
+    previous, previous_sign = _sankranti_before(latest.AddDays(-1.0), ayanamsha)
+    latest_starts, previous_starts = starts(latest), starts(previous)
+    result = {}
+    for calendar in ("tamil", "malayalam", "bengali"):
+        if selected >= latest_starts[calendar]:
+            sign, first = latest_sign, latest_starts[calendar]
+        else:
+            sign, first = previous_sign, previous_starts[calendar]
+        result[calendar] = {"sign": sign, "day": (selected - first).days + 1}
+    result["sankranti"] = {"sign": latest_sign, "at": local_day(latest).replace(second=0, microsecond=0, tzinfo=None).isoformat(timespec="minutes")}
+    return result
+
+
 def day_panchang(root: Path, iso_date: str, place_query: str) -> dict:
     try:
         selected = date.fromisoformat(iso_date)
@@ -238,6 +290,10 @@ def day_panchang(root: Path, iso_date: str, place_query: str) -> dict:
     except (ValueError, ArithmeticError):
         lunar = next_week_lunar = None
     lunar_month = lunar["lunar_month"] if lunar else None
+    try:
+        solar_months = solar_month_days(observer, zone, sunrise, selected, ayanamsha)
+    except (ValueError, ArithmeticError):
+        solar_months = None
     adhika = bool(lunar and lunar["adhika"])
 
     def event_muhurtas() -> dict:
@@ -329,6 +385,7 @@ def day_panchang(root: Path, iso_date: str, place_query: str) -> dict:
         "lunar_month": lunar_month,
         "adhika_month": adhika,
         "samvatsara_index": lunar["samvatsara_index"] if lunar else None,
+        "solar_months": solar_months,
         "event_muhurtas": event_muhurtas(),
         "timings": timings,
         "choghadiya": choghadiya,

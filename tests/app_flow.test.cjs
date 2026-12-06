@@ -4248,6 +4248,24 @@ test('day panchang adds Choghadiya, Hora, Lagna and 7-day timings sections', () 
   assert.match(made[1].rows[0][1][0].note, /కొనుగోళ్లు/);
   assert.equal(made[2].rows[0][0], 'S9');
   assert.equal(made[3].rows.length, 4, 'three days plus the note');
+  // Regional calendars from the solar month days and the lunar month.
+  const regional = { ...day, paksha: 'krishna', lunar_month: 9, adhika_month: false,
+    solar_months: { tamil: { sign: 8, day: 20 }, malayalam: { sign: 8, day: 20 }, bengali: { sign: 8, day: 20 } } };
+  const dates = tools.regionalDates(regional);
+  assert.deepEqual(dates.tamil, { sign: 8, day: 20, cycle: 40 });
+  assert.equal(dates.malayalam.year, 1202); assert.equal(dates.bengali.year, 1433);
+  assert.deepEqual(dates.lunar, { amanta: 9, purnimanta: 10, paksha: 'krishna', adhika: false, shaka: 1948, vikram: 2083, gujarati: 2083 });
+  assert.equal(tools.regionalDates({ ...regional, date: '2027-01-20', lunar_month: 10, paksha: 'shukla', solar_months: { tamil: { sign: 10, day: 6 }, malayalam: { sign: 10, day: 6 }, bengali: { sign: 10, day: 6 } } }).malayalam.year, 1202);
+  assert.equal(tools.regionalDates({ ...regional, date: '2026-08-17', solar_months: { tamil: { sign: 5, day: 1 }, malayalam: { sign: 5, day: 1 }, bengali: { sign: 4, day: 32 } } }).malayalam.year, 1202);
+  assert.equal(tools.regionalDates({ ...regional, date: '2026-08-16', solar_months: { tamil: { sign: 4, day: 32 }, malayalam: { sign: 4, day: 32 }, bengali: { sign: 4, day: 31 } } }).malayalam.year, 1201);
+  made.length = 0;
+  tools.daySections(regional, { ...ctx, lang: 'en', names, weekRows: [] });
+  const cal = made.find(item => item.title === 'Regional calendars');
+  assert.equal(cal.rows[0][1][0].text, 'கார்த்திகை 20, Parabhava year');
+  assert.equal(cal.rows[0][1][0].note, 'Karthigai 20');
+  assert.match(cal.rows[1][1][0].text, /^വൃശ്ചികം 20, ME 1202$/);
+  assert.match(cal.rows[2][1][0].text, /^অগ্রহায়ণ 20, 1433 Bangabda$/);
+  assert.match(cal.rows[3][1][0].text, /Krishna paksha/);
   assert.deepEqual(tools.daySections(null, ctx), []);
 });
 
