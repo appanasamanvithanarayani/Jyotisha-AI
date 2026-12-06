@@ -1645,7 +1645,7 @@
     return {
       lang: state.lang, el, todayIso: state.todayIso || localIso(new Date()), city: state.city, details: state.details || null,
       signName, bodyName, names, userName: state.userName || '', userDob: state.userDob || '', moonSign: ownMoon() ? ownMoon().sign : null,
-      formatDate: iso => calendarUI.formatDate(state.lang, iso, 'short'),
+      formatDate: iso => calendarUI.formatDate(state.lang, iso, 'short'), formatMonth: month => calendarUI.formatDate(state.lang, `${month}-01`, 'monthYear'),
       load: key => toolStore()[key], save: (key, value) => { const all = toolStore(); all[key] = value; try { window.localStorage.setItem(TOOLS_STORE, JSON.stringify(all)); } catch (_error) { /* optional */ } },
       fetchDay: async iso => {
         if (state.day && state.day.date === iso) return state.day;

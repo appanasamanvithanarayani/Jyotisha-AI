@@ -12,6 +12,7 @@ const names = require(path.join(root, 'panchang-names.js'));
 const specialCopy = require(path.join(root, 'special-copy.js'));
 const toolsLib = require(path.join(root, 'tools.js'));
 const pujaGuides = require(path.join(root, 'puja-guides.js'));
+const funTools = require(path.join(root, 'fun-tools.js'));
 const chart = require(path.join(root, 'chart-ui.js'));
 const match = require(path.join(root, 'match-ui.js'));
 const nudges = require(path.join(root, 'nudges.js'));
@@ -4334,4 +4335,56 @@ test('numerology extras: Lo Shu, Kua, soul urge, house number, destiny matrix an
   hub.children[0].listeners.click();
   tile('numerology').listeners.click();
   assert.equal(app.element('top').children.find(item => item.id === 'page-numbers').hidden, false, 'shortcut tiles open the existing page');
+});
+
+test('fun tools: name letters by star pada, Chinese zodiac, Venus & Mars signs and Saturn return', () => {
+  assert.deepEqual(funTools.namakshar(1, 4, 'en'), { all: ['Chu', 'Che', 'Cho', 'La'], pada: 'La' });
+  assert.equal(funTools.namakshar(4, 2, 'te').pada, 'వ');
+  assert.equal(funTools.namakshar(22, 1, 'hi').pada, 'खी');
+  assert.equal(funTools.namakshar(28, 1), null);
+  assert.deepEqual(funTools.starFromName('Bhavya'), { nakshatra: 19, pada: 3, sound: 'bha' });
+  assert.equal(funTools.starFromName('Ravi').nakshatra, 14);
+  assert.equal(funTools.starFromName(''), null);
+  assert.deepEqual(funTools.chineseZodiac('1990-06-15'), { year: 1990, animal: 'horse', element: 'metal', cusp: null });
+  assert.equal(funTools.chineseZodiac('2024-01-10').animal, 'rabbit', 'before Chinese New Year: last year');
+  const cusp = funTools.chineseZodiac('2024-02-05');
+  assert.equal(cusp.animal, 'dragon'); assert.equal(cusp.cusp.animal, 'rabbit'); assert.equal(cusp.element, 'wood');
+  // Render each tool with a minimal context.
+  const el = (tag, cls, text) => { const node = { tag, className: cls || '', textContent: text || '', children: [], dataset: {}, listeners: {}, value: '',
+    append(...kids) { node.children.push(...kids); }, appendChild(kid) { node.children.push(kid); }, replaceChildren(...kids) { node.children = kids; },
+    addEventListener(name, fn) { node.listeners[name] = fn; } }; return node; };
+  const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
+  const store = {};
+  const ctx = { lang: 'en', el, todayIso: '2021-05-01', signName: i => `Sign${i}`, bodyName: n => n, names, copy: { makeKundli: 'Make', needKundli: 'Need' },
+    load: key => store[key], save: (key, value) => { store[key] = value; }, formatMonth: m => m, userDob: '1990-06-15',
+    details: { planets: { Moon: { nakshatra_index: 1, nakshatra_pada: 4 }, Venus: { rashi_index: 2, retrograde: false }, Mars: { rashi_index: 8, retrograde: true }, Saturn: { rashi_index: 10 } },
+      saturn_return: [{ number: 1, start: '2020-01', end: '2023-01', age_start: 29.6, age_end: 32.6 }, { number: 2, start: '2049-03', end: '2052-02', age_start: 58.7, age_end: 61.7 }] } };
+  const render = key => { const host = el('section'); toolsLib.TOOL_LIST.find(def => def.key === key).render(host, ctx); return host; };
+  assert.match(contents(render('namakshar')), /Your name letter: La/);
+  assert.match(contents(render('chinese')), /Metal Horse · 1990/);
+  const vm = contents(render('venusmars'));
+  assert.match(vm, /Venus in Sign2/); assert.match(vm, /Mars in Sign8/); assert.match(vm, /retrograde/);
+  const sr = contents(render('saturnreturn'));
+  assert.match(sr, /First return: 2020-01 to 2023-01 \(age 29–33\) · You are in it now\./);
+  assert.match(sr, /Second return: 2049-03 .* Coming up/);
+  const none = el('section'); toolsLib.TOOL_LIST.find(def => def.key === 'venusmars').render(none, { ...ctx, details: null });
+  assert.match(contents(none), /Need/);
+  assert.ok(['namakshar', 'chinese', 'venusmars', 'saturnreturn', 'twitch', 'moles', 'market'].every(key => toolsLib.TOOL_LIST.some(def => def.key === key)));
+  assert.equal(funTools.twitchMeaning('right', 'man'), 'good'); assert.equal(funTools.twitchMeaning('right', 'woman'), 'careful'); assert.equal(funTools.twitchMeaning('left', 'woman'), 'good');
+  assert.match(contents(render('twitch')), /good sign/);
+  assert.match(contents(render('moles')), /Name and respect/);
+  for (const lang of ['te', 'hi']) assert.ok(funTools.MOLE_PLACES.every(key => funTools.MOLES[lang].meaning[key] && funTools.MOLES[lang].places[key]));
+  assert.deepEqual(funTools.marketMood(5), { lord: 'Mars', mood: 'jumpy' });
+  assert.deepEqual(funTools.marketMood(16), { lord: 'Jupiter', mood: 'calm' });
+});
+
+test('market mood tool reads today’s Moon star and always shows the not-advice warning', async () => {
+  const el = (tag, cls, text) => { const node = { tag, className: cls || '', textContent: text || '', children: [], append(...kids) { node.children.push(...kids); }, appendChild(kid) { node.children.push(kid); }, replaceChildren(...kids) { node.children = kids; }, addEventListener() {} }; return node; };
+  const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
+  const host = el('section');
+  toolsLib.TOOL_LIST.find(def => def.key === 'market').render(host, { lang: 'en', el, todayIso: '2026-12-06', names, bodyName: n => n, fetchDay: async () => ({ nakshatra: [{ index: 7 }] }) });
+  assert.match(contents(host), /NOT investment advice/);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(contents(host), /Punarvasu \(ruled by Jupiter\)/);
+  assert.match(contents(host), /calm, hopeful/);
 });

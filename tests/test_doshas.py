@@ -66,3 +66,13 @@ def test_kaal_sarp_and_node_doshas():
     assert found["guru_chandal"] == {"present": True, "with": ["ketu"], "house": 7}
     clean = node_doshas(node_chart({**base, "Rahu": 100.5, "Ketu": 280.5, "Sun": 40.0, "Moon": 70.0, "Saturn": 140.0, "Jupiter": 130.0}, lagna_rashi=3))
     assert not clean["pitra"]["present"] and not clean["shrapit"]["present"] and not clean["grahan"]["present"]
+
+
+def test_saturn_returns_come_back_to_the_birth_sign_near_30_and_59():
+    from datetime import date
+    from jyotisha_ai.doshas import _saturn_sign, saturn_returns
+    birth = date(1990, 6, 15)
+    rows = saturn_returns(_saturn_sign(birth) + 1, birth)
+    assert rows[0]["start"] == "2020-01" and rows[0]["number"] == 1
+    assert 29 <= rows[0]["age_start"] <= 30.5
+    assert 58 <= rows[1]["age_start"] <= 60

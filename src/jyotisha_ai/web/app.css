@@ -1718,3 +1718,6 @@ body.page-chat.typing #chat .prompts{display:none}
 .puja-chip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--surface);color:var(--ink);font-size:.82rem;cursor:pointer}
 .puja-chip.active{background:var(--saffron);border-color:var(--saffron);color:#fff}
 .puja-guide-title{margin:8px 0 0}
+.tool-big{margin:6px 0;font-size:1.25rem;color:var(--saffron)}
+.tool-result{margin:8px 0}
+.tool-now{font-weight:700;color:var(--saffron)}
