@@ -51,6 +51,74 @@
   const within = (nowIso, start, end) => !!(nowIso && start && end && start <= nowIso && nowIso < end);
 
   // Sections for the day Panchang: ctx = { lang, clock(iso, date), signName(i), bodyName(name), section(title, rows, kind), nowIso, weekRows }
+  /* ---------------- Regional calendars ---------------- */
+  const REGIONAL = {
+    tamil: { native: ['சித்திரை', 'வைகாசி', 'ஆனி', 'ஆடி', 'ஆவணி', 'புரட்டாசி', 'ஐப்பசி', 'கார்த்திகை', 'மார்கழி', 'தை', 'மாசி', 'பங்குனி'],
+      roman: ['Chithirai', 'Vaikasi', 'Aani', 'Aadi', 'Avani', 'Purattasi', 'Aippasi', 'Karthigai', 'Margazhi', 'Thai', 'Maasi', 'Panguni'] },
+    malayalam: { native: ['മേടം', 'ഇടവം', 'മിഥുനം', 'കർക്കടകം', 'ചിങ്ങം', 'കന്നി', 'തുലാം', 'വൃശ്ചികം', 'ധനു', 'മകരം', 'കുംഭം', 'മീനം'],
+      roman: ['Medam', 'Edavam', 'Midhunam', 'Karkidakam', 'Chingam', 'Kanni', 'Thulam', 'Vrischikam', 'Dhanu', 'Makaram', 'Kumbham', 'Meenam'] },
+    bengali: { native: ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র'],
+      roman: ['Boishakh', 'Joishtho', 'Asharh', 'Srabon', 'Bhadro', 'Ashwin', 'Kartik', 'Ogrohayon', 'Poush', 'Magh', 'Falgun', 'Choitro'] },
+    kannada: ['ಚೈತ್ರ', 'ವೈಶಾಖ', 'ಜ್ಯೇಷ್ಠ', 'ಆಷಾಢ', 'ಶ್ರಾವಣ', 'ಭಾದ್ರಪದ', 'ಆಶ್ವಯುಜ', 'ಕಾರ್ತಿಕ', 'ಮಾರ್ಗಶಿರ', 'ಪುಷ್ಯ', 'ಮಾಘ', 'ಫಾಲ್ಗುಣ'],
+  };
+  const REGIONAL_COPY = {
+    en: { title: 'Regional calendars', tamil: 'Tamil', malayalam: 'Malayalam (Kollam)', bengali: 'Bengali', amanta: 'Telugu · Kannada · Marathi', purnimanta: 'North India (Purnimanta)', gujarati: 'Gujarati', years: 'Era years',
+      tamilYear: '{name} year', me: 'ME {year}', bangabda: '{year} Bangabda', vs: 'Vikram Samvat {year}', shaka: 'Shaka {shaka} · Vikram Samvat {vikram}', adhika: 'Adhika ', paksha: { shukla: 'Shukla paksha', krishna: 'Krishna paksha' },
+      note: 'Solar months (Tamil, Malayalam, Bengali) start by each region’s sankranti rule; a local almanac may differ by a day.' },
+    te: { title: 'ప్రాంతీయ క్యాలెండర్లు', tamil: 'తమిళం', malayalam: 'మలయాళం (కొల్లం)', bengali: 'బెంగాలీ', amanta: 'తెలుగు · కన్నడ · మరాఠీ', purnimanta: 'ఉత్తర భారతం (పూర్ణిమాంత)', gujarati: 'గుజరాతీ', years: 'శకాలు',
+      tamilYear: '{name} సంవత్సరం', me: 'కొల్లం {year}', bangabda: 'బంగాబ్ద {year}', vs: 'విక్రమ సంవత్ {year}', shaka: 'శాలివాహన శకం {shaka} · విక్రమ సంవత్ {vikram}', adhika: 'అధిక ', paksha: { shukla: 'శుక్ల పక్షం', krishna: 'కృష్ణ పక్షం' },
+      note: 'సౌర మాసాలు (తమిళం, మలయాళం, బెంగాలీ) ఆయా ప్రాంతాల సంక్రాంతి నియమం ప్రకారం మొదలవుతాయి; స్థానిక పంచాంగంలో ఒక రోజు తేడా ఉండవచ్చు.' },
+    hi: { title: 'क्षेत्रीय कैलेंडर', tamil: 'तमिल', malayalam: 'मलयालम (कोल्लम)', bengali: 'बंगाली', amanta: 'तेलुगु · कन्नड़ · मराठी', purnimanta: 'उत्तर भारत (पूर्णिमांत)', gujarati: 'गुजराती', years: 'संवत',
+      tamilYear: '{name} वर्ष', me: 'कोल्लम {year}', bangabda: 'बंगाब्द {year}', vs: 'विक्रम संवत {year}', shaka: 'शक {shaka} · विक्रम संवत {vikram}', adhika: 'अधिक ', paksha: { shukla: 'शुक्ल पक्ष', krishna: 'कृष्ण पक्ष' },
+      note: 'सौर मास (तमिल, मलयालम, बंगाली) हर क्षेत्र के संक्रांति नियम से शुरू होते हैं; स्थानीय पंचांग में एक दिन का अंतर हो सकता है।' },
+  };
+  // Pure: the regional dates for one Panchang day. Years switch at each calendar's own new year.
+  function regionalDates(day) {
+    if (!day || !day.date) return null;
+    const [year, month] = day.date.split('-').map(Number), out = {};
+    const solar = day.solar_months;
+    if (solar) {
+      const afterNewYear = sign => month > 4 || (month === 4 && sign === 1);   // Mesha sankranti, mid-April
+      out.tamil = { ...solar.tamil, cycle: ((year - (afterNewYear(solar.tamil.sign) ? 1987 : 1988)) % 60 + 60) % 60 + 1 };
+      const ml = solar.malayalam;
+      out.malayalam = { ...ml, year: year - (month > 8 || (month === 8 && ml.sign === 5) ? 824 : 825) };   // new year on Chingam 1
+      out.bengali = { ...solar.bengali, year: year - (afterNewYear(solar.bengali.sign) ? 593 : 594) };
+    }
+    const lunar = day.lunar_month;
+    if (lunar >= 1 && lunar <= 12) {
+      const krishna = day.paksha === 'krishna';
+      const shaka = year - (month <= 4 && lunar >= 11 ? 79 : 78);
+      out.lunar = { amanta: lunar, purnimanta: krishna ? lunar % 12 + 1 : lunar, paksha: day.paksha, adhika: !!day.adhika_month,
+        shaka, vikram: shaka + 135, gujarati: shaka + (lunar >= 8 ? 135 : 134) };
+    }
+    return out;
+  }
+  function regionalSection(day, ctx) {
+    const dates = regionalDates(day);
+    if (!dates || (!dates.tamil && !dates.lunar)) return null;
+    const copy = pick(REGIONAL_COPY, ctx.lang), rows = [];
+    const solarRow = (key, item, extra) => {
+      const names = REGIONAL[key], index = item.sign - 1;
+      rows.push([copy[key], [{ text: `${names.native[index]} ${item.day}${extra ? `, ${extra}` : ''}`, note: `${names.roman[index]} ${item.day}` }]]);
+    };
+    if (dates.tamil) {
+      const cycle = ctx.names && ctx.names.samvatsaraName ? ctx.names.samvatsaraName(dates.tamil.cycle, ctx.lang) : '';
+      solarRow('tamil', dates.tamil, cycle ? fill(copy.tamilYear, { name: cycle }) : '');
+      solarRow('malayalam', dates.malayalam, fill(copy.me, { year: String(dates.malayalam.year) }));
+      solarRow('bengali', dates.bengali, fill(copy.bangabda, { year: String(dates.bengali.year) }));
+    }
+    if (dates.lunar) {
+      const l = dates.lunar, masa = n => (ctx.names && ctx.names.masaName ? ctx.names.masaName(n, ctx.lang) : String(n));
+      const paksha = copy.paksha[l.paksha] || '';
+      rows.push([copy.amanta, [{ text: `${l.adhika ? copy.adhika : ''}${masa(l.amanta)} · ${paksha}`, note: `ಕನ್ನಡ: ${REGIONAL.kannada[l.amanta - 1]}` }]]);
+      rows.push([copy.purnimanta, [{ text: `${masa(l.purnimanta)} · ${paksha}` }]]);
+      rows.push([copy.gujarati, [{ text: `${masa(l.amanta)} · ${fill(copy.vs, { year: String(l.gujarati) })}` }]]);
+      rows.push([copy.years, [{ text: fill(copy.shaka, { shaka: String(l.shaka), vikram: String(l.vikram) }) }]]);
+    }
+    rows.push(['ℹ️', [{ text: copy.note }]]);
+    return ctx.section(copy.title, rows, 'calm');
+  }
+
   function daySections(day, ctx) {
     if (!day) return [];
     const copy = pick(TIMING_COPY, ctx.lang), date = day.date, out = [];
@@ -73,6 +141,8 @@
       rows.push(['ℹ️', [{ text: copy.lagnaNote }]]);
       out.push(ctx.section(copy.lagna, rows, 'calm'));
     }
+    const regional = regionalSection(day, ctx);
+    if (regional) out.push(regional);
     const week = (ctx.weekRows || []).filter(row => row && row.timings && row.date >= date).slice(0, 7);
     if (week.length > 1) {
       const rows = week.map(row => {
@@ -841,7 +911,7 @@
   const api = { TIMING_COPY, daySections, DOSHA_COPY, doshaCards, fill, pick, HUB_COPY, TOOL_LIST, renderHub, openTool, hubState,
     sankalpText, weakPlanets, ishtaDevata, chaupaiCells, SHALAKA_GRID, CHAUPAIS, BEEJ,
     nameNumbers, loShu, kuaNumber, KUA_DIRECTIONS, houseNumber, destinyMatrix, angelNumber, NUM_COPY,
-    tool, helpers: { shareRow, field, input, select, list, needKundli } };
+    REGIONAL, regionalDates, tool, helpers: { shareRow, field, input, select, list, needKundli } };
   root.JyotishaTools = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
