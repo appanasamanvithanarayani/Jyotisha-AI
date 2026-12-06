@@ -1037,7 +1037,7 @@ test('Home offers tool cards and the Kundli shows one view at a time, including 
   await settle();
   assert.equal(app.element('tool-grid').children.length, 3);                  // three short groups of tiles
   assert.deepEqual(app.element('tool-grid').children.map(section => section.children[0].textContent), ['For you today', 'Palm, tarot & fun', 'Marriage & Kundli']);
-  assert.deepEqual(homeCards(app).map(card => card.children[1].textContent), ['Rashiphal', 'Complete Month Guide', 'Free astrology reports', 'Daily Mantra', 'Today’s Panchang', 'Festivals', 'Life Guide', 'Moon sign', 'Numerology', 'Palm reading', 'Tarot', 'Sign match', 'Kundli matching', 'Doshas', 'Dasha periods']);
+  assert.deepEqual(homeCards(app).map(card => card.children[1].textContent), ['Rashiphal', 'Complete Month Guide', 'Free astrology reports', 'Daily Mantra', 'Today’s Panchang', 'Festivals', 'Life Guide', 'Moon sign', 'Numerology', 'Puja & Tools', 'Palm reading', 'Tarot', 'Sign match', 'Kundli matching', 'Doshas', 'Dasha periods']);
   assert.ok(homeCards(app)[0].children[0].innerHTML.startsWith('<svg'));       // an illustration on each card
   assert.equal(homeCard(app, 'Rashiphal').children[3].textContent, 'Daily');
   // Cards show something about the user: the Doshas card says Sade Sati is running; with a chart there is no Kundli nudge.
@@ -3270,9 +3270,9 @@ test('the side menu lists every feature, opens one, and Back closes the menu fir
   assert.equal(app.element('side-menu').hidden, false);
   assert.equal(stack.length, 2);                                        // home + the open menu
   const labels = items().map(item => item.children[1].textContent);
-  assert.deepEqual(labels, ['Home', 'Panchang & festivals', 'Rashiphal', 'Daily Mantra', 'Ask AI', 'Jathakam', 'Kundli matching', 'Palm reading', 'Tarot', 'Free astrology reports',
+  assert.deepEqual(labels, ['Home', 'Panchang & festivals', 'Rashiphal', 'Daily Mantra', 'Ask AI', 'Jathakam', 'Kundli matching', 'Palm reading', 'Tarot', 'Free astrology reports', 'Puja & Tools',
     'Appearance', 'Share app', 'Rate app', 'Privacy and terms']);                // short: the rest are tiles on Home
-  assert.equal(items()[10].className, 'side-item minor');               // app settings are the smaller group
+  assert.equal(items()[11].className, 'side-item minor');               // app settings are the smaller group
   assert.equal(items()[0].className, 'side-item on');                  // Home is the current page
   items().find(item => item.children[1].textContent === 'Tarot').listeners.click();
   assert.equal(app.element('side-menu').hidden, true);
@@ -4202,4 +4202,57 @@ test('day panchang adds Choghadiya, Hora, Lagna and 7-day timings sections', () 
   assert.equal(made[2].rows[0][0], 'S9');
   assert.equal(made[3].rows.length, 4, 'three days plus the note');
   assert.deepEqual(tools.daySections(null, ctx), []);
+});
+
+test('Puja & Tools hub: sankalp fills today’s Panchang, beej counter, Ram Shalaka and chart tools', async () => {
+  const tools = require(path.join(root, 'tools.js'));
+  const day = { date: '2026-12-06', place: 'Hyderabad', weekday_index_sunday_first: 1, sun_rashi_index: 8, lunar_month: 9, samvatsara_index: 40,
+    tithi: [{ index: 27, starts_at: null, ends_at: '2026-12-06T10:00' }, { index: 28, starts_at: '2026-12-06T10:00', ends_at: null }],
+    nakshatra: [{ index: 14, starts_at: null, ends_at: '2026-12-06T20:00' }] };
+  const te = tools.sankalpText(day, { script: 'te', time: '09:00', gotra: 'భారద్వాజ', name: 'రామ', deity: 'venkateswara', wife: true, place: 'Hyderabad' }, names);
+  assert.match(te.text, /పరాభవ నామ సంవత్సరే, దక్షిణాయనే, హేమంత ఋతౌ, మార్గశిర మాసే, కృష్ణ పక్షే, ద్వాదశి తిథౌ, భాను వాసరే, చిత్రా నక్షత్రే/);
+  assert.match(te.text, /శ్రీమాన్ భారద్వాజ గోత్రః రామ నామధేయః ధర్మపత్నీ సమేతః మమ/);
+  assert.match(te.text, /శ్రీ వేంకటేశ్వర స్వామి ప్రీత్యర్థం/);
+  const later = tools.sankalpText(day, { script: 'sa', time: '11:00', deity: 'ganesha' }, names);
+  assert.match(later.text, /त्रयोदशी तिथौ/, 'the tithi running at the puja time is used');
+  assert.match(later.text, /\(गोत्र\) गोत्रः \(नाम\) नामधेयः मम/);
+  const en = tools.sankalpText({ ...day, lunar_month: null, sun_rashi_index: 1 }, { script: 'en', time: '09:00', deity: 'shiva' }, names);
+  assert.match(en.text, /Uttarayane, Vasanta ritau, Krishna pakshe/);
+  // Ishta Devata: Atmakaraka = highest degree; 12th from its Navamsa sign.
+  const details = { planets: { Sun: { degree_in_sign: 3, navamsa_rashi_index: 1 }, Moon: { degree_in_sign: 28.5, navamsa_rashi_index: 4 }, Mars: { degree_in_sign: 10, navamsa_rashi_index: 2 },
+    Mercury: { degree_in_sign: 2, navamsa_rashi_index: 3 }, Jupiter: { degree_in_sign: 5, navamsa_rashi_index: 3 }, Venus: { degree_in_sign: 9, navamsa_rashi_index: 6 }, Saturn: { degree_in_sign: 1, navamsa_rashi_index: 9 } },
+    navamsa: { positions: { Sun: 1, Moon: 4, Mars: 2, Mercury: 3, Jupiter: 3, Venus: 6, Saturn: 9, Rahu: 5, Ketu: 11 } } };
+  assert.deepEqual(tools.ishtaDevata(details), { atmakaraka: 'Moon', karakamsha: 4, twelfth: 3, planet: 'Jupiter', byOccupant: true });
+  details.navamsa.positions.Jupiter = 7; details.navamsa.positions.Mercury = 8;
+  assert.equal(tools.ishtaDevata(details).planet, 'Mercury', 'no planet there: the lord of Gemini');
+  assert.deepEqual(tools.weakPlanets({ planets: { Sun: { dignity: 'debilitated', rashi_index: 7, whole_sign_bhava: 1 }, Moon: { whole_sign_bhava: 8 }, Mars: { whole_sign_bhava: 6, dignity: 'own' }, Rahu: { whole_sign_bhava: 12 } } }).map(item => item.planet), ['Sun', 'Moon']);
+  assert.equal(tools.SHALAKA_GRID.length, 225);
+  for (let k = 0; k < 9; k += 1) {
+    let text = ''; for (let i = k; i < 225; i += 9) text += tools.SHALAKA_GRID[i];
+    assert.equal(text, tools.CHAUPAIS[k].replace(/[\s।॥]/g, ''), `square ${k + 1} spells chaupai ${k + 1}`);
+  }
+
+  // In the app: the menu opens the hub; tiles open each tool.
+  const storage = memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false });
+  const app = boot({ storage });
+  await settle();
+  app.element('menu-btn').listeners.click();
+  app.element('side-list').children.find(item => item.children[1].textContent === 'పూజ & ఉపకరణాలు').listeners.click();
+  const page = app.element('top').children.find(item => item.id === 'page-tools');
+  assert.equal(page.hidden, false);
+  const hub = page.children[0];
+  const tiles = hub.children.filter(item => item.className === 'tool-group').flatMap(group => group.children[1].children);
+  assert.ok(['sankalp', 'beej', 'remedies', 'rudraksha', 'ishta', 'shalaka'].every(key => tiles.some(tile => tile.dataset.tool === key)));
+  tiles.find(tile => tile.dataset.tool === 'shalaka').listeners.click();
+  const panel = hub.children[1];
+  const grid = panel.children.find(item => item.className === 'shalaka-grid');
+  grid.children[8].listeners.click();
+  const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
+  assert.match(contents(panel), /సుఫల మనోరథ|సుఫల|मनोरथ/);
+  assert.match(contents(panel), /మీ కోరిక నెరవేరుతుంది/);
+  hub.children[0].listeners.click();   // back to all tools
+  hub.children.filter(item => item.className === 'tool-group').flatMap(group => group.children[1].children).find(tile => tile.dataset.tool === 'sankalp').listeners.click();
+  await settle();
+  assert.match(contents(hub.children[1]), /సంకల్పం ఎలా చెప్పుకోవాలి/);
+  assert.match(contents(hub.children[1]), /మమోపాత్త/);
 });

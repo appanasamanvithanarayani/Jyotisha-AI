@@ -92,9 +92,9 @@
   /* ---------------------------------------------------------------- pages */
   const pages = {};
   // Feature pages show their own header (back, title, home, share) instead of the app bar.
-  const FEATURE_PAGES = ['moon', 'tarot', 'palm', 'numbers', 'lifeguide', 'signmatch', 'mantra', 'report', 'reports'];
+  const FEATURE_PAGES = ['moon', 'tarot', 'palm', 'numbers', 'lifeguide', 'signmatch', 'mantra', 'report', 'reports', 'tools'];
   const pageHost = $('top');
-  for (const name of ['home', 'calendar', 'kundli', 'relationship', 'chat', 'rashi', 'moon', 'tarot', 'palm', 'numbers', 'lifeguide', 'signmatch', 'mantra', 'report', 'reports']) {
+  for (const name of ['home', 'calendar', 'kundli', 'relationship', 'chat', 'rashi', 'moon', 'tarot', 'palm', 'numbers', 'lifeguide', 'signmatch', 'mantra', 'report', 'reports', 'tools']) {
     const page = document.createElement('section');
     page.className = 'app-page'; page.id = `page-${name}`; page.hidden = true;
     pageHost.appendChild(page); pages[name] = page;
@@ -114,6 +114,7 @@
   pages.mantra.appendChild($('daily-mantra'));
   const reportHost = el('div', 'month-guide'); pages.report.appendChild(reportHost);
   const reportsHost = el('div', 'report-library'); pages.reports.appendChild(reportsHost);
+  const toolsHost = el('div', 'tools-hub'); pages.tools.appendChild(toolsHost);
   // Each page change is a step in the WebView's history, so the phone's Back button returns to the previous screen
   // (Capacitor goes back while there is history and only closes the app from the first screen).
   let currentPage = null;
@@ -177,6 +178,7 @@
     if (chosen === 'mantra') renderDailyMantra();
     if (chosen === 'report') renderMonthGuide();
     if (chosen === 'reports') renderReportLibrary();
+    if (chosen === 'tools') renderToolsHub();
     else if (leavingMantra && mantraTimer) { clearTimeout(mantraTimer); mantraTimer = null; }
     if (enteringRashi && state.rashiScreen !== 'pick') { state.rashiScreen = 'pick'; state.rashiMode = 'day'; try { renderRashi(); } catch (_error) { /* not ready yet */ } }
     // Panchang and Kundli also open on their first screen (the buttons), never mid-way through a sub-screen.
@@ -1623,6 +1625,35 @@
     if (view) openKundliView(view);   // with a chart, straight to that screen; without one, the birth form
   }
   function toPanchang() { showPage('calendar'); panchangScreen('main'); }
+  /* ---- Puja & Tools hub (tools.js): sankalp, mantras, remedies, numerology and more ---- */
+  const toolsHubCopy = () => (window.JyotishaTools ? window.JyotishaTools.pick(window.JyotishaTools.HUB_COPY, state.lang) : { title: 'Tools', intro: '' });
+  const TOOLS_STORE = 'jyotisha.tools.v1';
+  function toolStore() { try { return JSON.parse(window.localStorage.getItem(TOOLS_STORE)) || {}; } catch (_error) { return {}; } }
+  function toolsContext() {
+    return {
+      lang: state.lang, el, todayIso: state.todayIso || localIso(new Date()), city: state.city, details: state.details || null,
+      signName, bodyName, names, userName: state.userName || '', userDob: state.userDob || '', moonSign: ownMoon() ? ownMoon().sign : null,
+      formatDate: iso => calendarUI.formatDate(state.lang, iso, 'short'),
+      load: key => toolStore()[key], save: (key, value) => { const all = toolStore(); all[key] = value; try { window.localStorage.setItem(TOOLS_STORE, JSON.stringify(all)); } catch (_error) { /* optional */ } },
+      fetchDay: async iso => {
+        if (state.day && state.day.date === iso) return state.day;
+        if (!state.city) return null;
+        const { ok, body } = await post('/api/day-panchang', { date: iso, place: state.city });
+        return ok && body && body.day ? body.day : null;
+      },
+      openKundli: openJathakam, shareText: (title, text) => shareText(title, text),
+      onOpen: key => activity('tool_open', { tool: key }),
+    };
+  }
+  function renderToolsHub() {
+    if (!window.JyotishaTools) return;
+    window.JyotishaTools.renderHub(toolsHost, toolsContext());
+  }
+  function openToolsHub(key) {
+    if (!window.JyotishaTools) return;
+    window.JyotishaTools.openTool(key || null);
+    showPage('tools');
+  }
   function openJathakam() {
     showPage('kundli');
     kundliScreen(state.chart ? 'home' : 'form');
@@ -1829,7 +1860,8 @@
         card('festivals', copy.festivals[0], live.festivals || copy.festivals[1], toFestivals),
         card('lifeguide', lgCopy().card[0], lgCopy().card[1], openLifeGuide),
         card('moon', moonCopy().card[0], ownMoon() ? `${signName(ownMoon().sign)} · ${moonCopy().card[1]}` : moonCopy().card[1], openMoonSign),
-        card('numerology', numCopy().card[0], numberLine() || numCopy().card[1], openNumerology)]),
+        card('numerology', numCopy().card[0], numberLine() || numCopy().card[1], openNumerology),
+        ...(window.JyotishaTools ? [card('tools', toolsHubCopy().title, toolsHubCopy().intro, () => openToolsHub(), { emoji: '🧰', wide: true })] : [])]),
       section(sections.fun || TOOLS_COPY.en.sections.fun, [
         card('palm', palmCopy().card[0], palmCopy().card[1], openPalm, { premium }),
         card('tarot', tarotCopy().card[0], tarotCopy().card[1], openTarot, { premium }),
@@ -2728,7 +2760,7 @@
   function openFromNotification(extra) {
     const page = extra && typeof extra.page === 'string' && (Object.hasOwn(pages, extra.page) || extra.page === 'panchang') ? extra.page : 'home';
     // Features with their own start screen are opened the way their Home card opens them.
-    const openers = { panchang: openToday, palm: openPalm, tarot: openTarot, moon: openMoonSign, numbers: openNumerology, kundli: openJathakam, relationship: () => openTool('relationship'), report: openMonthGuide, reports: openReportsFromHome, mantra: () => extra && extra.guide ? (extra.date && /^\d{4}-\d{2}-\d{2}$/.test(extra.date) && extra.date > localIso(new Date()) ? openSpecialDate(extra.date) : openDailySpecial()) : openDailyMantra(), lifeguide: openLifeGuide, signmatch: openSignMatch };
+    const openers = { panchang: openToday, palm: openPalm, tarot: openTarot, moon: openMoonSign, numbers: openNumerology, kundli: openJathakam, relationship: () => openTool('relationship'), report: openMonthGuide, reports: openReportsFromHome, mantra: () => extra && extra.guide ? (extra.date && /^\d{4}-\d{2}-\d{2}$/.test(extra.date) && extra.date > localIso(new Date()) ? openSpecialDate(extra.date) : openDailySpecial()) : openDailyMantra(), lifeguide: openLifeGuide, signmatch: openSignMatch, tools: () => openToolsHub(extra && extra.tool) };
     if (openers[page]) openers[page](); else showPage(page);
     const question = extra && typeof extra.ask === 'string' ? extra.ask.trim().slice(0, 300) : '';
     if (!question) return;
@@ -2821,6 +2853,7 @@
     if (pages.tarot && !pages.tarot.hidden) renderTarot();
     if (pages.palm && !pages.palm.hidden) renderPalm();
     if (pages.numbers && !pages.numbers.hidden) renderNumerology();
+    if (pages.tools && !pages.tools.hidden) renderToolsHub();
     if (pages.lifeguide && !pages.lifeguide.hidden) { renderLifeGuide(); void loadLifeGuideText(); }
     if (pages.signmatch && !pages.signmatch.hidden) renderSignMatch();
     if (pages.mantra && !pages.mantra.hidden) renderDailyMantra();
@@ -3758,6 +3791,7 @@
       ['palm', '✋', palmCopy().card[0], openPalm],
       ['tarot', '🃏', tarotCopy().card[0], openTarot],
       ['reports', '📚', reportLibraryCopy().title, () => showPage('reports')],
+      ...(window.JyotishaTools ? [['tools', '🧰', toolsHubCopy().title, () => openToolsHub()]] : []),
       ['look', '🎨', menu.appearance, () => { renderLookPanel(); $('theme-panel').hidden = false; }, 'minor'],
       ['share', '📤', menu.shareApp || TOOLS_COPY.en.menu.shareApp, shareApp, 'minor'],
       ['rate', '⭐', menu.rateApp || TOOLS_COPY.en.menu.rateApp, rateApp, 'minor'],
