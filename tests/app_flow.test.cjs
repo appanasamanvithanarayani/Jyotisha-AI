@@ -9,6 +9,7 @@ require('./load-locales.cjs');
 const root = path.join(__dirname, '..', 'src', 'jyotisha_ai', 'web');
 const calendar = require(path.join(root, 'calendar-ui.js'));
 const names = require(path.join(root, 'panchang-names.js'));
+const specialCopy = require(path.join(root, 'special-copy.js'));
 const chart = require(path.join(root, 'chart-ui.js'));
 const match = require(path.join(root, 'match-ui.js'));
 const nudges = require(path.join(root, 'nudges.js'));
@@ -190,7 +191,7 @@ function boot(setup = {}) {
   };
   const context = {
     document, fetch, Intl, Date: setup.Date || Date, console, setTimeout, clearTimeout, navigator: setup.navigator || {}, FormData: class {}, crypto: webcrypto, TextEncoder,
-    window: { JyotishaCalendar: calendar, JyotishaPanchangNames: names, JyotishaChart: chart, matchUI: match, JyotishaNudges: nudges, JyotishaArt: art, JyotishaNumerology: numerologyTool, scrollTo() {}, history: setup.history, addEventListener: setup.windowEvents ? (name, fn) => { setup.windowEvents[name] = fn; } : undefined, localStorage: setup.storage, Capacitor: setup.capacitor, confirm: setup.confirm, matchMedia: () => ({ matches: false }), Razorpay: setup.razorpay },
+    window: { JyotishaCalendar: calendar, JyotishaPanchangNames: names, JyotishaSpecial: specialCopy, JyotishaChart: chart, matchUI: match, JyotishaNudges: nudges, JyotishaArt: art, JyotishaNumerology: numerologyTool, scrollTo() {}, history: setup.history, addEventListener: setup.windowEvents ? (name, fn) => { setup.windowEvents[name] = fn; } : undefined, localStorage: setup.storage, Capacitor: setup.capacitor, confirm: setup.confirm, matchMedia: () => ({ matches: false }), Razorpay: setup.razorpay },
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), context);
   context.document.documentElement.style.setProperty = (name, value) => { (context.cssVars = context.cssVars || {})[name] = value; };
@@ -2152,6 +2153,39 @@ test('admin-panel messages: the app subscribes to "all" and its language, and a 
   app.element('language-switch').listeners.change({ target: app.element('language-switch') });
   await settle();
   assert.deepEqual(topics.slice(2), [['+', 'all'], ['-', 'lang-te'], ['+', 'lang-hi']]);
+});
+
+test('a special-day admin message opens that day’s guide; a message for today opens today’s guide', async () => {
+  const time = new Date(2026, 11, 19, 19).getTime();
+  class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }
+  const listeners = {};
+  const FirebaseMessaging = { subscribeToTopic: async () => {}, unsubscribeFromTopic: async () => {}, addListener: (name, fn) => { listeners[name] = fn; } };
+  const app = boot({ Date: Clock, storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }),
+    capacitor: { Plugins: { FirebaseMessaging }, getPlatform: () => 'android' },
+    dayExtra: { today_local_date: '2026-12-19', daily_special: { key: 'vaikunta_ekadashi', is_special: true, name_key: 'mokshada', deity: 'vishnu', mantra_index: 4,
+      chant_count: 108, timing_key: 'brahma_muhurta', timing: null, action_keys: ['uttara_dwara'], offer_keys: ['tulsi'], avoid_keys: ['avoid_rice'], source: 'calculated_panchang' } } });
+  await settle(); await settle();
+  listeners.notificationActionPerformed({ notification: { data: { page: 'mantra', guide: 'special', date: '2026-12-20' } } });
+  await settle(); await settle();
+  const card = () => app.element('daily-mantra').children.find(item => item.className === 'mantra-card');
+  const nav = () => card().children.find(item => item.className === 'special-date-nav');
+  assert.equal(nav().children[1].value, '2026-12-20');
+  assert.match(card().children.find(item => item.className === 'daily-special major').children[1].textContent, /Vaikunta/);
+  listeners.notificationActionPerformed({ notification: { data: { page: 'mantra', guide: 'special', date: '2026-12-19' } } });
+  assert.equal(nav().children[1].value, '2026-12-19');
+  assert.ok(card().children.some(item => item.className === 'mantra-counter'));
+});
+
+test('special-day notification words: today/tomorrow titles fit and the body keeps whole sentences', () => {
+  const guide = specialCopy.translatedSpecial({ key: 'ekadashi', name_key: 'utpanna', is_special: true }, 'te');
+  const tomorrow = specialCopy.notificationFor(guide, 'te', 'tomorrow');
+  assert.equal(tomorrow.title, '🔱 రేపు: ఉత్పన్న ఏకాదశి 🙏');
+  assert.ok(tomorrow.body.length <= 240 && /ఏం చేయాలి/.test(tomorrow.body));
+  const today = specialCopy.notificationFor(specialCopy.translatedSpecial({ key: 'vaikunta_ekadashi', name_key: 'mokshada', is_special: true }, 'en'), 'en', 'today');
+  assert.equal(today.title, '🔱 Today: Vaikunta (Mukkoti) Ekadashi 🙏');
+  assert.ok(today.body.length <= 240 && today.body.split('\n')[0].endsWith('.'));
+  const festival = specialCopy.specialFor({ date: '2026-11-24', daily_special: { key: 'purnima', is_special: true } }, [{ date: '2026-11-24', key: 'karthika_purnima' }], 'hi', calendar.festivalName);
+  assert.match(specialCopy.notificationFor(festival, 'hi', 'today').title, /^🔱 आज: /);
 });
 
 test('notifications: a broken message never stops the rest, and settings do not list what is scheduled', async () => {

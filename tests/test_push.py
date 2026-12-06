@@ -47,7 +47,7 @@ def fake_google(monkeypatch):
 def test_validate_checks_lengths_audience_and_screen():
     languages = ("en", "te", "hi")
     assert push.validate(" 🪔 Happy Diwali ", "See the muhurat.", "te", "calendar", languages) == {
-        "title": "🪔 Happy Diwali", "body": "See the muhurat.", "topic": "lang-te", "page": "calendar", "ask": ""}
+        "title": "🪔 Happy Diwali", "body": "See the muhurat.", "topic": "lang-te", "page": "calendar", "ask": "", "day": ""}
     with_question = push.validate("🤞 Will it work out?", "Ask your stars", "en", "home", languages, " Will my plans work out? ")
     assert with_question["ask"] == "Will my plans work out?" and with_question["page"] == "chat"   # a question opens the chat
     with pytest.raises(push.PushError):
@@ -96,3 +96,14 @@ def test_admin_route_sends_and_records_it(panel, firebase_key, fake_google):  # 
     assert store.audit_tail()[0]["key"] == "PUSH" and store.audit_tail()[0]["new"] == "Festival today"
     status, _, body = call(panel, "POST", "/api/admin/push", {**payload, "audience": "xx"}, cookie=cookie)
     assert status == 400 and "audience" in json.loads(body)["error"]
+
+
+def test_a_special_day_message_opens_that_days_guide():
+    languages = ("en", "te", "hi")
+    message = push.validate("🔱 రేపు: వైకుంఠ ఏకాదశి", "ఏం చేయాలో చూడండి", "te", "home", languages, "", "2026-12-20")
+    assert message["page"] == "mantra" and message["day"] == "2026-12-20"
+    for bad_day in ("20-12-2026", "2026-13-01", 20261220):
+        with pytest.raises(push.PushError):
+            push.validate("x", "y", "te", "home", languages, "", bad_day)
+    with pytest.raises(push.PushError):
+        push.validate("x", "y", "te", "home", languages, "a question", "2026-12-20")
