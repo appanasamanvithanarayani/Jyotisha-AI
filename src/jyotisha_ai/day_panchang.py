@@ -57,6 +57,56 @@ GOOD_TARAS = (2, 4, 6, 8, 9)
 
 
 _EVENT_CACHE: dict[tuple, list | None] = {}
+# Planets in the hora (Chaldean, descending) order; Choghadiya names follow the same planets.
+HORA_ORDER = ("Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars")
+CHOGHADIYA_OF = {"Sun": "udveg", "Venus": "char", "Mercury": "labh", "Moon": "amrit", "Saturn": "kaal", "Jupiter": "shubh", "Mars": "rog"}
+CHOGHADIYA_QUALITY = {"amrit": "good", "shubh": "good", "labh": "good", "char": "neutral", "udveg": "bad", "rog": "bad", "kaal": "bad"}
+WEEKDAY_LORD = (3, 6, 2, 5, 1, 4, 0)   # index into HORA_ORDER, by Python weekday (Monday=0)
+
+
+def choghadiya_and_hora(weekday: int, day_length: float, night_length: float, local) -> tuple[list[dict], list[dict]]:
+    """Eight day and eight night Choghadiyas, and the 24 planetary horas, from sunrise (offsets in days)."""
+    lord = WEEKDAY_LORD[weekday]
+    chogs = []
+    for part in range(8):   # daytime: from the weekday lord, in hora order
+        name = CHOGHADIYA_OF[HORA_ORDER[(lord + part) % 7]]
+        chogs.append({"name": name, "quality": CHOGHADIYA_QUALITY[name], "night": False,
+                      "starts_at": local(part * day_length / 8), "ends_at": local((part + 1) * day_length / 8)})
+    night_start = (lord + 5) % 7   # night begins five places on (Sunday night: Shubh), stepping back two each time
+    for part in range(8):
+        name = CHOGHADIYA_OF[HORA_ORDER[(night_start - 2 * part) % 7]]
+        chogs.append({"name": name, "quality": CHOGHADIYA_QUALITY[name], "night": True,
+                      "starts_at": local(day_length + part * night_length / 8), "ends_at": local(day_length + (part + 1) * night_length / 8)})
+    horas = []
+    for part in range(24):
+        begin = part * day_length / 12 if part < 12 else day_length + (part - 12) * night_length / 12
+        end = (part + 1) * day_length / 12 if part < 12 else day_length + (part - 11) * night_length / 12
+        horas.append({"planet": HORA_ORDER[(lord + part) % 7], "night": part >= 12, "starts_at": local(begin), "ends_at": local(end)})
+    return chogs, horas
+
+
+def lagna_table(sunrise: astronomy.Time, span: float, latitude: float, longitude: float, ayanamsha: float, local) -> list[dict]:
+    """The rising sign (sidereal Lagna) through the day, sunrise to next sunrise, with each sign's start and end."""
+    from jyotisha_ai.chart import _ascendant
+
+    def sign_at(offset: float) -> int:
+        return int(((_ascendant(sunrise.AddDays(offset), latitude, longitude) - ayanamsha) % 360.0) // 30.0) + 1
+
+    step, rows, offset = 4.0 / 1440.0, [], 0.0
+    current, start = sign_at(0.0), None
+    while offset < span:
+        nxt = min(offset + step, span)
+        sign = sign_at(nxt)
+        if sign != current:
+            low, high = offset, nxt
+            for _ in range(12):   # bisect to well under a minute
+                mid = (low + high) / 2
+                low, high = (mid, high) if sign_at(mid) == current else (low, mid)
+            rows.append({"rashi_index": current, "starts_at": local(start if start is not None else 0.0), "ends_at": local(high)})
+            current, start = sign, high
+        offset = nxt
+    rows.append({"rashi_index": current, "starts_at": local(start if start is not None else 0.0), "ends_at": local(span)})
+    return rows
 
 
 class DayPanchangError(ValueError):
@@ -233,6 +283,11 @@ def day_panchang(root: Path, iso_date: str, place_query: str) -> dict:
         "yamaganda": window((YAMAGANDA_PART[weekday] - 1) * eighth, YAMAGANDA_PART[weekday] * eighth),
         "gulika_kalam": window((GULIKA_PART[weekday] - 1) * eighth, GULIKA_PART[weekday] * eighth),
     }
+    choghadiya, horas = choghadiya_and_hora(weekday, day_length, night_length, local)
+    try:
+        lagnas = lagna_table(sunrise, span, place["latitude"], place["longitude"], ayanamsha, local)
+    except (ValueError, ArithmeticError):
+        lagnas = []
     special = daily_special(
         selected,
         lunar_month,
@@ -276,6 +331,9 @@ def day_panchang(root: Path, iso_date: str, place_query: str) -> dict:
         "samvatsara_index": lunar["samvatsara_index"] if lunar else None,
         "event_muhurtas": event_muhurtas(),
         "timings": timings,
+        "choghadiya": choghadiya,
+        "hora": horas,
+        "lagna": lagnas,
         "daily_special": special,
         "method": f"astronomy-engine 2.1.19; {TRUE_METHOD_ID} at sunrise; approved GeoNames and pinned IANA tzdata",
         "message": ("Experimental sunrise-to-sunrise Panchang with each element's true start and end time. Rise/set use "
@@ -343,6 +401,8 @@ def month_calendar(root: Path, year: int, month: int, place_query: str) -> dict:
                     "vijaya_muhurta": period(10 * length / 15, 11 * length / 15),
                     "rahu_kalam": period((RAHU_PART[weekday] - 1) * length / 8, RAHU_PART[weekday] * length / 8),
                     "yamaganda": period((YAMAGANDA_PART[weekday] - 1) * length / 8, YAMAGANDA_PART[weekday] * length / 8),
+                    "gulika_kalam": period((GULIKA_PART[weekday] - 1) * length / 8, GULIKA_PART[weekday] * length / 8),
+                    "sunset": period(length, length)[0],
                 }
             row.update({
                 "sunrise": rounded.astimezone(zone).strftime("%H:%M"),

@@ -5256,8 +5256,21 @@
         [t('rahu'), span(timings.rahu_kalam)], [t('yamaganda'), span(timings.yamaganda)], [t('gulika'), span(timings.gulika_kalam)],
         ...((day.durmuhurtam || []).length ? [[toolText().cards.durmuhurtam, day.durmuhurtam.map(([start, end]) => ({ text: `${clock(start, date)} – ${clock(end, date)}` }))]] : []),
         [t('varjyam'), day.varjyam.map(item => ({ text: `${clock(item.starts_at, date)} – ${clock(item.ends_at, date)}`, note: nakshatraName(item.nakshatra_index) }))]], 'bad'),
-      section(t('dpDay'), [[t('dinamana'), one(duration(day.dinamana_minutes))], [t('ratrimana'), one(duration(day.ratrimana_minutes))], [t('madhyahna'), one(clock(day.madhyahna, date))]]));
+      section(t('dpDay'), [[t('dinamana'), one(duration(day.dinamana_minutes))], [t('ratrimana'), one(duration(day.ratrimana_minutes))], [t('madhyahna'), one(clock(day.madhyahna, date))]]),
+      ...extraTimingSections(day));
     renderDayCards(day);
+  }
+  // Choghadiya, Hora, the day's Lagna table and the next 7 days' key timings (tools.js).
+  function extraTimingSections(day) {
+    const tools = window.JyotishaTools;
+    if (!tools || typeof tools.daySections !== 'function') return [];
+    const now = new Date(), pad = n => String(n).padStart(2, '0');
+    const nowIso = `${localIso(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const weekRows = state.month && Array.isArray(state.month.days) ? state.month.days : [];
+    try {
+      return tools.daySections(day, { lang: state.lang, clock, signName, bodyName, section, nowIso, weekRows,
+        dateLabel: iso => calendarUI.formatDate(state.lang, iso, 'short') });
+    } catch (_error) { return []; }
   }
   // The day at a glance: swipeable cards like a printed calendar's boxes, plus a WhatsApp share of the day.
   function renderDayCards(day) {
