@@ -7,7 +7,7 @@ classification.  Nothing here is a personal prediction.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 
 
 WEEKDAY_GUIDES = (
@@ -25,6 +25,33 @@ def _has_tithi(tithi_rows: list[dict], *indices: int) -> bool:
     return any(row.get("index") in indices for row in tithi_rows)
 
 
+def _tithi_during(tithi_rows: list[dict], window: list[str] | None, *indices: int) -> bool:
+    """Return whether one of ``indices`` is present at the middle of a muhurta.
+
+    A Panchang response covers sunrise to the next sunrise.  Looking for a
+    tithi anywhere in that span is not enough for night observances: a tithi
+    that starts after midnight belongs to the following civil night's vrata.
+    """
+    if not window or len(window) != 2:
+        return False
+    try:
+        beginning, end = (datetime.fromisoformat(value) for value in window)
+    except (TypeError, ValueError):
+        return False
+    middle = beginning + (end - beginning) / 2
+    for row in tithi_rows:
+        if row.get("index") not in indices:
+            continue
+        try:
+            starts = datetime.fromisoformat(row["starts_at"]) if row.get("starts_at") else None
+            ends = datetime.fromisoformat(row["ends_at"]) if row.get("ends_at") else None
+        except (TypeError, ValueError):
+            continue
+        if (starts is None or starts <= middle) and (ends is None or middle < ends):
+            return True
+    return False
+
+
 def daily_special(
     selected: date,
     lunar_month: int | None,
@@ -39,7 +66,10 @@ def daily_special(
     optional, low-risk traditional practices.
     """
 
-    masik_shivaratri = _has_tithi(tithi_rows, 29)
+    # Masik Shivaratri belongs to the civil night whose Nishita falls in
+    # Krishna Chaturdashi, not the previous date merely because Chaturdashi
+    # begins between midnight and sunrise.
+    masik_shivaratri = _tithi_during(tithi_rows, timings.get("nishita_muhurta"), 29)
     last_karthika_monday = selected.weekday() == 0 and lunar_month == 8 and next_week_lunar_month != 8
 
     if masik_shivaratri and last_karthika_monday:
@@ -52,7 +82,7 @@ def daily_special(
             "masik_shivaratri", "shiva", 1, "nishita_muhurta",
             ["water_abhishekam", "light_lamp", "chant_108", "sattvic_or_fast", "night_meditation"],
         )
-    elif _has_tithi(tithi_rows, 13, 28):
+    elif _tithi_during(tithi_rows, timings.get("sayahna_sandhya"), 13, 28):
         key, deity, mantra_index, timing, actions = (
             "pradosham", "shiva", 1, "sayahna_sandhya",
             ["light_lamp", "chant_108", "quiet_prayer"],
