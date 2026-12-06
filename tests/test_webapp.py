@@ -1464,3 +1464,17 @@ def test_payment_endpoints_also_sell_a_named_product_through_razorpay_when_play_
     assert metrics["orders"] == 1 and metrics["successful"] == 1
     assert metrics["revenue_paise"] == 900 and metrics["features"]["palm_detailed"]["successful"] == 1
     assert metrics["transactions"][0]["provider"] == "razorpay"
+
+
+def test_varshphal_and_prashna_endpoints_return_annual_and_now_charts():
+    from jyotisha_ai.webapp import prashna_status, varshphal_status
+    result = varshphal_status({"dob": "1990-06-15", "pob": "Hyderabad, IN", "tob": "10:30", "year": 2026})
+    assert result["status"] == "ok"
+    annual = result["varshphal"]
+    assert annual["moment_local"].startswith("2026-06-15")
+    assert annual["age"] == 36 and annual["muntha"]["rashi_index"] == result["natal_lagna"]  # 36 completed years: back to the birth Lagna
+    assert set(annual["planets"]) >= {"Sun", "Moon", "Saturn", "Rahu"}
+    with pytest.raises(ValueError):
+        varshphal_status({"dob": "1990-06-15", "pob": "Hyderabad, IN", "tob": "10:30", "year": "2026"})
+    now = prashna_status({"place": "Hyderabad, IN"})
+    assert now["status"] == "ok" and 1 <= now["prashna"]["lagna"]["rashi_index"] <= 12

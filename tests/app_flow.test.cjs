@@ -13,6 +13,7 @@ const specialCopy = require(path.join(root, 'special-copy.js'));
 const toolsLib = require(path.join(root, 'tools.js'));
 const pujaGuides = require(path.join(root, 'puja-guides.js'));
 const funTools = require(path.join(root, 'fun-tools.js'));
+const chartTools = require(path.join(root, 'chart-tools.js'));
 const chart = require(path.join(root, 'chart-ui.js'));
 const match = require(path.join(root, 'match-ui.js'));
 const nudges = require(path.join(root, 'nudges.js'));
@@ -4342,7 +4343,10 @@ test('fun tools: name letters by star pada, Chinese zodiac, Venus & Mars signs a
   assert.equal(funTools.namakshar(4, 2, 'te').pada, 'వ');
   assert.equal(funTools.namakshar(22, 1, 'hi').pada, 'खी');
   assert.equal(funTools.namakshar(28, 1), null);
-  assert.deepEqual(funTools.starFromName('Bhavya'), { nakshatra: 19, pada: 3, sound: 'bha' });
+  assert.deepEqual(funTools.starFromName('Bhavya'), { nakshatra: 19, pada: 3, sound: 'Bha' });
+  assert.equal(funTools.starFromName('Krishna').nakshatra, 5);
+  assert.deepEqual([funTools.starFromName('సీత').nakshatra, funTools.starFromName('సీత').pada], [funTools.starFromName('सिया').nakshatra, funTools.starFromName('सिया').pada]);
+  assert.equal(funTools.starFromName('రామ').nakshatra, 14);
   assert.equal(funTools.starFromName('Ravi').nakshatra, 14);
   assert.equal(funTools.starFromName(''), null);
   assert.deepEqual(funTools.chineseZodiac('1990-06-15'), { year: 1990, animal: 'horse', element: 'metal', cusp: null });
@@ -4387,4 +4391,41 @@ test('market mood tool reads today’s Moon star and always shows the not-advice
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.match(contents(host), /Punarvasu \(ruled by Jupiter\)/);
   assert.match(contents(host), /calm, hopeful/);
+});
+
+test('chart tools: name matching, KP lords, planet strength, Varshphal and Prashna', async () => {
+  const match = require(path.join(root, 'match-ui.js'));
+  const out = chartTools.nameMatch('Ravi', 'Sita', match);
+  assert.equal(out.boy.nakshatra, 14); assert.equal(out.girl.nakshatra, 24);
+  assert.ok(out.result.total >= 0 && out.result.total <= 36 && out.result.kootas.length === 8);
+  assert.equal(chartTools.nameMatch('Ravi', '', match).result, null);
+  // KP: 0° Aries = Ashwini, Ketu star, Ketu sub; 1° Aries is still Ketu sub (Ketu's share is 7/120 of 13°20' = 0.78°), so Venus sub.
+  assert.deepEqual(chartTools.kpLords(0.01), { sign: 'Mars', star: 'Ketu', sub: 'Ketu', subSub: 'Ketu' });
+  assert.equal(chartTools.kpLords(0.1).subSub, 'Venus');
+  assert.equal(chartTools.kpLords(1).sub, 'Venus');
+  assert.equal(chartTools.kpLords(359.99).star, 'Mercury');
+  const planets = {};
+  ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].forEach((name, i) => { planets[name] = { sidereal_longitude: i * 40 + 5, retrograde: name === 'Saturn' }; });
+  planets.Sun.sidereal_longitude = 10;   // deep exaltation
+  const strength = chartTools.planetStrength({ planets, lagna: { sidereal_longitude: 100 } });
+  assert.equal(strength.length, 7); assert.equal(strength[0].percent, 100);
+  assert.ok(strength.find(r => r.planet === 'Sun').parts.uchcha > 59);
+  const chart = { lagna: { rashi_index: 1, lord: 'Mars' }, moon: { tithi_index: 4 },
+    planets: { Mars: { whole_sign_bhava: 10 }, Venus: { whole_sign_bhava: 7 }, Moon: { whole_sign_bhava: 8 }, Jupiter: { whole_sign_bhava: 7 }, Saturn: { whole_sign_bhava: 3 } } };
+  const reading = chartTools.prashnaReading(chart, 'marriage');
+  assert.deepEqual(reading.reasons.map(r => r.key), ['lagnaLordGood', 'topicLordGood', 'moonBad', 'beneficHelps', 'riktaTithi']);
+  assert.equal(reading.verdict, 'effort');
+  // Varshphal tool posts the saved birth details with the year.
+  const el = (tag, cls, text) => { const node = { tag, className: cls || '', textContent: text || '', children: [], listeners: {}, value: '', append(...k) { node.children.push(...k); }, appendChild(k) { node.children.push(k); }, replaceChildren(...k) { node.children = k; }, addEventListener(n, f) { node.listeners[n] = f; } }; return node; };
+  const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
+  const posts = [];
+  const ctx = { lang: 'en', el, todayIso: '2026-12-06', signName: i => `Sign${i}`, bodyName: n => n, names, copy: { makeKundli: 'Make', needKundli: 'Need' },
+    profile: { dob: '1990-06-15', tob: '10:30', pob: 'Hyderabad, IN' },
+    post: async (url, body) => { posts.push({ url, body }); return { ok: true, body: { status: 'ok', varshphal: { moment_local: '2026-06-15T15:59', lagna: { rashi_index: 7, lord: 'Venus' }, muntha: { rashi_index: 5, house: 11, lord: 'Sun' }, planets: { Sun: { whole_sign_bhava: 9 } } } } }; } };
+  const host = el('section');
+  toolsLib.TOOL_LIST.find(def => def.key === 'varshphal').render(host, ctx);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(posts[0], { url: '/api/varshphal', body: { dob: '1990-06-15', tob: '10:30', pob: 'Hyderabad, IN', year: 2026 } });
+  assert.match(contents(host), /Varsha Lagna: Sign7/); assert.match(contents(host), /Muntha in the 11th/);
+  assert.ok(['namematch', 'kp', 'shadbala', 'varshphal', 'prashna'].every(key => toolsLib.TOOL_LIST.some(def => def.key === key)));
 });
