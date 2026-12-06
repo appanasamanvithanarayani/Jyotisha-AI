@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ShortcutsPlugin.class);
         registerPlugin(SystemBarsPlugin.class);   // status bar hidden; navigation bar colour follows the app's look
         registerPlugin(PlayBillingPlugin.class);
+        registerPlugin(PanchangWidgetPlugin.class);   // home-screen widget: city and names in the user's language
         super.onCreate(savedInstanceState);
         if (getBridge() != null) getBridge().setWebViewClient(new PaymentWebViewClient(getBridge(), this));   // UPI apps in Razorpay Checkout
         SystemBarsPlugin.hideStatusBar(getWindow());   // applied here too so it never flashes in before the first JS call

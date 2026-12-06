@@ -2357,7 +2357,7 @@
     } catch (error) {
       console.warn('notifications', error);
     } finally {
-      notifyBusy = false; refreshNotifySettings(); void syncShortcuts(); queueMantraReminder();
+      notifyBusy = false; refreshNotifySettings(); void syncShortcuts(); void syncWidget(); queueMantraReminder();
       if (notifyAgain) { notifyAgain = false; void scheduleNotifications(); }
     }
   }
@@ -2512,6 +2512,7 @@
     else if (page === 'tarot') openTarot();
     else if (page === 'match') { state.loveMode = 'match'; renderRelationship(); showPage('relationship'); }
     else if (page === 'rashi') showPage('rashi');
+    else if (page === 'panchang') toPanchang();
     else showPage('home');
   }
   try {
@@ -3010,6 +3011,32 @@
     if (state.userName) data.name = state.userName;
     if (state.userDob) data.dob = state.userDob;
     try { window.localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (_error) { /* not persisted */ }
+    void syncWidget();
+  }
+  /* ---- Home-screen widget (Android app): the city and the Panchang names in the user's language ---- */
+  const WIDGET_COPY = {
+    en: { until: 'till', tomorrow: '(next day)', offline: 'Connect to the internet to load today’s Panchang.' },
+    te: { until: 'వరకు', tomorrow: '(మరుసటి రోజు)', offline: 'ఈ రోజు పంచాంగం కోసం ఇంటర్నెట్ కలపండి.' },
+    hi: { until: 'तक', tomorrow: '(अगले दिन)', offline: 'आज का पंचांग देखने के लिए इंटरनेट जोड़ें।' },
+  };
+  function widgetConfig() {
+    const lang = state.lang;
+    const range = count => Array.from({ length: count }, (_value, index) => index + 1);
+    const copy = WIDGET_COPY[lang] || WIDGET_COPY.en;
+    const rahu = ((toolText().notify || {}).rahu) || 'Rahu Kalam';
+    return {
+      place: state.city, lang, title: 'Jyotirmaya', offline: copy.offline,
+      weekdays: range(7).map(index => calendarUI.weekdayName(lang, index - 1)),
+      tithis: range(30).map(index => names.tithiName(index, lang) || ''),
+      nakshatras: range(27).map(index => names.nakshatraName(index, lang) || ''),
+      labels: { rahu, until: copy.until, tomorrow: copy.tomorrow },
+    };
+  }
+  async function syncWidget() {
+    const cap = window.Capacitor, plugin = cap && cap.Plugins && cap.Plugins.PanchangWidget;
+    try {
+      if (plugin && state.onboarded && state.city) await plugin.configure(widgetConfig());
+    } catch (_error) { /* older app without the widget */ }
   }
   // The birth details of the last chart are kept on this device only (never on the server) so they need not be typed again.
   const PROFILE_KEY = 'jyotisha.profile.v1';
@@ -7289,6 +7316,7 @@
     $('welcome-screen').hidden = true; document.body.classList.remove('onboarding-active');
     applyLanguage(saved.lang);
     startHome();
+    void syncWidget();   // the home-screen widget follows the saved city and language
     void launchSplash().then(() => wait(1500)).then(maybeOfferUpdate);
     if (saved.useLocation) void refreshCityFromLocation();
   } else { applyLanguage('en'); showOnboardingStep('welcome'); void runSplash(); }

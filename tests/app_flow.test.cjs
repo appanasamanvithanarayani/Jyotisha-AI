@@ -4483,3 +4483,21 @@ test('more tools: yearly horoscope from slow-planet transits, Vastu compass and 
   assert.match(text, /Go carefully in: M2, M3, M4, M5, M6 /);
   assert.ok(['yearly', 'vastu', 'method'].every(key => toolsLib.TOOL_LIST.some(def => def.key === key && def.group === 'more')));
 });
+
+test('home-screen widget gets the city and Panchang names in the user’s language', async () => {
+  const calls = [];
+  const PanchangWidget = { configure: async options => { calls.push(options); return { changed: true }; } };
+  boot({ storage: memoryStorage({ lang: 'te', city: 'Hyderabad, IN', useLocation: false }), capacitor: { Plugins: { PanchangWidget } } });
+  await settle(); await settle();
+  assert.ok(calls.length >= 1, 'the widget is configured on start-up');
+  const config = calls.at(-1);
+  assert.equal(config.place, 'Hyderabad, IN');
+  assert.equal(config.lang, 'te');
+  assert.equal(config.weekdays.length, 7);
+  assert.equal(config.tithis.length, 30);
+  assert.equal(config.nakshatras.length, 27);
+  assert.ok(config.tithis.every(Boolean) && config.nakshatras.every(Boolean) && config.weekdays.every(Boolean));
+  assert.match(config.nakshatras[0], /[ఀ-౿]/, 'names are in Telugu');
+  assert.match(config.labels.rahu, /[ఀ-౿]/);
+  assert.ok(config.labels.until && config.offline);
+});
