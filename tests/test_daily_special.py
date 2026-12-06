@@ -55,3 +55,45 @@ def test_an_ordinary_day_still_has_a_daily_guide_without_claiming_a_festival():
     assert guide["is_special"] is False
     assert guide["mantra_index"] == 3
     assert guide["source"] == "calculated_panchang"
+
+
+def test_ekadashi_is_named_by_lunar_month_and_paksha():
+    guide = daily_special(date(2026, 12, 4), 8, 8, [
+        {"index": 26, "starts_at": "2026-12-03T23:04", "ends_at": "2026-12-04T23:50"},
+        {"index": 27, "starts_at": "2026-12-04T23:50", "ends_at": "2026-12-06T01:00"},
+    ], TIMINGS)
+    assert guide["key"] == "ekadashi" and guide["name_key"] == "utpanna"
+    assert "avoid_rice" in guide["avoid_keys"] and "tulsi" in guide["offer_keys"]
+
+
+def test_shukla_ekadashi_in_dhanurmasa_is_vaikunta_ekadashi():
+    guide = daily_special(date(2026, 12, 20), 9, 9, [{"index": 11, "starts_at": "2026-12-19T22:00", "ends_at": "2026-12-20T23:00"},
+                                                      {"index": 12, "starts_at": "2026-12-20T23:00", "ends_at": "2026-12-22T00:00"}],
+                          TIMINGS, sun_sign=9)
+    assert guide["key"] == "vaikunta_ekadashi" and guide["name_key"] == "mokshada"
+    assert "uttara_dwara" in guide["action_keys"]
+
+
+def test_kshirabdhi_dwadashi_leads_and_names_the_same_day_ekadashi():
+    guide = daily_special(date(2026, 11, 21), 8, 8, [
+        {"index": 11, "starts_at": "2026-11-20T09:00", "ends_at": "2026-11-21T08:00"},
+        {"index": 12, "starts_at": "2026-11-21T08:00", "ends_at": "2026-11-22T05:30"},
+        {"index": 13, "starts_at": "2026-11-22T05:30", "ends_at": "2026-11-23T03:00"},
+    ], TIMINGS)
+    assert guide["key"] == "kshirabdhi_dwadashi"
+    assert guide["also_keys"] == ["ekadashi"]
+
+
+def test_a_tithi_between_two_nights_belongs_to_the_next_night():
+    timings = {**TIMINGS, "nishita_muhurta": ["2026-12-01T23:40", "2026-12-02T00:31"]}
+    guide = daily_special(date(2026, 12, 1), 8, 8, [
+        {"index": 23, "starts_at": "2026-12-01T00:12", "ends_at": "2026-12-01T23:14"},
+        {"index": 24, "starts_at": "2026-12-01T23:14", "ends_at": "2026-12-02T22:52"},
+    ], timings)
+    assert guide["key"] == "kalabhairava_jayanti"
+    assert "feed_dogs" in guide["action_keys"]
+
+
+def test_karthika_mondays_are_special_days():
+    guide = daily_special(date(2026, 11, 16), 8, 8, [{"index": 7}], TIMINGS)
+    assert guide["key"] == "karthika_monday" and guide["is_special"] is True

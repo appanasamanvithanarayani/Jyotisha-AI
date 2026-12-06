@@ -3379,6 +3379,29 @@ test('the special-day guide can be read for any other date from Home and from th
   assert.equal(nav().children[1].value, '2026-12-07');
 });
 
+test('a named Ekadashi shows what to offer, what to avoid and the other observances of the day', async () => {
+  const time = new Date(2026, 11, 4, 9).getTime();
+  class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }
+  const special = { key: 'ekadashi', is_special: true, name_key: 'utpanna', also_keys: ['pradosham'], deity: 'vishnu', mantra_index: 4, chant_count: 108,
+    timing_key: 'brahma_muhurta', timing: day.timings.brahma_muhurta, action_keys: ['chant_108', 'sattvic_or_fast', 'vishnu_sahasranama', 'charity'],
+    offer_keys: ['tulsi', 'fruits'], avoid_keys: ['avoid_rice', 'avoid_nonveg', 'avoid_quarrel'], source: 'calculated_panchang' };
+  const app = boot({ Date: Clock, storage: memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false }),
+    dayExtra: { today_local_date: '2026-12-04', daily_special: special } });
+  await settle(); await settle();
+  const shortcut = app.element('home-special');
+  assert.equal(shortcut.children[1].children[1].textContent, 'ఉత్పన్న ఏకాదశి 🙏');
+  shortcut.onclick();
+  const card = app.element('daily-mantra').children.find(item => item.className === 'mantra-card');
+  const guide = card.children.find(item => item.className === 'daily-special major');
+  assert.match(guide.children.find(item => item.className === 'special-importance').textContent, /ఏకాదశి దేవి/);
+  const offers = guide.children.find(item => item.className === 'special-actions special-offers');
+  assert.deepEqual(offers.children.map(item => item.textContent), ['తులసి దళాలు', 'పండ్లు, పూలు']);
+  const avoid = guide.children.find(item => item.className === 'special-actions special-avoid');
+  assert.equal(avoid.children.length, 3);
+  assert.match(avoid.children[0].textContent, /అన్నం/);
+  assert.match(guide.children.find(item => item.className === 'special-also').textContent, /ప్రదోషం/);
+});
+
 test('a started mantra gets two-hour reminders until evening, completion and reset cancel them, and tapping opens mantra', async () => {
   let time = new Date(2026, 11, 1, 10).getTime();
   class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }

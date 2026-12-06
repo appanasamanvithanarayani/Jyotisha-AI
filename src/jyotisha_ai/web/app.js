@@ -285,6 +285,176 @@
       timingNames: { nishita_muhurta: 'निशिता काल', sayahna_sandhya: 'सायं संध्या', brahma_muhurta: 'ब्रह्म मुहूर्त', madhyahna: 'मध्याह्न', aparahna: 'अपराह्न', sunrise: 'सूर्योदय के आसपास' },
     },
   };
+  // More observances (named Ekadashis, Karthika days, Bhairava, Sankashti...) and, for every
+  // special day, what is traditionally offered and what people usually avoid.
+  const SPECIAL_MORE = {
+    en: {
+      offerTitle: 'What to offer', avoidTitle: 'Better to avoid today', avoidTitleOn: 'Better to avoid on this day', alsoTitle: 'Also today', alsoTitleOn: 'Also on this day',
+      ekadashiTitle: '{name} Ekadashi 🙏',
+      ekadashiNames: { kamada: 'Kamada', mohini: 'Mohini', nirjala: 'Nirjala', devshayani: 'Devshayani (Tholi)', shravana_putrada: 'Shravana Putrada', parivartini: 'Parivartini', papankusha: 'Papankusha', prabodhini: 'Prabodhini (Uttana)', mokshada: 'Mokshada', pausha_putrada: 'Pausha Putrada', jaya: 'Jaya (Bhishma)', amalaki: 'Amalaki', varuthini: 'Varuthini', apara: 'Apara', yogini: 'Yogini', kamika: 'Kamika', aja: 'Aja', indira: 'Indira', rama: 'Rama', utpanna: 'Utpanna', saphala: 'Saphala', shattila: 'Shattila', vijaya: 'Vijaya', papamochani: 'Papamochani' },
+      ekadashiNotes: {
+        utpanna: 'Tradition says Ekadashi Devi appeared on this day, so many people begin their Ekadashi vrata from Utpanna Ekadashi.',
+        mokshada: 'This day is also celebrated as Gita Jayanti, when Krishna taught the Bhagavad Gita; reading a few verses is a simple observance.',
+        nirjala: 'Some keep this fast even without water; do so only if it is safe for your health.',
+        devshayani: 'Tradition says Vishnu begins his four-month yoga nidra today, which starts Chaturmasya.',
+        prabodhini: 'Tradition says Vishnu wakes from his yoga nidra today, ending Chaturmasya; Tulsi puja is common.',
+        jaya: 'In Telugu tradition this is Bhishma Ekadashi, linked with the Vishnu Sahasranama taught by Bhishma.',
+        amalaki: 'The amla (gooseberry) tree is traditionally worshipped on this Ekadashi.',
+        shattila: 'Sesame is traditionally used in bathing, offering and charity on this Ekadashi.',
+      },
+      titles: {
+        vaikunta_ekadashi: 'Vaikunta (Mukkoti) Ekadashi 🙏', kshirabdhi_dwadashi: 'Kshirabdhi Dwadashi 🪔', kalabhairava_jayanti: 'Kalabhairava Jayanti 🔱',
+        datta_jayanti: 'Datta Jayanti 🙏', subrahmanya_shashthi: 'Subrahmanya Shashthi 🦚', naga_chaturthi: 'Naga Chaturthi 🐍',
+        sankashti_chaturthi: 'Sankashti Chaturthi 🌙', kalashtami: 'Kalashtami 🔱', karthika_monday: 'Karthika Somavaram 🔱',
+      },
+      importance: {
+        vaikunta_ekadashi: 'The Ekadashi in Dhanurmasa is celebrated as Vaikunta Ekadashi. Tradition says the gates of Vaikuntha open today, and temples open the northern (Uttara) door for darshan.',
+        kshirabdhi_dwadashi: 'Karthika Shukla Dwadashi is the day Vishnu is said to return with Lakshmi from the ocean of milk. Tulsi and amla are worshipped together in the evening with lamps.',
+        kalabhairava_jayanti: 'Tradition marks this Krishna Ashtami of Karthika as the appearance of Kalabhairava, Shiva’s fierce protector form and guardian of time.',
+        datta_jayanti: 'Margashirsha Purnima is observed as the birth of Lord Dattatreya, the combined form of Brahma, Vishnu and Shiva, and the first guru.',
+        subrahmanya_shashthi: 'Margashirsha Shukla Shashthi is dedicated to Lord Subrahmanya (Kartikeya). Many keep a fast and visit his temple.',
+        naga_chaturthi: 'Karthika Shukla Chaturthi is Naga Chaturthi in Telugu tradition. Families pray to the serpent deities for the wellbeing of children.',
+        sankashti_chaturthi: 'Krishna Chaturthi is Sankashti, dedicated to Ganesha as remover of obstacles. The fast is traditionally ended after seeing the Moon.',
+        kalashtami: 'Every Krishna Ashtami is Kalashtami, traditionally dedicated to Kalabhairava; prayer at night is common.',
+        karthika_monday: 'Mondays in the Karthika month are considered especially sacred for Shiva. Lamps, abhishekam and a light fast are traditional.',
+      },
+      actions: {
+        vishnu_sahasranama: 'Read or listen to the Vishnu Sahasranama.', uttara_dwara: 'If you can, take Uttara Dwara (northern door) darshan at a Vishnu temple.',
+        tulsi_amla_puja: 'In the evening, worship the Tulsi plant with an amla branch and light lamps around it.', feed_dogs: 'Feed a dog or a hungry animal; dogs are traditionally linked with Bhairava.',
+        anthill_milk: 'Following family custom, pray at an anthill (putta) or offer milk at a Naga shrine, without harming any snake.', satyanarayana: 'If your family follows it, Satyanarayana vratam or katha is traditional on Purnima.',
+        ancestors_tarpana: 'Remember your ancestors; offer tarpana or food in their name if your family follows it.', moon_darshan: 'Pray to Ganesha after moonrise and see the Moon before ending the fast.',
+        deepam_365: 'Light a lamp with 365 wicks (or as many as you can) for the whole year’s lamps.', yama_deepam: 'Light a lamp facing south outside the home in the evening (Yama Deepam).',
+      },
+      offers: {
+        bilva: 'Bilva (bel) leaves', milk_water: 'Water or milk for abhishekam', tulsi: 'Tulsi leaves', fruits: 'Fruits and flowers',
+        amla_lamp: 'A lamp placed on an amla', mustard_lamp: 'A mustard-oil or sesame-oil lamp', sesame: 'Black sesame and water',
+        durva: 'Durva grass', modak: 'Modak or laddu', surya_arghya: 'Water (arghya) to the rising Sun', ghee_lamp: 'A ghee lamp',
+      },
+      avoids: {
+        avoid_nonveg: 'Non-vegetarian food and alcohol', avoid_quarrel: 'Quarrels and harsh words', avoid_tulsi_shiva: 'Offering Tulsi to Shiva (Bilva is used instead)',
+        avoid_rice: 'Eating rice and grains if you keep the vrata', avoid_day_sleep: 'Sleeping during the day', avoid_harm_animals: 'Harming or chasing away animals',
+        avoid_digging: 'Digging the soil or ploughing', avoid_new_start: 'Starting a new venture today', avoid_tulsi_ganesha: 'Offering Tulsi to Ganesha',
+        avoid_cut_hair: 'Cutting hair or nails today',
+      },
+    },
+    te: {
+      offerTitle: 'ఏమి సమర్పించాలి', avoidTitle: 'ఈరోజు చేయకూడనివి', avoidTitleOn: 'ఆ రోజు చేయకూడనివి', alsoTitle: 'ఈరోజు ఇవి కూడా', alsoTitleOn: 'ఆ రోజు ఇవి కూడా',
+      ekadashiTitle: '{name} ఏకాదశి 🙏',
+      ekadashiNames: { kamada: 'కామద', mohini: 'మోహిని', nirjala: 'నిర్జల', devshayani: 'తొలి (దేవశయని)', shravana_putrada: 'శ్రావణ పుత్రద', parivartini: 'పరివర్తిని', papankusha: 'పాపాంకుశ', prabodhini: 'ఉత్థాన (ప్రబోధిని)', mokshada: 'మోక్షద', pausha_putrada: 'పుష్య పుత్రద', jaya: 'భీష్మ (జయ)', amalaki: 'ఆమలకి', varuthini: 'వరూథిని', apara: 'అపర', yogini: 'యోగిని', kamika: 'కామిక', aja: 'అజ', indira: 'ఇందిర', rama: 'రమ', utpanna: 'ఉత్పన్న', saphala: 'సఫల', shattila: 'షట్తిల', vijaya: 'విజయ', papamochani: 'పాపమోచని' },
+      ekadashiNotes: {
+        utpanna: 'ఏకాదశి దేవి ఈరోజే ఉద్భవించిందని సంప్రదాయం. అందుకే చాలామంది ఏకాదశి వ్రతాన్ని ఉత్పన్న ఏకాదశి నుంచే ప్రారంభిస్తారు.',
+        mokshada: 'ఈరోజు గీతా జయంతి కూడా. శ్రీకృష్ణుడు భగవద్గీతను ఉపదేశించిన రోజు; కొన్ని శ్లోకాలు చదవడం మంచి ఆచారం.',
+        nirjala: 'కొందరు నీరు కూడా తాగకుండా ఉపవాసం చేస్తారు; మీ ఆరోగ్యానికి సురక్షితమైతేనే అలా చేయండి.',
+        devshayani: 'ఈరోజు నుంచి శ్రీమహావిష్ణువు నాలుగు నెలల యోగనిద్రలోకి వెళ్తారని, చాతుర్మాస్యం మొదలవుతుందని సంప్రదాయం.',
+        prabodhini: 'ఈరోజు శ్రీమహావిష్ణువు యోగనిద్ర నుంచి మేల్కొంటారని, చాతుర్మాస్యం ముగుస్తుందని సంప్రదాయం; తులసి పూజ చేస్తారు.',
+        jaya: 'తెలుగు సంప్రదాయంలో ఇది భీష్మ ఏకాదశి. భీష్ముడు విష్ణు సహస్రనామాన్ని ఉపదేశించిన రోజుగా భావిస్తారు.',
+        amalaki: 'ఈ ఏకాదశి రోజున ఉసిరి చెట్టును పూజించడం సంప్రదాయం.',
+        shattila: 'ఈ ఏకాదశి రోజున స్నానం, నైవేద్యం, దానంలో నువ్వులను ఉపయోగించడం సంప్రదాయం.',
+      },
+      titles: {
+        vaikunta_ekadashi: 'వైకుంఠ (ముక్కోటి) ఏకాదశి 🙏', kshirabdhi_dwadashi: 'క్షీరాబ్ధి ద్వాదశి 🪔', kalabhairava_jayanti: 'కాలభైరవ జయంతి 🔱',
+        datta_jayanti: 'దత్త జయంతి 🙏', subrahmanya_shashthi: 'సుబ్రహ్మణ్య షష్ఠి 🦚', naga_chaturthi: 'నాగుల చవితి 🐍',
+        sankashti_chaturthi: 'సంకష్టహర చతుర్థి 🌙', kalashtami: 'కాలాష్టమి 🔱', karthika_monday: 'కార్తీక సోమవారం 🔱',
+      },
+      importance: {
+        vaikunta_ekadashi: 'ధనుర్మాసంలో వచ్చే ఏకాదశిని వైకుంఠ ఏకాదశిగా జరుపుకుంటారు. ఈరోజు వైకుంఠ ద్వారాలు తెరుచుకుంటాయని సంప్రదాయం; ఆలయాల్లో ఉత్తర ద్వార దర్శనం ఉంటుంది.',
+        kshirabdhi_dwadashi: 'కార్తీక శుద్ధ ద్వాదశి రోజున శ్రీమహావిష్ణువు లక్ష్మీదేవితో క్షీరసాగరం నుంచి వస్తారని సంప్రదాయం. సాయంత్రం తులసి, ఉసిరి కలిపి పూజించి దీపాలు వెలిగిస్తారు.',
+        kalabhairava_jayanti: 'కార్తీక కృష్ణ అష్టమిని శివుని ఉగ్ర రక్షక రూపమైన, కాలానికి అధిపతి అయిన కాలభైరవుడి ఆవిర్భావ దినంగా జరుపుకుంటారు.',
+        datta_jayanti: 'మార్గశిర పౌర్ణమి బ్రహ్మ, విష్ణు, మహేశ్వరుల ఏకరూపమైన, ఆదిగురువు దత్తాత్రేయుని జయంతి.',
+        subrahmanya_shashthi: 'మార్గశిర శుద్ధ షష్ఠి సుబ్రహ్మణ్య స్వామికి అంకితం. చాలామంది ఉపవాసం ఉండి స్వామి ఆలయాన్ని దర్శిస్తారు.',
+        naga_chaturthi: 'కార్తీక శుద్ధ చవితి తెలుగు సంప్రదాయంలో నాగుల చవితి. పిల్లల క్షేమం కోసం నాగదేవతలను ప్రార్థిస్తారు.',
+        sankashti_chaturthi: 'కృష్ణ పక్ష చవితి సంకష్టహర చతుర్థి; విఘ్నాలను తొలగించే గణపతికి అంకితం. చంద్రదర్శనం తర్వాత ఉపవాసం విరమించడం సంప్రదాయం.',
+        kalashtami: 'ప్రతి కృష్ణ అష్టమి కాలాష్టమి; కాలభైరవుడికి అంకితం. రాత్రి ప్రార్థన చేయడం సంప్రదాయం.',
+        karthika_monday: 'కార్తీక మాసంలోని సోమవారాలు శివారాధనకు అత్యంత పవిత్రమైనవిగా భావిస్తారు. దీపారాధన, అభిషేకం, నియమంగా ఉపవాసం సంప్రదాయం.',
+      },
+      actions: {
+        vishnu_sahasranama: 'విష్ణు సహస్రనామం చదవండి లేదా వినండి.', uttara_dwara: 'వీలైతే విష్ణు ఆలయంలో ఉత్తర ద్వార దర్శనం చేసుకోండి.',
+        tulsi_amla_puja: 'సాయంత్రం తులసి మొక్క దగ్గర ఉసిరి కొమ్మ ఉంచి పూజించి, చుట్టూ దీపాలు వెలిగించండి.', feed_dogs: 'కుక్కకు లేదా ఆకలితో ఉన్న జంతువుకు ఆహారం పెట్టండి; కుక్కను భైరవుని వాహనంగా భావిస్తారు.',
+        anthill_milk: 'మీ కుటుంబ ఆచారం ప్రకారం పుట్ట దగ్గర లేదా నాగ ప్రతిమ వద్ద ప్రార్థించండి; ఏ పామునూ హాని చేయకండి.', satyanarayana: 'మీ ఇంట్లో ఆచారం ఉంటే పౌర్ణమి రోజున సత్యనారాయణ వ్రతం లేదా కథ చేసుకోవచ్చు.',
+        ancestors_tarpana: 'మీ పెద్దలను స్మరించండి; ఆచారం ఉంటే వారి పేరిట తర్పణం లేదా అన్నదానం చేయండి.', moon_darshan: 'చంద్రోదయం తర్వాత గణపతిని పూజించి, చంద్రుని చూసి ఉపవాసం విరమించండి.',
+        deepam_365: '365 వత్తులతో (లేదా వీలైనన్ని వత్తులతో) దీపం వెలిగించండి — ఏడాది పొడవునా దీపారాధనకు సమానంగా భావిస్తారు.', yama_deepam: 'సాయంత్రం ఇంటి బయట దక్షిణ దిక్కుగా ఒక దీపం (యమ దీపం) వెలిగించండి.',
+      },
+      offers: {
+        bilva: 'మారేడు (బిల్వ) దళాలు', milk_water: 'అభిషేకానికి నీరు లేదా పాలు', tulsi: 'తులసి దళాలు', fruits: 'పండ్లు, పూలు',
+        amla_lamp: 'ఉసిరికాయపై ఉంచిన దీపం', mustard_lamp: 'ఆవ నూనె లేదా నువ్వుల నూనె దీపం', sesame: 'నల్ల నువ్వులు, నీరు',
+        durva: 'గరిక (దూర్వ)', modak: 'ఉండ్రాళ్ళు లేదా లడ్డూ', surya_arghya: 'ఉదయించే సూర్యునికి అర్ఘ్యం (నీరు)', ghee_lamp: 'నెయ్యి దీపం',
+      },
+      avoids: {
+        avoid_nonveg: 'మాంసాహారం, మద్యం', avoid_quarrel: 'గొడవలు, కఠినమైన మాటలు', avoid_tulsi_shiva: 'శివునికి తులసి సమర్పించడం (బిల్వం వాడతారు)',
+        avoid_rice: 'వ్రతం చేస్తే అన్నం, ధాన్యాలు తినడం', avoid_day_sleep: 'పగటి నిద్ర', avoid_harm_animals: 'జంతువులను బాధించడం లేదా తరిమేయడం',
+        avoid_digging: 'మట్టి తవ్వడం, దున్నడం', avoid_new_start: 'ఈరోజు కొత్త పని మొదలుపెట్టడం', avoid_tulsi_ganesha: 'గణపతికి తులసి సమర్పించడం',
+        avoid_cut_hair: 'జుట్టు, గోళ్లు కత్తిరించడం',
+      },
+    },
+    hi: {
+      offerTitle: 'क्या अर्पित करें', avoidTitle: 'आज किन बातों से बचें', avoidTitleOn: 'उस दिन किन बातों से बचें', alsoTitle: 'आज यह भी', alsoTitleOn: 'उस दिन यह भी',
+      ekadashiTitle: '{name} एकादशी 🙏',
+      ekadashiNames: { kamada: 'कामदा', mohini: 'मोहिनी', nirjala: 'निर्जला', devshayani: 'देवशयनी', shravana_putrada: 'श्रावण पुत्रदा', parivartini: 'परिवर्तिनी', papankusha: 'पापांकुशा', prabodhini: 'प्रबोधिनी (देवउठनी)', mokshada: 'मोक्षदा', pausha_putrada: 'पौष पुत्रदा', jaya: 'जया', amalaki: 'आमलकी', varuthini: 'वरूथिनी', apara: 'अपरा', yogini: 'योगिनी', kamika: 'कामिका', aja: 'अजा', indira: 'इंदिरा', rama: 'रमा', utpanna: 'उत्पन्ना', saphala: 'सफला', shattila: 'षटतिला', vijaya: 'विजया', papamochani: 'पापमोचनी' },
+      ekadashiNotes: {
+        utpanna: 'परंपरा के अनुसार इसी दिन एकादशी देवी प्रकट हुई थीं, इसलिए कई लोग एकादशी व्रत उत्पन्ना एकादशी से शुरू करते हैं।',
+        mokshada: 'यह दिन गीता जयंती भी है, जब श्रीकृष्ण ने भगवद्गीता का उपदेश दिया; कुछ श्लोक पढ़ना सरल पालन है।',
+        nirjala: 'कुछ लोग बिना जल के व्रत रखते हैं; ऐसा तभी करें जब यह आपके स्वास्थ्य के लिए सुरक्षित हो।',
+        devshayani: 'परंपरा के अनुसार आज से भगवान विष्णु चार महीने की योगनिद्रा में जाते हैं और चातुर्मास शुरू होता है।',
+        prabodhini: 'परंपरा के अनुसार आज भगवान विष्णु योगनिद्रा से जागते हैं और चातुर्मास समाप्त होता है; तुलसी पूजा की जाती है।',
+        jaya: 'तेलुगु परंपरा में इसे भीष्म एकादशी भी कहते हैं, जो भीष्म द्वारा बताए विष्णु सहस्रनाम से जुड़ी है।',
+        amalaki: 'इस एकादशी पर आंवले के पेड़ की पूजा की परंपरा है।',
+        shattila: 'इस एकादशी पर स्नान, अर्पण और दान में तिल का उपयोग पारंपरिक है।',
+      },
+      titles: {
+        vaikunta_ekadashi: 'वैकुंठ एकादशी 🙏', kshirabdhi_dwadashi: 'क्षीराब्धि द्वादशी 🪔', kalabhairava_jayanti: 'काल भैरव जयंती 🔱',
+        datta_jayanti: 'दत्त जयंती 🙏', subrahmanya_shashthi: 'सुब्रह्मण्य षष्ठी 🦚', naga_chaturthi: 'नाग चतुर्थी 🐍',
+        sankashti_chaturthi: 'संकष्टी चतुर्थी 🌙', kalashtami: 'कालाष्टमी 🔱', karthika_monday: 'कार्तिक सोमवार 🔱',
+      },
+      importance: {
+        vaikunta_ekadashi: 'धनुर्मास की एकादशी वैकुंठ एकादशी के रूप में मनाई जाती है। परंपरा के अनुसार आज वैकुंठ के द्वार खुलते हैं और मंदिरों में उत्तर द्वार दर्शन होता है।',
+        kshirabdhi_dwadashi: 'कार्तिक शुक्ल द्वादशी को भगवान विष्णु लक्ष्मी के साथ क्षीरसागर से लौटते हैं, ऐसी मान्यता है। शाम को तुलसी और आंवले की साथ पूजा कर दीप जलाए जाते हैं।',
+        kalabhairava_jayanti: 'कार्तिक कृष्ण अष्टमी को शिव के उग्र रक्षक रूप, काल के स्वामी काल भैरव का प्राकट्य दिवस माना जाता है।',
+        datta_jayanti: 'मार्गशीर्ष पूर्णिमा को ब्रह्मा, विष्णु और महेश के संयुक्त रूप, आदिगुरु भगवान दत्तात्रेय की जयंती मनाई जाती है।',
+        subrahmanya_shashthi: 'मार्गशीर्ष शुक्ल षष्ठी भगवान सुब्रह्मण्य (कार्तिकेय) को समर्पित है। कई लोग व्रत रखकर उनके मंदिर जाते हैं।',
+        naga_chaturthi: 'तेलुगु परंपरा में कार्तिक शुक्ल चतुर्थी नाग चतुर्थी है। बच्चों के कल्याण के लिए नाग देवताओं से प्रार्थना की जाती है।',
+        sankashti_chaturthi: 'कृष्ण चतुर्थी संकष्टी है, विघ्नहर्ता गणेश को समर्पित। चंद्र दर्शन के बाद व्रत खोलने की परंपरा है।',
+        kalashtami: 'हर कृष्ण अष्टमी कालाष्टमी है, जो काल भैरव को समर्पित है; रात में प्रार्थना की परंपरा है।',
+        karthika_monday: 'कार्तिक मास के सोमवार शिव पूजा के लिए विशेष पवित्र माने जाते हैं। दीप, अभिषेक और हल्का व्रत पारंपरिक है।',
+      },
+      actions: {
+        vishnu_sahasranama: 'विष्णु सहस्रनाम पढ़ें या सुनें।', uttara_dwara: 'हो सके तो विष्णु मंदिर में उत्तर द्वार दर्शन करें।',
+        tulsi_amla_puja: 'शाम को तुलसी के पास आंवले की टहनी रखकर पूजा करें और चारों ओर दीप जलाएँ।', feed_dogs: 'किसी कुत्ते या भूखे जानवर को भोजन दें; कुत्ते को भैरव का वाहन माना जाता है।',
+        anthill_milk: 'पारिवारिक परंपरा के अनुसार बांबी या नाग प्रतिमा के पास प्रार्थना करें; किसी साँप को नुकसान न पहुँचाएँ।', satyanarayana: 'यदि परिवार में परंपरा हो तो पूर्णिमा पर सत्यनारायण व्रत या कथा कर सकते हैं।',
+        ancestors_tarpana: 'अपने पूर्वजों को याद करें; परंपरा हो तो उनके नाम से तर्पण या अन्नदान करें।', moon_darshan: 'चंद्रोदय के बाद गणेश पूजा करें और चंद्र दर्शन के बाद व्रत खोलें।',
+        deepam_365: '365 बत्तियों (या जितनी हो सकें) वाला दीप जलाएँ — इसे पूरे वर्ष के दीपदान के समान माना जाता है।', yama_deepam: 'शाम को घर के बाहर दक्षिण दिशा की ओर एक दीप (यम दीप) जलाएँ।',
+      },
+      offers: {
+        bilva: 'बेलपत्र', milk_water: 'अभिषेक के लिए जल या दूध', tulsi: 'तुलसी दल', fruits: 'फल और फूल',
+        amla_lamp: 'आंवले पर रखा दीप', mustard_lamp: 'सरसों या तिल के तेल का दीप', sesame: 'काले तिल और जल',
+        durva: 'दूर्वा घास', modak: 'मोदक या लड्डू', surya_arghya: 'उगते सूर्य को अर्घ्य (जल)', ghee_lamp: 'घी का दीप',
+      },
+      avoids: {
+        avoid_nonveg: 'मांसाहार और शराब', avoid_quarrel: 'झगड़ा और कठोर शब्द', avoid_tulsi_shiva: 'शिव को तुलसी चढ़ाना (बेलपत्र चढ़ाते हैं)',
+        avoid_rice: 'व्रत रखें तो चावल और अनाज खाना', avoid_day_sleep: 'दिन में सोना', avoid_harm_animals: 'जानवरों को चोट पहुँचाना या भगाना',
+        avoid_digging: 'मिट्टी खोदना या हल चलाना', avoid_new_start: 'आज नया काम शुरू करना', avoid_tulsi_ganesha: 'गणेश को तुलसी चढ़ाना',
+        avoid_cut_hair: 'बाल या नाखून काटना',
+      },
+    },
+  };
+  for (const [language, more] of Object.entries(SPECIAL_MORE)) {
+    const copy = SPECIAL_COPY[language];
+    for (const [name, value] of Object.entries(more)) {
+      copy[name] = value && typeof value === 'object' && copy[name] && typeof copy[name] === 'object' ? { ...copy[name], ...value } : value;
+    }
+  }
+  // Offerings and things to avoid for calendar festivals, by the festival's kind.
+  const FESTIVAL_KIND_EXTRAS = {
+    shiva: [['bilva', 'milk_water'], ['avoid_nonveg', 'avoid_quarrel', 'avoid_tulsi_shiva']],
+    vishnu: [['tulsi', 'fruits'], ['avoid_nonveg', 'avoid_quarrel']],
+    devi: [['fruits', 'ghee_lamp'], ['avoid_nonveg', 'avoid_quarrel']],
+    hanuman: [['fruits'], ['avoid_nonveg', 'avoid_quarrel']],
+    ganesha: [['durva', 'modak'], ['avoid_tulsi_ganesha', 'avoid_quarrel']],
+    surya: [['surya_arghya'], ['avoid_nonveg', 'avoid_quarrel']],
+    prosperity: [['ghee_lamp', 'fruits'], ['avoid_quarrel']],
+    new_year: [['fruits'], ['avoid_quarrel']], guru: [['fruits'], ['avoid_quarrel']],
+    nature: [['milk_water'], ['avoid_digging', 'avoid_harm_animals']],
+  };
+  const FESTIVAL_ACTION_EXTRAS = { karthika_purnima: ['deepam_365'], dhanteras: ['yama_deepam'] };
   // Festival dates already come from the calculated lunar calendar.  These profiles add a
   // suitable deity/mantra and a small set of safe, optional practices without inventing a prediction.
   const FESTIVAL_SPECIALS = {
@@ -340,8 +510,11 @@
   function translatedSpecial(raw) {
     if (!raw || !SPECIAL_COPY.en.titles[raw.key]) return null;
     const copy = specialText();
-    return { ...raw, title: (copy.titles && copy.titles[raw.key]) || SPECIAL_COPY.en.titles[raw.key],
-      importance: (copy.importance && copy.importance[raw.key]) || SPECIAL_COPY.en.importance[raw.key] };
+    const name = raw.key === 'ekadashi' && raw.name_key && ((copy.ekadashiNames || {})[raw.name_key] || SPECIAL_COPY.en.ekadashiNames[raw.name_key]);
+    const note = raw.name_key && ((copy.ekadashiNotes || {})[raw.name_key] || SPECIAL_COPY.en.ekadashiNotes[raw.name_key]);
+    const importance = (copy.importance && copy.importance[raw.key]) || SPECIAL_COPY.en.importance[raw.key];
+    return { ...raw, title: name ? fill(copy.ekadashiTitle, { name }) : (copy.titles && copy.titles[raw.key]) || SPECIAL_COPY.en.titles[raw.key],
+      importance: note ? `${importance} ${note}` : importance };
   }
   function translatedFestivalSpecial(event, base, day) {
     const profile = event && FESTIVAL_SPECIALS[event.key];
@@ -352,7 +525,11 @@
     return { ...(base || {}), key: `festival:${event.key}`, festival_key: event.key, is_special: true,
       deity: kind, mantra_index: mantraIndex === null ? (base ? base.mantra_index : day && day.date ? weekdayOf(day.date) : new Date().getDay()) : mantraIndex,
       chant_count: 108, timing_key: timingKey, timing: day && day.timings && day.timings[timingKey] || null,
-      action_keys: actions, source: 'calculated_festival_calendar', title: `${name} ✨`, importance: fill(importance, { name }) };
+      action_keys: [...(FESTIVAL_ACTION_EXTRAS[event.key] || []), ...actions],
+      offer_keys: (FESTIVAL_KIND_EXTRAS[kind] || [[]])[0], avoid_keys: (FESTIVAL_KIND_EXTRAS[kind] || [[], []])[1],
+      // The day's own observance (an Ekadashi, Karthika Monday...) is still worth naming under the festival.
+      also_keys: base ? [...(base.is_special && !['purnima', 'amavasya'].includes(base.key) ? [base.key] : []), ...(base.also_keys || [])] : [],
+      source: 'calculated_festival_calendar', title: `${name} ✨`, importance: fill(importance, { name }) };
   }
   const weekdayOf = iso => new Date(`${iso}T12:00:00Z`).getUTCDay();
   // Festivals already known on this device: the next few months from Home plus the month on screen.
@@ -427,6 +604,17 @@
     const actionTitle = el('h3', 'special-actions-title', otherDay ? specialCopy.whatOn : specialCopy.what), actions = el('ul', 'special-actions');
     for (const key of special.action_keys || []) actions.appendChild(el('li', null, (specialCopy.actions && specialCopy.actions[key]) || SPECIAL_COPY.en.actions[key] || key));
     guide.append(actionTitle, actions);
+    const list = (title, keys, table, cls) => {
+      const items = (keys || []).map(key => (specialCopy[table] && specialCopy[table][key]) || SPECIAL_COPY.en[table][key]).filter(Boolean);
+      if (!items.length) return;
+      const box = el('ul', `special-actions ${cls}`);
+      for (const text of items) box.appendChild(el('li', null, text));
+      guide.append(el('h3', 'special-actions-title', title), box);
+    };
+    list(specialCopy.offerTitle, special.offer_keys, 'offers', 'special-offers');
+    list(otherDay ? specialCopy.avoidTitleOn : specialCopy.avoidTitle, special.avoid_keys, 'avoids', 'special-avoid');
+    const also = (special.also_keys || []).map(key => (specialCopy.titles && specialCopy.titles[key]) || SPECIAL_COPY.en.titles[key]).filter(Boolean);
+    if (also.length) guide.appendChild(el('p', 'special-also', `✨ ${otherDay ? specialCopy.alsoTitleOn : specialCopy.alsoTitle}: ${also.join(' · ')}`));
     const timeName = (specialCopy.timingNames && specialCopy.timingNames[special.timing_key]) || SPECIAL_COPY.en.timingNames[special.timing_key];
     const timing = special.timing && special.timing.length === 2 ? `${clock(special.timing[0], iso)}–${clock(special.timing[1], iso)}` : '';
     if (timeName) guide.appendChild(el('p', 'special-timing', `⏰ ${specialCopy.timing}: ${timeName}${timing ? ` · ${timing}` : ''}`));
