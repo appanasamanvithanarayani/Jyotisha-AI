@@ -239,6 +239,7 @@ def day_panchang(root: Path, iso_date: str, place_query: str) -> dict:
         next_week_lunar["lunar_month"] if next_week_lunar else None,
         with_times("tithi"),
         timings,
+        int(sun_longitude // 30.0) + 1,
     )
     return {
         "status": "experimental_sunrise_day",
