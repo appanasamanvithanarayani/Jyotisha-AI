@@ -189,7 +189,443 @@
     return cards;
   }
 
-  const api = { TIMING_COPY, daySections, DOSHA_COPY, doshaCards, fill, pick };
+
+  /* ---------------- The Tools hub ---------------- */
+  const HUB_COPY = {
+    en: { title: 'Puja & Tools', intro: 'Sankalp, mantras, remedies and more, in one place.', back: '‹ All tools', needKundli: 'This needs your Kundli. Make it once and it is saved.', makeKundli: 'Make my Kundli', copy: 'Copy', copied: 'Copied', share: 'Share', loading: 'Loading the Panchang…', failed: 'Could not load the Panchang. Check the connection and try again.', retry: 'Try again',
+      groups: { puja: 'Puja and mantra', chart: 'From your chart', numbers: 'Numbers', fun: 'Just for fun' } },
+    te: { title: 'పూజ & ఉపకరణాలు', intro: 'సంకల్పం, మంత్రాలు, పరిహారాలు అన్నీ ఒకే చోట.', back: '‹ అన్ని ఉపకరణాలు', needKundli: 'దీనికి మీ జాతకం కావాలి. ఒక్కసారి వేస్తే దాచి ఉంచుతాం.', makeKundli: 'నా జాతకం వేయండి', copy: 'కాపీ', copied: 'కాపీ అయింది', share: 'షేర్', loading: 'పంచాంగం తెస్తున్నాం…', failed: 'పంచాంగం రాలేదు. నెట్ చూసి మళ్లీ ప్రయత్నించండి.', retry: 'మళ్లీ ప్రయత్నించండి',
+      groups: { puja: 'పూజ, మంత్రం', chart: 'మీ జాతకం నుంచి', numbers: 'సంఖ్యలు', fun: 'సరదాకి' } },
+    hi: { title: 'पूजा और उपकरण', intro: 'संकल्प, मंत्र, उपाय और बहुत कुछ, एक ही जगह।', back: '‹ सभी उपकरण', needKundli: 'इसके लिए आपकी कुंडली चाहिए। एक बार बना लें, सहेज कर रखेंगे।', makeKundli: 'मेरी कुंडली बनाएँ', copy: 'कॉपी', copied: 'कॉपी हो गया', share: 'शेयर', loading: 'पंचांग ला रहे हैं…', failed: 'पंचांग नहीं आया। इंटरनेट देखकर फिर कोशिश करें।', retry: 'फिर कोशिश करें',
+      groups: { puja: 'पूजा और मंत्र', chart: 'आपकी कुंडली से', numbers: 'अंक', fun: 'मनोरंजन के लिए' } },
+  };
+  const TOOL_LIST = [];   // { key, group, icon, title: {en,te,hi}, sub: {en,te,hi}, render(host, ctx) }
+  const hubState = { tool: null };
+  function tool(def) { TOOL_LIST.push(def); return def; }
+  function toolTitle(def, lang) { return def.title[lang] || def.title.en; }
+
+  function renderHub(host, ctx) {
+    const copy = pick(HUB_COPY, ctx.lang), el = ctx.el;
+    host.replaceChildren();
+    const current = TOOL_LIST.find(def => def.key === hubState.tool);
+    if (current) {
+      const back = el('button', 'cute-btn soft tool-back', copy.back); back.type = 'button';
+      back.addEventListener('click', () => { hubState.tool = null; renderHub(host, ctx); });
+      const panel = el('section', `tool-panel tool-${current.key}`);
+      panel.append(el('h2', 'tool-title', `${current.icon} ${toolTitle(current, ctx.lang)}`));
+      host.append(back, panel);
+      try { current.render(panel, { ...ctx, copy, rerender: () => renderHub(host, ctx) }); } catch (error) { panel.appendChild(el('p', 'muted-note', copy.failed)); }
+      return;
+    }
+    host.append(el('h2', 'tool-hub-title', `🧰 ${copy.title}`), el('p', 'muted-note', copy.intro));
+    for (const group of Object.keys(copy.groups)) {
+      const defs = TOOL_LIST.filter(def => def.group === group);
+      if (!defs.length) continue;
+      const box = el('section', 'tool-group'), grid = el('div', 'tool-grid-list');
+      for (const def of defs) {
+        const button = el('button', 'tool-tile'); button.type = 'button';
+        button.dataset.tool = def.key;
+        button.append(el('span', 'tool-ic', def.icon), el('b', null, toolTitle(def, ctx.lang)), el('small', null, def.sub[ctx.lang] || def.sub.en));
+        button.addEventListener('click', () => { hubState.tool = def.key; renderHub(host, ctx); if (ctx.onOpen) ctx.onOpen(def.key); });
+        grid.appendChild(button);
+      }
+      box.append(el('h3', 'home-h', copy.groups[group]), grid);
+      host.appendChild(box);
+    }
+  }
+  function openTool(key) { hubState.tool = TOOL_LIST.some(def => def.key === key) ? key : null; }
+  const needKundli = (host, ctx) => {
+    const box = ctx.el('div', 'tool-need');
+    const go = ctx.el('button', 'cute-btn', ctx.copy.makeKundli); go.type = 'button';
+    go.addEventListener('click', () => ctx.openKundli && ctx.openKundli());
+    box.append(ctx.el('p', null, ctx.copy.needKundli), go);
+    host.appendChild(box);
+  };
+  const shareRow = (host, ctx, title, text) => {
+    const row = ctx.el('div', 'tool-actions');
+    const copyBtn = ctx.el('button', 'cute-btn soft', `📋 ${ctx.copy.copy}`); copyBtn.type = 'button';
+    copyBtn.addEventListener('click', () => {
+      try { root.navigator.clipboard.writeText(text); copyBtn.textContent = `✅ ${ctx.copy.copied}`; } catch (_error) { /* not allowed here */ }
+    });
+    const share = ctx.el('button', 'cute-btn soft', `📤 ${ctx.copy.share}`); share.type = 'button';
+    share.addEventListener('click', () => ctx.shareText && ctx.shareText(title, text));
+    row.append(copyBtn, share);
+    host.appendChild(row);
+  };
+  const field = (ctx, label, input) => { const box = ctx.el('label', 'tool-field'); box.append(ctx.el('span', null, label), input); return box; };
+  const input = (ctx, type, value, placeholder) => { const node = ctx.el('input'); node.type = type; node.value = value || ''; if (placeholder) node.placeholder = placeholder; return node; };
+  const select = (ctx, options, value) => {
+    const node = ctx.el('select');
+    for (const [key, label] of options) { const option = ctx.el('option', null, label); option.value = key; if (key === value) option.selected = true; node.appendChild(option); }
+    node.value = value;
+    return node;
+  };
+  const list = (ctx, items, className = 'tool-list') => { const ul = ctx.el('ul', className); for (const item of items) if (item) ul.appendChild(ctx.el('li', null, item)); return ul; };
+
+  /* ---------------- Sankalp ---------------- */
+  // Three scripts: Telugu, Devanagari and plain Roman. Sanskrit forms, not the everyday names.
+  const SANKALP = {
+    te: {
+      text: 'మమోపాత్త సమస్త దురితక్షయ ద్వారా శ్రీ పరమేశ్వర ప్రీత్యర్థం, శుభే శోభనే ముహూర్తే, శ్రీ మహావిష్ణోరాజ్ఞయా ప్రవర్తమానస్య అద్య బ్రహ్మణః ద్వితీయ పరార్ధే, శ్వేతవరాహ కల్పే, వైవస్వత మన్వంతరే, కలియుగే ప్రథమ పాదే, జంబూద్వీపే, భరతవర్షే, భరతఖండే, {place} ప్రదేశే, అస్మిన్ వర్తమాన వ్యావహారిక చాంద్రమానేన శ్రీ {samvatsara} నామ సంవత్సరే, {ayana}, {ritu} ఋతౌ, {masa}{paksha} పక్షే, {tithi} తిథౌ, {vasara} వాసరే, {nakshatra} నక్షత్రే, శుభ యోగే, శుభ కరణే, ఏవంగుణ విశేషణ విశిష్టాయాం శుభతిథౌ, శ్రీమాన్ {gotra} గోత్రః {name} నామధేయః {wife}మమ సకుటుంబస్య క్షేమ స్థైర్య విజయ అభయ ఆయురారోగ్య ఐశ్వర్యాభివృద్ధ్యర్థం, ధర్మార్థ కామ మోక్ష చతుర్విధ ఫల పురుషార్థ సిద్ధ్యర్థం, ఇష్ట కామ్యార్థ సిద్ధ్యర్థం, శ్రీ {deity} ప్రీత్యర్థం, యావచ్ఛక్తి ధ్యాన ఆవాహనాది షోడశోపచార పూజాం కరిష్యే॥',
+      masa: '{name} మాసే, ', wife: 'ధర్మపత్నీ సమేతః ', gotra: '(గోత్రం)', name: '(పేరు)',
+      ayana: ['ఉత్తరాయణే', 'దక్షిణాయనే'], ritu: ['వసంత', 'గ్రీష్మ', 'వర్ష', 'శరద్', 'హేమంత', 'శిశిర'], paksha: { shukla: 'శుక్ల', krishna: 'కృష్ణ' },
+      vasara: ['భాను', 'ఇందు', 'భౌమ', 'సౌమ్య', 'గురు', 'భృగు', 'స్థిర'],
+      months: ['చైత్ర', 'వైశాఖ', 'జ్యేష్ఠ', 'ఆషాఢ', 'శ్రావణ', 'భాద్రపద', 'ఆశ్వయుజ', 'కార్తీక', 'మార్గశిర', 'పుష్య', 'మాఘ', 'ఫాల్గుణ'],
+      tithi: ['ప్రతిపత్', 'ద్వితీయ', 'తృతీయ', 'చతుర్థి', 'పంచమి', 'షష్ఠి', 'సప్తమి', 'అష్టమి', 'నవమి', 'దశమి', 'ఏకాదశి', 'ద్వాదశి', 'త్రయోదశి', 'చతుర్దశి', 'పూర్ణిమా', 'అమావాస్యా'],
+      nakshatra: ['అశ్వినీ', 'భరణీ', 'కృత్తికా', 'రోహిణీ', 'మృగశిర', 'ఆర్ద్రా', 'పునర్వసు', 'పుష్య', 'ఆశ్లేషా', 'మఘా', 'పూర్వఫల్గునీ', 'ఉత్తరఫల్గునీ', 'హస్త', 'చిత్రా', 'స్వాతీ', 'విశాఖా', 'అనూరాధా', 'జ్యేష్ఠా', 'మూలా', 'పూర్వాషాఢా', 'ఉత్తరాషాఢా', 'శ్రవణ', 'ధనిష్ఠా', 'శతభిషక్', 'పూర్వాభాద్ర', 'ఉత్తరాభాద్ర', 'రేవతీ'],
+      deity: { ganesha: 'మహాగణపతి', shiva: 'పరమేశ్వర', vishnu: 'మహావిష్ణు', lakshmi: 'మహాలక్ష్మీ', venkateswara: 'వేంకటేశ్వర స్వామి', durga: 'దుర్గా పరమేశ్వరీ', hanuman: 'ఆంజనేయ స్వామి', subrahmanya: 'సుబ్రహ్మణ్య స్వామి', satyanarayana: 'సత్యనారాయణ స్వామి', navagraha: 'నవగ్రహ దేవతా' },
+    },
+    sa: {
+      text: 'ममोपात्त समस्त दुरितक्षय द्वारा श्री परमेश्वर प्रीत्यर्थं, शुभे शोभने मुहूर्ते, श्री महाविष्णोराज्ञया प्रवर्तमानस्य अद्य ब्रह्मणः द्वितीय परार्धे, श्वेतवराह कल्पे, वैवस्वत मन्वन्तरे, कलियुगे प्रथम चरणे, जम्बूद्वीपे, भरतवर्षे, भरतखण्डे, {place} प्रदेशे, अस्मिन् वर्तमाने व्यावहारिक चान्द्रमानेन श्री {samvatsara} नाम संवत्सरे, {ayana}, {ritu} ऋतौ, {masa}{paksha} पक्षे, {tithi} तिथौ, {vasara} वासरे, {nakshatra} नक्षत्रे, शुभ योगे, शुभ करणे, एवं गुण विशेषण विशिष्टायां शुभतिथौ, {gotra} गोत्रः {name} नामधेयः {wife}मम सकुटुम्बस्य क्षेम स्थैर्य विजय अभय आयुरारोग्य ऐश्वर्याभिवृद्ध्यर्थं, धर्मार्थ काम मोक्ष चतुर्विध फल पुरुषार्थ सिद्ध्यर्थं, इष्ट काम्यार्थ सिद्ध्यर्थं, श्री {deity} प्रीत्यर्थं यथाशक्ति ध्यान आवाहनादि षोडशोपचार पूजां करिष्ये॥',
+      masa: '{name} मासे, ', wife: 'धर्मपत्नी समेतः ', gotra: '(गोत्र)', name: '(नाम)',
+      ayana: ['उत्तरायणे', 'दक्षिणायने'], ritu: ['वसन्त', 'ग्रीष्म', 'वर्षा', 'शरद्', 'हेमन्त', 'शिशिर'], paksha: { shukla: 'शुक्ल', krishna: 'कृष्ण' },
+      vasara: ['भानु', 'इन्दु', 'भौम', 'सौम्य', 'गुरु', 'भृगु', 'स्थिर'],
+      months: ['चैत्र', 'वैशाख', 'ज्येष्ठ', 'आषाढ', 'श्रावण', 'भाद्रपद', 'आश्विन', 'कार्तिक', 'मार्गशीर्ष', 'पौष', 'माघ', 'फाल्गुन'],
+      tithi: ['प्रतिपत्', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'अष्टमी', 'नवमी', 'दशमी', 'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी', 'पूर्णिमा', 'अमावास्या'],
+      nakshatra: ['अश्विनी', 'भरणी', 'कृत्तिका', 'रोहिणी', 'मृगशिरा', 'आर्द्रा', 'पुनर्वसु', 'पुष्य', 'आश्लेषा', 'मघा', 'पूर्वफाल्गुनी', 'उत्तरफाल्गुनी', 'हस्त', 'चित्रा', 'स्वाती', 'विशाखा', 'अनुराधा', 'ज्येष्ठा', 'मूल', 'पूर्वाषाढा', 'उत्तराषाढा', 'श्रवण', 'धनिष्ठा', 'शतभिषक्', 'पूर्वभाद्रपदा', 'उत्तरभाद्रपदा', 'रेवती'],
+      deity: { ganesha: 'महागणपति', shiva: 'परमेश्वर', vishnu: 'महाविष्णु', lakshmi: 'महालक्ष्मी', venkateswara: 'वेङ्कटेश्वर स्वामी', durga: 'दुर्गा परमेश्वरी', hanuman: 'हनुमत्', subrahmanya: 'सुब्रह्मण्य स्वामी', satyanarayana: 'सत्यनारायण स्वामी', navagraha: 'नवग्रह देवता' },
+    },
+    en: {
+      text: 'Mamopatta samasta duritakshaya dvara Shri Parameshvara prityartham, shubhe shobhane muhurte, Shri Mahavishnor ajnaya pravartamanasya adya Brahmanah dvitiya parardhe, Shvetavaraha kalpe, Vaivasvata manvantare, Kaliyuge prathama pade, Jambudvipe, Bharatavarshe, Bharatakhande, {place} pradeshe, asmin vartamane vyavaharika chandramanena Shri {samvatsara} nama samvatsare, {ayana}, {ritu} ritau, {masa}{paksha} pakshe, {tithi} tithau, {vasara} vasare, {nakshatra} nakshatre, shubha yoge, shubha karane, evam guna visheshana vishishtayam shubha tithau, {gotra} gotrah {name} namadheyah {wife}mama sakutumbasya kshema sthairya vijaya abhaya ayurarogya aishvaryabhivriddhyartham, dharmartha kama moksha chaturvidha phala purushartha siddhyartham, ishta kamyartha siddhyartham, Shri {deity} prityartham yathashakti dhyana avahanadi shodashopachara pujam karishye.',
+      masa: '{name} mase, ', wife: 'dharmapatni sametah ', gotra: '(gotra)', name: '(name)',
+      ayana: ['Uttarayane', 'Dakshinayane'], ritu: ['Vasanta', 'Grishma', 'Varsha', 'Sharad', 'Hemanta', 'Shishira'], paksha: { shukla: 'Shukla', krishna: 'Krishna' },
+      vasara: ['Bhanu', 'Indu', 'Bhauma', 'Saumya', 'Guru', 'Bhrigu', 'Sthira'],
+      months: ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 'Shravana', 'Bhadrapada', 'Ashvayuja', 'Kartika', 'Margashira', 'Pushya', 'Magha', 'Phalguna'],
+      tithi: ['Pratipat', 'Dvitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dvadashi', 'Trayodashi', 'Chaturdashi', 'Purnima', 'Amavasya'],
+      nakshatra: ['Ashvini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purvaphalguni', 'Uttaraphalguni', 'Hasta', 'Chitra', 'Svati', 'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'Purvashadha', 'Uttarashadha', 'Shravana', 'Dhanishtha', 'Shatabhishak', 'Purvabhadra', 'Uttarabhadra', 'Revati'],
+      deity: { ganesha: 'Mahaganapati', shiva: 'Parameshvara', vishnu: 'Mahavishnu', lakshmi: 'Mahalakshmi', venkateswara: 'Venkateshvara Svami', durga: 'Durga Parameshvari', hanuman: 'Hanumat', subrahmanya: 'Subrahmanya Svami', satyanarayana: 'Satyanarayana Svami', navagraha: 'Navagraha devata' },
+    },
+  };
+  const SANKALP_UI = {
+    en: { sub: 'Your puja sankalp, filled in for today', date: 'Date of the puja', time: 'Time of the puja', gotra: 'Gotra (optional)', name: 'Your name (optional)', deity: 'Puja for', wife: 'Doing the puja with my wife', script: 'Say it in',
+      scripts: { te: 'Telugu script', sa: 'Devanagari', en: 'English letters' }, make: 'Fill in my sankalp', how: 'How to take the sankalp',
+      steps: ['Sit facing east or north after your bath, with the lamp lit.', 'Take a little water, a few akshatas (rice with turmeric) and a flower in your right palm, and cover it with your left hand.', 'Say the sankalp slowly, word by word. Where it says gotra and name, say yours.', 'At "karishye", let the water and rice fall into the plate in front of the god. Then start the puja.'],
+      filled: 'Filled in for {place}, {date} at {time}: {tithi} tithi, {nakshatra} nakshatra.' },
+    te: { sub: 'ఈ రోజు పంచాంగంతో మీ పూజ సంకల్పం', date: 'పూజ తేదీ', time: 'పూజ సమయం', gotra: 'గోత్రం (ఐచ్ఛికం)', name: 'మీ పేరు (ఐచ్ఛికం)', deity: 'ఏ దేవుడి పూజ', wife: 'ధర్మపత్నితో కలిసి పూజ చేస్తున్నాను', script: 'ఏ లిపిలో',
+      scripts: { te: 'తెలుగు లిపి', sa: 'దేవనాగరి', en: 'ఇంగ్లీష్ అక్షరాలు' }, make: 'నా సంకల్పం తయారు చేయండి', how: 'సంకల్పం ఎలా చెప్పుకోవాలి',
+      steps: ['స్నానం చేసి, దీపం వెలిగించి, తూర్పు గానీ ఉత్తరం గానీ ముఖం పెట్టి కూర్చోండి.', 'కుడి అరచేతిలో కొంచెం నీళ్లు, కొన్ని అక్షింతలు, ఒక పువ్వు తీసుకుని ఎడమ చేత్తో మూయండి.', 'సంకల్పం నెమ్మదిగా, మాట మాటగా చెప్పండి. గోత్రం, పేరు దగ్గర మీవి చెప్పండి.', '"కరిష్యే" అనగానే నీళ్లు, అక్షింతలు దేవుడి ముందున్న పళ్లెంలో వదలండి. తర్వాత పూజ మొదలుపెట్టండి.'],
+      filled: '{place}, {date} {time} కి: {tithi} తిథి, {nakshatra} నక్షత్రం.' },
+    hi: { sub: 'आज के पंचांग से भरा आपका पूजा संकल्प', date: 'पूजा की तिथि', time: 'पूजा का समय', gotra: 'गोत्र (वैकल्पिक)', name: 'आपका नाम (वैकल्पिक)', deity: 'किसकी पूजा', wife: 'धर्मपत्नी के साथ पूजा कर रहा हूँ', script: 'किस लिपि में',
+      scripts: { te: 'तेलुगु लिपि', sa: 'देवनागरी', en: 'अंग्रेज़ी अक्षर' }, make: 'मेरा संकल्प भरें', how: 'संकल्प कैसे लें',
+      steps: ['नहाकर, दीया जलाकर पूर्व या उत्तर की ओर मुँह करके बैठिए।', 'दाहिनी हथेली में थोड़ा जल, कुछ अक्षत और एक फूल लीजिए और बाएँ हाथ से ढक लीजिए।', 'संकल्प धीरे-धीरे, शब्द-शब्द बोलिए। गोत्र और नाम की जगह अपना बोलिए।', '"करिष्ये" कहते ही जल और अक्षत भगवान के सामने की थाली में छोड़ दीजिए। फिर पूजा शुरू कीजिए।'],
+      filled: '{place}, {date} {time} के लिए: {tithi} तिथि, {nakshatra} नक्षत्र।' },
+  };
+  const segmentAt = (items, at) => (items || []).find(item => (!item.starts_at || item.starts_at <= at) && (!item.ends_at || at < item.ends_at)) || (items || [])[0] || null;
+  // The sankalp words for a day and time: { text, tithi, nakshatra } (indices are 1-based as the server sends them).
+  function sankalpText(day, options, names) {
+    const words = SANKALP[options.script] || SANKALP.en;
+    const at = `${day.date}T${options.time || '12:00'}`;
+    const tithi = segmentAt(day.tithi, at), star = segmentAt(day.nakshatra, at);
+    const tithiIndex = tithi ? tithi.index : 1, starIndex = star ? star.index : 1;
+    const paksha = tithiIndex <= 15 ? 'shukla' : 'krishna';
+    const tithiWord = tithiIndex === 15 ? words.tithi[14] : tithiIndex === 30 ? words.tithi[15] : words.tithi[(tithiIndex - 1) % 15];
+    const sun = Number(day.sun_rashi_index) || 1;
+    const uttarayana = [10, 11, 12, 1, 2, 3].includes(sun);
+    const ritu = day.lunar_month ? Math.floor((day.lunar_month - 1) / 2) : Math.floor(((sun % 12)) / 2);
+    const weekday = ((Number(day.weekday_index_sunday_first) || 1) - 1) % 7;
+    const scriptLang = options.script === 'te' ? 'te' : options.script === 'sa' ? 'hi' : 'en';
+    const samvatsara = day.samvatsara_index && names ? names.samvatsaraName(day.samvatsara_index, scriptLang) : '';
+    const text = fill(words.text, {
+      place: options.place || 'Bharata', samvatsara: samvatsara || '—', ayana: words.ayana[uttarayana ? 0 : 1], ritu: words.ritu[ritu],
+      masa: day.lunar_month ? fill(words.masa, { name: words.months[day.lunar_month - 1] }) : '', paksha: words.paksha[paksha],
+      tithi: tithiWord, vasara: words.vasara[weekday], nakshatra: words.nakshatra[starIndex - 1],
+      gotra: (options.gotra || '').trim() || words.gotra, name: (options.name || '').trim() || words.name,
+      wife: options.wife ? words.wife : '', deity: words.deity[options.deity] || words.deity.ganesha,
+    });
+    return { text, tithiIndex, starIndex };
+  }
+  tool({ key: 'sankalp', group: 'puja', icon: '🪔', title: { en: 'Sankalp mantra', te: 'పూజ సంకల్పం', hi: 'संकल्प मंत्र' }, sub: { en: SANKALP_UI.en.sub, te: SANKALP_UI.te.sub, hi: SANKALP_UI.hi.sub },
+    render(host, ctx) {
+      const ui = pick(SANKALP_UI, ctx.lang), el = ctx.el, saved = ctx.load('sankalp') || {};
+      const now = new Date(), pad = n => String(n).padStart(2, '0');
+      const dateIn = input(ctx, 'date', saved.date && saved.date >= ctx.todayIso ? saved.date : ctx.todayIso);
+      const timeIn = input(ctx, 'time', `${pad(now.getHours())}:${pad(now.getMinutes())}`);
+      const gotraIn = input(ctx, 'text', saved.gotra || ''), nameIn = input(ctx, 'text', saved.name || ctx.userName || '');
+      const deities = Object.keys(SANKALP.en.deity).map(key => [key, (ctx.lang === 'te' ? SANKALP.te : ctx.lang === 'hi' ? SANKALP.sa : SANKALP.en).deity[key]]);
+      const deityIn = select(ctx, deities, saved.deity || 'ganesha');
+      const scriptIn = select(ctx, Object.entries(ui.scripts), saved.script || (ctx.lang === 'te' ? 'te' : ctx.lang === 'en' ? 'en' : 'sa'));
+      const wifeIn = input(ctx, 'checkbox'); wifeIn.checked = !!saved.wife;
+      const wifeBox = el('label', 'tool-check'); wifeBox.append(wifeIn, el('span', null, ui.wife));
+      const go = el('button', 'cute-btn', `🪔 ${ui.make}`); go.type = 'button';
+      const out = el('div', 'tool-out');
+      const form = el('div', 'tool-form');
+      form.append(field(ctx, ui.date, dateIn), field(ctx, ui.time, timeIn), field(ctx, ui.gotra, gotraIn), field(ctx, ui.name, nameIn), field(ctx, ui.deity, deityIn), field(ctx, ui.script, scriptIn), wifeBox, go);
+      host.append(el('p', 'muted-note', ui.sub), form, out);
+      const show = async () => {
+        const options = { date: dateIn.value || ctx.todayIso, time: timeIn.value || '12:00', gotra: gotraIn.value, name: nameIn.value, deity: deityIn.value, script: scriptIn.value, wife: !!wifeIn.checked };
+        ctx.save('sankalp', { gotra: options.gotra, name: options.name, deity: options.deity, script: options.script, wife: options.wife });
+        out.replaceChildren(el('p', 'muted-note', ctx.copy.loading));
+        let day = null;
+        try { day = await ctx.fetchDay(options.date); } catch (_error) { day = null; }
+        if (!day) { out.replaceChildren(el('p', 'muted-note', ctx.copy.failed)); return; }
+        const place = String(day.place || ctx.city || '').split(',')[0];
+        const result = sankalpText(day, { ...options, place }, ctx.names);
+        const block = el('blockquote', `sankalp-text script-${options.script}`, result.text);
+        const filled = fill(ui.filled, { place, date: ctx.formatDate(options.date), time: options.time, tithi: ctx.names.tithiName(result.tithiIndex, ctx.lang) || '', nakshatra: ctx.names.nakshatraName(result.starIndex, ctx.lang) || '' });
+        out.replaceChildren(el('p', 'tool-filled', filled), block);
+        shareRow(out, ctx, toolTitle(TOOL_LIST.find(d => d.key === 'sankalp'), ctx.lang), result.text);
+        out.append(el('h4', null, ui.how), list(ctx, ui.steps, 'tool-steps'));
+      };
+      go.addEventListener('click', () => { void show(); });
+      void show();
+    } });
+
+  /* ---------------- Beej mantras with a counter ---------------- */
+  const BEEJ = [
+    { key: 'Sun', sa: 'ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः', te: 'ఓం హ్రాం హ్రీం హ్రౌం సః సూర్యాయ నమః', en: 'Om Hraam Hreem Hraum Sah Suryaya Namah', count: 7000, day: 0 },
+    { key: 'Moon', sa: 'ॐ श्रां श्रीं श्रौं सः चन्द्रमसे नमः', te: 'ఓం శ్రాం శ్రీం శ్రౌం సః చంద్రమసే నమః', en: 'Om Shraam Shreem Shraum Sah Chandramase Namah', count: 11000, day: 1 },
+    { key: 'Mars', sa: 'ॐ क्रां क्रीं क्रौं सः भौमाय नमः', te: 'ఓం క్రాం క్రీం క్రౌం సః భౌమాయ నమః', en: 'Om Kraam Kreem Kraum Sah Bhaumaya Namah', count: 10000, day: 2 },
+    { key: 'Mercury', sa: 'ॐ ब्रां ब्रीं ब्रौं सः बुधाय नमः', te: 'ఓం బ్రాం బ్రీం బ్రౌం సః బుధాయ నమః', en: 'Om Braam Breem Braum Sah Budhaya Namah', count: 9000, day: 3 },
+    { key: 'Jupiter', sa: 'ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः', te: 'ఓం గ్రాం గ్రీం గ్రౌం సః గురవే నమః', en: 'Om Graam Greem Graum Sah Gurave Namah', count: 19000, day: 4 },
+    { key: 'Venus', sa: 'ॐ द्रां द्रीं द्रौं सः शुक्राय नमः', te: 'ఓం ద్రాం ద్రీం ద్రౌం సః శుక్రాయ నమః', en: 'Om Draam Dreem Draum Sah Shukraya Namah', count: 16000, day: 5 },
+    { key: 'Saturn', sa: 'ॐ प्रां प्रीं प्रौं सः शनैश्चराय नमः', te: 'ఓం ప్రాం ప్రీం ప్రౌం సః శనైశ్చరాయ నమః', en: 'Om Praam Preem Praum Sah Shanaishcharaya Namah', count: 23000, day: 6 },
+    { key: 'Rahu', sa: 'ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः', te: 'ఓం భ్రాం భ్రీం భ్రౌం సః రాహవే నమః', en: 'Om Bhraam Bhreem Bhraum Sah Rahave Namah', count: 18000, day: 6 },
+    { key: 'Ketu', sa: 'ॐ स्रां स्रीं स्रौं सः केतवे नमः', te: 'ఓం స్రాం స్రీం స్రౌం సః కేతవే నమః', en: 'Om Sraam Sreem Sraum Sah Ketave Namah', count: 17000, day: 2 },
+    { key: 'ganesha', sa: 'ॐ गं गणपतये नमः', te: 'ఓం గం గణపతయే నమః', en: 'Om Gam Ganapataye Namah', count: 108, day: 3 },
+    { key: 'lakshmi', sa: 'ॐ श्रीं महालक्ष्म्यै नमः', te: 'ఓం శ్రీం మహాలక్ష్మ్యై నమః', en: 'Om Shreem Mahalakshmyai Namah', count: 108, day: 5 },
+    { key: 'saraswati', sa: 'ॐ ऐं सरस्वत्यै नमः', te: 'ఓం ఐం సరస్వత్యై నమః', en: 'Om Aim Sarasvatyai Namah', count: 108, day: 4 },
+    { key: 'durga', sa: 'ॐ दुं दुर्गायै नमः', te: 'ఓం దుం దుర్గాయై నమః', en: 'Om Dum Durgayai Namah', count: 108, day: 2 },
+    { key: 'hanuman', sa: 'ॐ हं हनुमते नमः', te: 'ఓం హం హనుమతే నమః', en: 'Om Ham Hanumate Namah', count: 108, day: 2 },
+    { key: 'shiva', sa: 'ॐ नमः शिवाय', te: 'ఓం నమః శివాయ', en: 'Om Namah Shivaya', count: 108, day: 1 },
+    { key: 'vishnu', sa: 'ॐ नमो नारायणाय', te: 'ఓం నమో నారాయణాయ', en: 'Om Namo Narayanaya', count: 108, day: 4 },
+    { key: 'subrahmanya', sa: 'ॐ शरवणभवाय नमः', te: 'ఓం శరవణభవాయ నమః', en: 'Om Sharavanabhavaya Namah', count: 108, day: 2 },
+  ];
+  const BEEJ_UI = {
+    en: { sub: 'Seed mantras of the nine planets and the main gods, with a counter', pick: 'Choose a mantra', day: 'Best day: {day}', full: 'Full count for the planet (done over 40 days or more): {count}', daily: 'Chant at least one mala of 108 each day.', tap: 'Tap for each chant', reset: 'Reset', rounds: 'Malas: {n}',
+      how: 'Bathe, light a lamp, sit facing east, and chant with a clear mind. Keep the same time each day. Women may chant every mantra here.',
+      gods: { ganesha: 'Ganesha', lakshmi: 'Lakshmi', saraswati: 'Saraswati', durga: 'Durga', hanuman: 'Hanuman', shiva: 'Shiva', vishnu: 'Vishnu', subrahmanya: 'Subrahmanya' },
+      days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] },
+    te: { sub: 'నవగ్రహాల, ముఖ్య దేవతల బీజ మంత్రాలు, లెక్కపెట్టే కౌంటర్‌తో', pick: 'మంత్రం ఎంచుకోండి', day: 'మంచి రోజు: {day}', full: 'గ్రహానికి పూర్తి జపం (40 రోజులు లేదా ఎక్కువలో): {count}', daily: 'రోజూ కనీసం ఒక మాల (108 సార్లు) చేయండి.', tap: 'ప్రతి జపానికి తట్టండి', reset: 'మళ్లీ మొదలు', rounds: 'మాలలు: {n}',
+      how: 'స్నానం చేసి, దీపం పెట్టి, తూర్పు ముఖంగా కూర్చుని, మనసు నిలిపి జపం చేయండి. రోజూ ఒకే సమయం పాటించండి.',
+      gods: { ganesha: 'వినాయకుడు', lakshmi: 'లక్ష్మీదేవి', saraswati: 'సరస్వతి', durga: 'దుర్గమ్మ', hanuman: 'ఆంజనేయస్వామి', shiva: 'శివుడు', vishnu: 'విష్ణుమూర్తి', subrahmanya: 'సుబ్రహ్మణ్యస్వామి' },
+      days: ['ఆదివారం', 'సోమవారం', 'మంగళవారం', 'బుధవారం', 'గురువారం', 'శుక్రవారం', 'శనివారం'] },
+    hi: { sub: 'नवग्रह और मुख्य देवताओं के बीज मंत्र, गिनती के साथ', pick: 'मंत्र चुनें', day: 'अच्छा दिन: {day}', full: 'ग्रह का पूरा जाप (40 या अधिक दिनों में): {count}', daily: 'रोज़ कम से कम एक माला (108) कीजिए।', tap: 'हर जाप पर टैप करें', reset: 'फिर से', rounds: 'मालाएँ: {n}',
+      how: 'नहाकर, दीया जलाकर, पूर्व की ओर मुँह करके, मन लगाकर जाप कीजिए। रोज़ एक ही समय रखिए।',
+      gods: { ganesha: 'गणेश', lakshmi: 'लक्ष्मी', saraswati: 'सरस्वती', durga: 'दुर्गा', hanuman: 'हनुमान', shiva: 'शिव', vishnu: 'विष्णु', subrahmanya: 'कार्तिकेय' },
+      days: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'] },
+  };
+  tool({ key: 'beej', group: 'puja', icon: '🕉️', title: { en: 'Beej mantras', te: 'బీజ మంత్రాలు', hi: 'बीज मंत्र' }, sub: { en: BEEJ_UI.en.sub, te: BEEJ_UI.te.sub, hi: BEEJ_UI.hi.sub },
+    render(host, ctx) {
+      const ui = pick(BEEJ_UI, ctx.lang), el = ctx.el, saved = ctx.load('beej') || {};
+      const label = item => ui.gods[item.key] || ctx.bodyName(item.key);
+      const chooser = select(ctx, BEEJ.map(item => [item.key, label(item)]), saved.key || 'Sun');
+      const out = el('div', 'tool-out');
+      host.append(el('p', 'muted-note', ui.sub), field(ctx, ui.pick, chooser), out);
+      const show = () => {
+        const item = BEEJ.find(row => row.key === chooser.value) || BEEJ[0];
+        const state = ctx.load('beej') || {}, count = state.key === item.key ? Number(state.count) || 0 : 0;
+        const mantra = ctx.lang === 'te' ? item.te : ctx.lang === 'en' ? `${item.en}\n${item.sa}` : item.sa;
+        const counter = el('button', 'beej-tap', String(count % 108)); counter.type = 'button';
+        const rounds = el('p', 'muted-note', fill(ui.rounds, { n: String(Math.floor(count / 108)) }));
+        const reset = el('button', 'cute-btn soft', ui.reset); reset.type = 'button';
+        let current = count;
+        counter.addEventListener('click', () => { current += 1; counter.textContent = String(current % 108); rounds.textContent = fill(ui.rounds, { n: String(Math.floor(current / 108)) }); ctx.save('beej', { key: item.key, count: current }); });
+        reset.addEventListener('click', () => { current = 0; counter.textContent = '0'; rounds.textContent = fill(ui.rounds, { n: '0' }); ctx.save('beej', { key: item.key, count: 0 }); });
+        out.replaceChildren(el('blockquote', 'beej-mantra', mantra), el('p', null, fill(ui.day, { day: ui.days[item.day] })),
+          el('p', null, item.count > 108 ? fill(ui.full, { count: item.count.toLocaleString('en-IN') }) : ui.daily), el('p', 'muted-note', ui.how),
+          el('small', 'muted-note', ui.tap), counter, rounds, reset);
+        shareRow(out, ctx, label(item), `${mantra}`);
+      };
+      chooser.addEventListener('change', () => { ctx.save('beej', { key: chooser.value, count: 0 }); show(); });
+      show();
+    } });
+
+  /* ---------------- Remedies for each planet ---------------- */
+  const PLANET_REMEDY = {
+    en: {
+      sub: 'Simple remedies for each of the nine planets', weakTitle: 'Planets in your chart that ask for care', none: 'No planet in your chart is debilitated or badly placed; keep the daily habits below.',
+      weakWhy: { debilitated: 'debilitated in {sign}', dusthana: 'in house {house}' }, signs: 'Signs it needs care', do: 'What to do',
+      Sun: { signs: 'Low confidence, trouble with father or bosses, eyes and heart need care.', do: ['Offer water to the rising Sun every morning from a copper vessel.', 'Read Aditya Hrudayam on Sundays.', 'Give wheat and jaggery to someone in need on Sunday.', 'Respect your father and seniors; get up before sunrise.'] },
+      Moon: { signs: 'Restless mind, mood swings, poor sleep, worry about mother.', do: ['On Mondays pour water or milk on the Shiva lingam.', 'Say Om Namah Shivaya 108 times on Mondays.', 'Give rice, milk or white clothes on Monday.', 'Look after your mother and drink enough water.'] },
+      Mars: { signs: 'Quick anger, quarrels with siblings, cuts and burns, property disputes.', do: ['On Tuesdays light a lamp before Hanuman and read the Chalisa.', 'Visit a Subrahmanya temple on Tuesday or Shashthi.', 'Give red lentils (masoor dal) on Tuesday.', 'Do physical work or exercise and keep your temper down.'] },
+      Mercury: { signs: 'Trouble in studies, speech, business deals and nerves.', do: ['On Wednesdays offer durva grass to Ganapati.', 'Read Vishnu Sahasranamam on Wednesdays.', 'Give green gram and notebooks to students.', 'Speak gently and keep your word in business.'] },
+      Jupiter: { signs: 'Delay in marriage or children, money stuck, lack of guidance.', do: ['On Thursdays visit a Dakshinamurthy, Sai or Vishnu temple with yellow flowers.', 'Say Om Gurave Namaha 108 times on Thursdays.', 'Give chana dal, turmeric and bananas, or feed people at annadanam.', 'Respect teachers and elders.'] },
+      Venus: { signs: 'Problems in marriage and comforts, skin and sugar levels need care.', do: ['On Fridays light a ghee lamp for Lakshmi Devi and offer white flowers.', 'Read Sri Suktam or Lakshmi Ashtottaram on Fridays.', 'Give rice, curd, sugar or white clothes on Friday.', 'Keep the house clean and respect women at home.'] },
+      Saturn: { signs: 'Delays, hard work with little reward, joint pain, loneliness.', do: ['On Saturdays light a sesame-oil lamp for Shani and visit Venkateswara or Hanuman.', 'Say Om Sham Shanaishcharaya Namaha 108 times.', 'Give black sesame, oil or a blanket to a poor worker.', 'Be fair to servants and workers; never cheat.'] },
+      Rahu: { signs: 'Confusion, sudden ups and downs, fears, bad habits.', do: ['Worship Durga Ammavaru on Tuesdays and Fridays; Rahu kalam puja is traditional.', 'Say Om Rahave Namaha 108 times on Saturdays.', 'Feed a street dog; give blankets to the poor.', 'Keep away from alcohol, gambling and shortcuts.'] },
+      Ketu: { signs: 'Loss of interest, sudden detachment, small injuries, skin trouble.', do: ['Pray to Ganapati every day and offer durva grass.', 'Say Om Ketave Namaha 108 times on Tuesdays.', 'Feed a street dog; give a multi-coloured blanket to the poor.', 'Spend some time daily in quiet prayer or meditation.'] },
+    },
+    te: {
+      sub: 'నవగ్రహాలకు సులభ పరిహారాలు', weakTitle: 'మీ జాతకంలో జాగ్రత్త కోరే గ్రహాలు', none: 'మీ జాతకంలో నీచలో గానీ దుస్థానంలో గానీ ఉన్న గ్రహం లేదు; కింద రోజువారీ అలవాట్లు పాటించండి.',
+      weakWhy: { debilitated: '{sign}లో నీచ', dusthana: '{house}వ ఇంట్లో' }, signs: 'ఈ సంకేతాలు కనిపిస్తే', do: 'ఏం చేయాలి',
+      Sun: { signs: 'ఆత్మవిశ్వాసం తగ్గడం, తండ్రితో గానీ పై అధికారులతో గానీ ఇబ్బంది, కళ్లు, గుండె జాగ్రత్త.', do: ['రోజూ ఉదయం రాగి చెంబుతో సూర్యుడికి అర్ఘ్యం ఇవ్వండి.', 'ఆదివారం ఆదిత్య హృదయం చదవండి.', 'ఆదివారం అవసరమున్నవాళ్లకు గోధుమలు, బెల్లం ఇవ్వండి.', 'నాన్నగారిని, పెద్దలను గౌరవించండి; సూర్యోదయానికి ముందే లేవండి.'] },
+      Moon: { signs: 'మనసు నిలకడ లేకపోవడం, మూడ్ మారడం, నిద్ర పట్టకపోవడం, అమ్మ గురించి దిగులు.', do: ['సోమవారం శివలింగానికి నీళ్లో పాలో పోయండి.', 'సోమవారం ఓం నమః శివాయ 108 సార్లు చెప్పండి.', 'సోమవారం బియ్యం, పాలు గానీ తెల్లబట్టలు గానీ దానం చేయండి.', 'అమ్మను బాగా చూసుకోండి, నీళ్లు సరిగా తాగండి.'] },
+      Mars: { signs: 'తొందరగా కోపం, అన్నదమ్ములతో గొడవలు, దెబ్బలు, భూమి తగాదాలు.', do: ['మంగళవారం ఆంజనేయస్వామి ముందు దీపం పెట్టి హనుమాన్ చాలీసా చదవండి.', 'మంగళవారం గానీ షష్ఠి రోజు గానీ సుబ్రహ్మణ్యస్వామి గుడికి వెళ్లండి.', 'మంగళవారం ఎర్ర కందిపప్పు (మసూర్) దానం చేయండి.', 'శరీర శ్రమ, వ్యాయామం చేయండి; కోపం తగ్గించుకోండి.'] },
+      Mercury: { signs: 'చదువులో, మాటలో, వ్యాపార లావాదేవీల్లో ఇబ్బంది, నరాల బలహీనత.', do: ['బుధవారం వినాయకుడికి గరిక సమర్పించండి.', 'బుధవారం విష్ణు సహస్రనామం చదవండి.', 'విద్యార్థులకు పెసలు, నోట్‌బుక్కులు ఇవ్వండి.', 'మెత్తగా మాట్లాడండి, వ్యాపారంలో మాట నిలబెట్టుకోండి.'] },
+      Jupiter: { signs: 'పెళ్లి, సంతానం ఆలస్యం, డబ్బు ఆగిపోవడం, సరైన మార్గదర్శనం లేకపోవడం.', do: ['గురువారం దక్షిణామూర్తి, సాయిబాబా లేదా విష్ణు ఆలయానికి పసుపు పూలతో వెళ్లండి.', 'గురువారం ఓం గురవే నమః 108 సార్లు చెప్పండి.', 'శనగపప్పు, పసుపు, అరటిపండ్లు దానం చేయండి, లేదా అన్నదానంలో భోజనం పెట్టండి.', 'గురువులను, పెద్దలను గౌరవించండి.'] },
+      Venus: { signs: 'దాంపత్యంలో, సుఖసౌకర్యాల్లో ఇబ్బంది; చర్మం, షుగర్ జాగ్రత్త.', do: ['శుక్రవారం లక్ష్మీదేవికి నెయ్యి దీపం పెట్టి తెల్లపూలు సమర్పించండి.', 'శుక్రవారం శ్రీసూక్తం గానీ లక్ష్మీ అష్టోత్తరం గానీ చదవండి.', 'శుక్రవారం బియ్యం, పెరుగు, పంచదార గానీ తెల్లబట్టలు గానీ దానం చేయండి.', 'ఇల్లు శుభ్రంగా ఉంచండి, ఇంట్లో ఆడవాళ్లను గౌరవించండి.'] },
+      Saturn: { signs: 'ఆలస్యాలు, ఎంత కష్టపడ్డా ఫలితం తక్కువ, కీళ్ల నొప్పులు, ఒంటరితనం.', do: ['శనివారం శనీశ్వరుడికి నువ్వుల నూనె దీపం పెట్టి, వెంకటేశ్వరస్వామి లేదా ఆంజనేయస్వామి గుడికి వెళ్లండి.', 'ఓం శం శనైశ్చరాయ నమః 108 సార్లు చెప్పండి.', 'పేద కూలీకి నల్ల నువ్వులు, నూనె గానీ దుప్పటి గానీ ఇవ్వండి.', 'పనివాళ్లతో న్యాయంగా ఉండండి; ఎప్పుడూ మోసం చేయకండి.'] },
+      Rahu: { signs: 'అయోమయం, ఒక్కసారిగా ఎత్తుపల్లాలు, భయాలు, చెడు అలవాట్లు.', do: ['మంగళ, శుక్రవారాల్లో దుర్గమ్మను పూజించండి; రాహుకాలంలో దీపం పెట్టడం ఆచారం.', 'శనివారం ఓం రాహవే నమః 108 సార్లు చెప్పండి.', 'వీధి కుక్కకు అన్నం పెట్టండి; పేదలకు దుప్పట్లు ఇవ్వండి.', 'మద్యం, జూదం, అడ్డదారులకు దూరంగా ఉండండి.'] },
+      Ketu: { signs: 'దేనిమీదా ఆసక్తి లేకపోవడం, ఒక్కసారిగా వైరాగ్యం, చిన్న గాయాలు, చర్మ సమస్యలు.', do: ['రోజూ వినాయకుడిని ప్రార్థించి గరిక సమర్పించండి.', 'మంగళవారం ఓం కేతవే నమః 108 సార్లు చెప్పండి.', 'వీధి కుక్కకు అన్నం పెట్టండి; పేదలకు రంగురంగుల దుప్పటి ఇవ్వండి.', 'రోజూ కొంతసేపు నిశ్శబ్దంగా ప్రార్థన గానీ ధ్యానం గానీ చేయండి.'] },
+    },
+    hi: {
+      sub: 'नौ ग्रहों के सरल उपाय', weakTitle: 'आपकी कुंडली में जिन ग्रहों पर ध्यान चाहिए', none: 'आपकी कुंडली में कोई ग्रह नीच या बुरे भाव में नहीं है; नीचे की रोज़ की आदतें रखिए।',
+      weakWhy: { debilitated: '{sign} में नीच', dusthana: '{house}वें भाव में' }, signs: 'ये संकेत दिखें तो', do: 'क्या करें',
+      Sun: { signs: 'आत्मविश्वास में कमी, पिता या बॉस से तनाव, आँखों और दिल का ध्यान।', do: ['रोज़ सुबह तांबे के लोटे से सूर्य को जल चढ़ाइए।', 'रविवार को आदित्य हृदय स्तोत्र पढ़िए।', 'रविवार को ज़रूरतमंद को गेहूँ और गुड़ दीजिए।', 'पिता और बड़ों का आदर कीजिए; सूर्योदय से पहले उठिए।'] },
+      Moon: { signs: 'बेचैन मन, मूड बदलना, नींद न आना, माँ की चिंता।', do: ['सोमवार को शिवलिंग पर जल या दूध चढ़ाइए।', 'सोमवार को ॐ नमः शिवाय 108 बार बोलिए।', 'सोमवार को चावल, दूध या सफेद कपड़े दान कीजिए।', 'माँ का ख़याल रखिए और पानी पूरा पीजिए।'] },
+      Mars: { signs: 'जल्दी गुस्सा, भाई-बहनों से झगड़े, चोट, ज़मीन के विवाद।', do: ['मंगलवार को हनुमान जी के सामने दीया जलाकर चालीसा पढ़िए।', 'मंगलवार को मसूर की दाल दान कीजिए।', 'मंगलवार या षष्ठी को कार्तिकेय के दर्शन कीजिए।', 'शारीरिक मेहनत या व्यायाम कीजिए और गुस्से पर काबू रखिए।'] },
+      Mercury: { signs: 'पढ़ाई, बोलचाल, व्यापार के सौदों और नसों में परेशानी।', do: ['बुधवार को गणेश जी को दूर्वा चढ़ाइए।', 'बुधवार को विष्णु सहस्रनाम पढ़िए।', 'विद्यार्थियों को मूँग और कॉपियाँ दीजिए।', 'मीठा बोलिए और व्यापार में वादा निभाइए।'] },
+      Jupiter: { signs: 'विवाह या संतान में देरी, पैसा अटकना, सही मार्गदर्शन न मिलना।', do: ['गुरुवार को पीले फूल लेकर विष्णु, साईं या बृहस्पति देव के दर्शन कीजिए।', 'गुरुवार को ॐ गुरवे नमः 108 बार बोलिए।', 'चने की दाल, हल्दी, केले दान कीजिए या भंडारे में भोजन कराइए।', 'गुरुओं और बड़ों का आदर कीजिए।'] },
+      Venus: { signs: 'वैवाहिक जीवन और सुख-सुविधा में दिक्कत; त्वचा और शुगर का ध्यान।', do: ['शुक्रवार को लक्ष्मी माँ के लिए घी का दीया जलाकर सफेद फूल चढ़ाइए।', 'शुक्रवार को श्री सूक्त या लक्ष्मी अष्टोत्तर पढ़िए।', 'शुक्रवार को चावल, दही, चीनी या सफेद कपड़े दान कीजिए।', 'घर साफ रखिए और घर की महिलाओं का आदर कीजिए।'] },
+      Saturn: { signs: 'देरी, मेहनत ज़्यादा फल कम, जोड़ों का दर्द, अकेलापन।', do: ['शनिवार को शनि देव के लिए तिल के तेल का दीया जलाइए और हनुमान जी के दर्शन कीजिए।', 'ॐ शं शनैश्चराय नमः 108 बार बोलिए।', 'किसी गरीब मज़दूर को काले तिल, तेल या कंबल दीजिए।', 'काम करने वालों के साथ न्याय कीजिए; कभी धोखा मत दीजिए।'] },
+      Rahu: { signs: 'उलझन, अचानक उतार-चढ़ाव, डर, बुरी आदतें।', do: ['मंगलवार और शुक्रवार को दुर्गा माँ की पूजा कीजिए।', 'शनिवार को ॐ राहवे नमः 108 बार बोलिए।', 'कुत्ते को रोटी खिलाइए; गरीबों को कंबल दीजिए।', 'शराब, जुए और शॉर्टकट से दूर रहिए।'] },
+      Ketu: { signs: 'किसी चीज़ में मन न लगना, अचानक वैराग्य, छोटी चोटें, त्वचा की दिक्कत।', do: ['रोज़ गणेश जी की प्रार्थना कीजिए और दूर्वा चढ़ाइए।', 'मंगलवार को ॐ केतवे नमः 108 बार बोलिए।', 'कुत्ते को रोटी खिलाइए; गरीबों को रंग-बिरंगा कंबल दीजिए।', 'रोज़ कुछ देर शांत होकर प्रार्थना या ध्यान कीजिए।'] },
+    },
+  };
+  const PLANETS9 = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
+  // Planets that ask for care: debilitated, or (Sun to Saturn) in house 6, 8 or 12 from the Lagna.
+  function weakPlanets(details) {
+    const planets = details && details.planets;
+    if (!planets) return [];
+    const out = [];
+    for (const name of PLANETS9) {
+      const row = planets[name];
+      if (!row) continue;
+      if (row.dignity === 'debilitated') out.push({ planet: name, why: 'debilitated', sign: row.rashi_index });
+      else if (!['Rahu', 'Ketu'].includes(name) && [6, 8, 12].includes(Number(row.whole_sign_bhava)) && row.dignity !== 'own' && row.dignity !== 'exalted') out.push({ planet: name, why: 'dusthana', house: Number(row.whole_sign_bhava) });
+    }
+    return out;
+  }
+  tool({ key: 'remedies', group: 'puja', icon: '🪐', title: { en: 'Planet remedies', te: 'గ్రహ పరిహారాలు', hi: 'ग्रहों के उपाय' }, sub: { en: PLANET_REMEDY.en.sub, te: PLANET_REMEDY.te.sub, hi: PLANET_REMEDY.hi.sub },
+    render(host, ctx) {
+      const copy = pick(PLANET_REMEDY, ctx.lang), el = ctx.el;
+      host.appendChild(el('p', 'muted-note', copy.sub));
+      if (ctx.details) {
+        const weak = weakPlanets(ctx.details), box = el('section', 'tool-callout');
+        box.appendChild(el('h4', null, copy.weakTitle));
+        box.appendChild(weak.length ? list(ctx, weak.map(item => `${ctx.bodyName(item.planet)}: ${fill(copy.weakWhy[item.why], { sign: ctx.signName(item.sign), house: String(item.house) })}`)) : el('p', null, copy.none));
+        host.appendChild(box);
+      }
+      for (const name of PLANETS9) {
+        const item = copy[name], card = el('details', 'tool-card');
+        card.append(el('summary', null, `${ctx.bodyName(name)}`), el('p', null, `${copy.signs}: ${item.signs}`), el('h5', null, copy.do), list(ctx, item.do, 'tool-steps'));
+        if (ctx.details && weakPlanets(ctx.details).some(w => w.planet === name)) card.open = true;
+        host.appendChild(card);
+      }
+    } });
+
+  /* ---------------- Rudraksha ---------------- */
+  const RUDRAKSHA = {
+    en: { sub: 'Which rudraksha suits you, and how to wear it', yours: 'For your Lagna ({sign}, ruled by {planet}): {mukhi} mukhi', moonYours: 'From your Moon sign ({sign}, ruled by {planet}): {mukhi} mukhi', safe: 'Five mukhi suits everyone and is the safest to start with.', mukhi: '{n} mukhi', how: 'How to wear it',
+      steps: ['Buy a real bead from a trusted temple shop; check it sinks in water and the lines run end to end.', 'On a Monday morning, bathe and wash the bead in raw milk, then in Ganga water or clean water.', 'Keep it before Shiva, light a lamp, and say Om Namah Shivaya 108 times.', 'Wear it in a red or black thread, or silver, so it touches the skin. Take it off at night, at funerals and in the bathroom.'],
+      rows: [[1, 'Sun', 'Lord Shiva', 'focus, leadership, inner calm'], [2, 'Moon', 'Ardhanarishvara', 'peace of mind, harmony between husband and wife'], [3, 'Mars', 'Agni', 'confidence, freedom from past guilt'], [4, 'Mercury', 'Brahma', 'memory, speech, studies'], [5, 'Jupiter', 'Kalagni Rudra', 'health, calm; good for everyone'], [6, 'Venus', 'Kartikeya', 'love, art, willpower'], [7, 'Saturn', 'Mahalakshmi', 'money flow, relief in Saturn periods'], [8, 'Rahu', 'Ganesha', 'removes obstacles, steadies the mind'], [9, 'Ketu', 'Durga', 'courage and protection'], [10, '', 'Vishnu', 'protection from negativity and evil eye'], [11, '', 'Hanuman', 'courage, safe travel'], [12, 'Sun', 'Surya', 'radiance, success in government work'], [13, 'Venus', 'Kamadeva', 'attraction, wishes fulfilled'], [14, 'Saturn', 'Hanuman and Shiva', 'intuition, strong protection']] },
+    te: { sub: 'మీకు ఏ రుద్రాక్ష సరిపోతుంది, ఎలా ధరించాలి', yours: 'మీ లగ్నం ({sign}, అధిపతి {planet}) ప్రకారం: {mukhi} ముఖి', moonYours: 'మీ చంద్రరాశి ({sign}, అధిపతి {planet}) ప్రకారం: {mukhi} ముఖి', safe: 'పంచముఖి అందరికీ సరిపోతుంది; మొదట దాంతో మొదలుపెట్టడం సురక్షితం.', mukhi: '{n} ముఖి', how: 'ఎలా ధరించాలి',
+      steps: ['నమ్మకమైన ఆలయ దుకాణంలో అసలైన రుద్రాక్ష కొనండి; నీళ్లలో మునుగుతుందా, రేఖలు చివరి వరకు ఉన్నాయా చూడండి.', 'సోమవారం ఉదయం స్నానం చేసి, రుద్రాక్షను పచ్చిపాలతో, తర్వాత గంగాజలంతో గానీ శుభ్రమైన నీళ్లతో గానీ కడగండి.', 'శివుడి ముందు పెట్టి, దీపం వెలిగించి, ఓం నమః శివాయ 108 సార్లు చెప్పండి.', 'ఎర్ర దారంలో గానీ నల్ల దారంలో గానీ వెండిలో గానీ ఒంటికి తగిలేలా ధరించండి. రాత్రి, అంత్యక్రియలకు వెళ్లినప్పుడు, బాత్‌రూమ్‌లో తీసేయండి.'],
+      rows: [[1, 'Sun', 'పరమశివుడు', 'ఏకాగ్రత, నాయకత్వం, మనశ్శాంతి'], [2, 'Moon', 'అర్ధనారీశ్వరుడు', 'మనశ్శాంతి, భార్యాభర్తల అన్యోన్యత'], [3, 'Mars', 'అగ్నిదేవుడు', 'ఆత్మవిశ్వాసం, పాత బాధల నుంచి విముక్తి'], [4, 'Mercury', 'బ్రహ్మదేవుడు', 'జ్ఞాపకశక్తి, మాట, చదువు'], [5, 'Jupiter', 'కాలాగ్ని రుద్రుడు', 'ఆరోగ్యం, ప్రశాంతత; అందరికీ మంచిది'], [6, 'Venus', 'కుమారస్వామి', 'ప్రేమ, కళలు, సంకల్పబలం'], [7, 'Saturn', 'మహాలక్ష్మి', 'ధనప్రవాహం, శని దశల్లో ఉపశమనం'], [8, 'Rahu', 'వినాయకుడు', 'ఆటంకాలు తొలగిస్తుంది, మనసు నిలుపుతుంది'], [9, 'Ketu', 'దుర్గమ్మ', 'ధైర్యం, రక్షణ'], [10, '', 'విష్ణుమూర్తి', 'దృష్టి దోషం, చెడు నుంచి రక్షణ'], [11, '', 'ఆంజనేయస్వామి', 'ధైర్యం, క్షేమంగా ప్రయాణం'], [12, 'Sun', 'సూర్యభగవానుడు', 'తేజస్సు, ప్రభుత్వ పనుల్లో విజయం'], [13, 'Venus', 'మన్మథుడు', 'ఆకర్షణ, కోరికలు నెరవేరడం'], [14, 'Saturn', 'ఆంజనేయస్వామి, శివుడు', 'అంతర్దృష్టి, గట్టి రక్షణ']] },
+    hi: { sub: 'कौन सा रुद्राक्ष आपके लिए सही है और कैसे पहनें', yours: 'आपके लग्न ({sign}, स्वामी {planet}) के अनुसार: {mukhi} मुखी', moonYours: 'आपकी चंद्र राशि ({sign}, स्वामी {planet}) के अनुसार: {mukhi} मुखी', safe: 'पंचमुखी सबके लिए ठीक है; शुरुआत उसी से करना सबसे सुरक्षित है।', mukhi: '{n} मुखी', how: 'कैसे पहनें',
+      steps: ['भरोसेमंद मंदिर की दुकान से असली रुद्राक्ष लीजिए; देखिए कि पानी में डूबता है और धारियाँ सिरे से सिरे तक हैं।', 'सोमवार सुबह नहाकर रुद्राक्ष को कच्चे दूध से, फिर गंगाजल या साफ पानी से धोइए।', 'शिव जी के सामने रखकर दीया जलाइए और ॐ नमः शिवाय 108 बार बोलिए।', 'लाल या काले धागे या चाँदी में ऐसे पहनिए कि त्वचा को छुए। रात में, अंतिम संस्कार में और बाथरूम में उतार दीजिए।'],
+      rows: [[1, 'Sun', 'भगवान शिव', 'एकाग्रता, नेतृत्व, मन की शांति'], [2, 'Moon', 'अर्धनारीश्वर', 'मन की शांति, पति-पत्नी में सामंजस्य'], [3, 'Mars', 'अग्नि देव', 'आत्मविश्वास, पुराने बोझ से मुक्ति'], [4, 'Mercury', 'ब्रह्मा', 'याददाश्त, वाणी, पढ़ाई'], [5, 'Jupiter', 'कालाग्नि रुद्र', 'स्वास्थ्य, शांति; सबके लिए अच्छा'], [6, 'Venus', 'कार्तिकेय', 'प्रेम, कला, इच्छाशक्ति'], [7, 'Saturn', 'महालक्ष्मी', 'धन का प्रवाह, शनि की दशा में राहत'], [8, 'Rahu', 'गणेश', 'बाधाएँ दूर, मन स्थिर'], [9, 'Ketu', 'दुर्गा', 'साहस और रक्षा'], [10, '', 'विष्णु', 'नज़र और नकारात्मकता से रक्षा'], [11, '', 'हनुमान', 'साहस, सुरक्षित यात्रा'], [12, 'Sun', 'सूर्य', 'तेज, सरकारी कामों में सफलता'], [13, 'Venus', 'कामदेव', 'आकर्षण, इच्छाएँ पूरी'], [14, 'Saturn', 'हनुमान और शिव', 'अंतर्ज्ञान, मज़बूत रक्षा']] },
+  };
+  const SIGN_LORD = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
+  const LORD_MUKHI = { Sun: 1, Moon: 2, Mars: 3, Mercury: 4, Jupiter: 5, Venus: 6, Saturn: 7 };
+  tool({ key: 'rudraksha', group: 'puja', icon: '📿', title: { en: 'Rudraksha guide', te: 'రుద్రాక్ష', hi: 'रुद्राक्ष' }, sub: { en: RUDRAKSHA.en.sub, te: RUDRAKSHA.te.sub, hi: RUDRAKSHA.hi.sub },
+    render(host, ctx) {
+      const copy = pick(RUDRAKSHA, ctx.lang), el = ctx.el;
+      host.appendChild(el('p', 'muted-note', copy.sub));
+      const lagna = ctx.details && ctx.details.lagna ? ctx.details.lagna.rashi_index : null;
+      const moon = ctx.details && ctx.details.planets && ctx.details.planets.Moon ? ctx.details.planets.Moon.rashi_index : ctx.moonSign || null;
+      const mine = [];
+      if (lagna) { const lord = SIGN_LORD[lagna - 1]; mine.push(fill(copy.yours, { sign: ctx.signName(lagna), planet: ctx.bodyName(lord), mukhi: String(LORD_MUKHI[lord]) })); }
+      else if (moon) { const lord = SIGN_LORD[moon - 1]; mine.push(fill(copy.moonYours, { sign: ctx.signName(moon), planet: ctx.bodyName(lord), mukhi: String(LORD_MUKHI[lord]) })); }
+      mine.push(copy.safe);
+      const box = el('section', 'tool-callout'); box.appendChild(list(ctx, mine)); host.appendChild(box);
+      const table = el('div', 'tool-table');
+      for (const [n, planet, deity, use] of copy.rows) {
+        const row = el('div', 'tool-row'); row.append(el('b', null, fill(copy.mukhi, { n: String(n) })), el('span', null, `${deity}${planet ? ` · ${ctx.bodyName(planet)}` : ''}`), el('small', null, use));
+        table.appendChild(row);
+      }
+      host.append(table, el('h4', null, copy.how), list(ctx, copy.steps, 'tool-steps'));
+      if (!ctx.details) needKundli(host, ctx);
+    } });
+
+  /* ---------------- Ishta devata ---------------- */
+  const ISHTA = {
+    en: { sub: 'Your family-chosen god from the chart (Jaimini method)', ak: 'Atmakaraka (soul planet): {planet}', kk: 'Karakamsha (its Navamsa sign): {sign}', twelfth: '12th from Karakamsha: {sign}', by: 'Deity shown by {planet}', yours: 'Your Ishta Devata: {deity}', how: 'How to worship',
+      deity: { Sun: 'Lord Shiva or Sri Rama', Moon: 'Gauri (Parvati) or Sri Krishna', Mars: 'Subrahmanya Swamy or Hanuman', Mercury: 'Lord Vishnu', Jupiter: 'Dakshinamurthy or Lord Vishnu', Venus: 'Mahalakshmi', Saturn: 'Venkateswara Swamy', Rahu: 'Durga Ammavaru', Ketu: 'Lord Ganesha' },
+      steps: { Sun: 'Every Sunday offer water to the Sun and visit a Shiva or Rama temple. Read Rama Raksha Stotram or say Om Namah Shivaya 108 times.', Moon: 'On Mondays and Fridays light a lamp for Gauri or Krishna, offer white flowers and milk sweets, and sing a bhajan.', Mars: 'On Tuesdays and Shashthi visit Subrahmanya or Hanuman, offer red flowers, and read Skanda Shashti Kavacham or the Hanuman Chalisa.', Mercury: 'On Wednesdays offer tulasi to Vishnu and read Vishnu Sahasranamam.', Jupiter: 'On Thursdays offer yellow flowers to Dakshinamurthy or Vishnu and read Guru Stotram.', Venus: 'On Fridays clean the house, light a ghee lamp for Lakshmi and read Sri Suktam or Kanakadhara Stotram.', Saturn: 'On Saturdays visit Venkateswara Swamy, light a sesame-oil lamp and say Om Namo Venkatesaya 108 times.', Rahu: 'On Tuesdays and Fridays light a lamp for Durga and read Durga Saptashati or the Lalita Sahasranamam.', Ketu: 'Every day offer durva grass to Ganapati and say Om Gam Ganapataye Namaha 108 times; Sankashti Chaturthi is special.' } },
+    te: { sub: 'జాతకం ప్రకారం మీ ఇష్టదైవం (జైమిని పద్ధతి)', ak: 'ఆత్మకారకుడు: {planet}', kk: 'కారకాంశం (నవాంశ రాశి): {sign}', twelfth: 'కారకాంశానికి 12వ రాశి: {sign}', by: '{planet} చూపించే దైవం', yours: 'మీ ఇష్టదైవం: {deity}', how: 'ఎలా ఆరాధించాలి',
+      deity: { Sun: 'పరమశివుడు గానీ శ్రీరాముడు గానీ', Moon: 'గౌరీదేవి గానీ శ్రీకృష్ణుడు గానీ', Mars: 'సుబ్రహ్మణ్యస్వామి గానీ ఆంజనేయస్వామి గానీ', Mercury: 'శ్రీమహావిష్ణువు', Jupiter: 'దక్షిణామూర్తి గానీ శ్రీమహావిష్ణువు గానీ', Venus: 'మహాలక్ష్మి', Saturn: 'శ్రీ వేంకటేశ్వరస్వామి', Rahu: 'దుర్గమ్మ', Ketu: 'వినాయకుడు' },
+      steps: { Sun: 'ప్రతి ఆదివారం సూర్యుడికి అర్ఘ్యం ఇచ్చి, శివాలయానికో రామాలయానికో వెళ్లండి. రామరక్షా స్తోత్రం చదవండి, లేదా ఓం నమః శివాయ 108 సార్లు చెప్పండి.', Moon: 'సోమ, శుక్రవారాల్లో గౌరీదేవికో కృష్ణుడికో దీపం పెట్టి, తెల్లపూలు, పాలతో చేసిన తీపి నైవేద్యం పెట్టి, ఒక భజన పాడండి.', Mars: 'మంగళవారం, షష్ఠి రోజుల్లో సుబ్రహ్మణ్యస్వామి గానీ ఆంజనేయస్వామి గానీ గుడికి వెళ్లి ఎర్రపూలు సమర్పించి, స్కంద షష్ఠి కవచం గానీ హనుమాన్ చాలీసా గానీ చదవండి.', Mercury: 'బుధవారం విష్ణుమూర్తికి తులసి సమర్పించి విష్ణు సహస్రనామం చదవండి.', Jupiter: 'గురువారం దక్షిణామూర్తికో విష్ణుమూర్తికో పసుపు పూలు సమర్పించి గురు స్తోత్రం చదవండి.', Venus: 'శుక్రవారం ఇల్లు శుభ్రం చేసి, లక్ష్మీదేవికి నెయ్యి దీపం పెట్టి, శ్రీసూక్తం గానీ కనకధారా స్తోత్రం గానీ చదవండి.', Saturn: 'శనివారం వెంకటేశ్వరస్వామి గుడికి వెళ్లి, నువ్వుల నూనె దీపం పెట్టి, ఓం నమో వేంకటేశాయ 108 సార్లు చెప్పండి.', Rahu: 'మంగళ, శుక్రవారాల్లో దుర్గమ్మకు దీపం పెట్టి, లలితా సహస్రనామం చదవండి.', Ketu: 'రోజూ వినాయకుడికి గరిక సమర్పించి ఓం గం గణపతయే నమః 108 సార్లు చెప్పండి; సంకష్ట చతుర్థి ప్రత్యేకం.' } },
+    hi: { sub: 'कुंडली से आपके इष्ट देवता (जैमिनी पद्धति)', ak: 'आत्मकारक: {planet}', kk: 'कारकांश (नवांश राशि): {sign}', twelfth: 'कारकांश से 12वीं राशि: {sign}', by: '{planet} से दिखने वाले देवता', yours: 'आपके इष्ट देवता: {deity}', how: 'कैसे आराधना करें',
+      deity: { Sun: 'भगवान शिव या श्री राम', Moon: 'गौरी (पार्वती) या श्री कृष्ण', Mars: 'कार्तिकेय या हनुमान जी', Mercury: 'भगवान विष्णु', Jupiter: 'दक्षिणामूर्ति या भगवान विष्णु', Venus: 'महालक्ष्मी', Saturn: 'वेंकटेश्वर (बालाजी)', Rahu: 'दुर्गा माँ', Ketu: 'गणेश जी' },
+      steps: { Sun: 'हर रविवार सूर्य को जल चढ़ाइए और शिव या राम मंदिर जाइए। राम रक्षा स्तोत्र पढ़िए या ॐ नमः शिवाय 108 बार बोलिए।', Moon: 'सोमवार और शुक्रवार को गौरी या कृष्ण के लिए दीया जलाइए, सफेद फूल और दूध की मिठाई का भोग लगाइए, एक भजन गाइए।', Mars: 'मंगलवार और षष्ठी को कार्तिकेय या हनुमान जी के दर्शन कीजिए, लाल फूल चढ़ाइए और हनुमान चालीसा पढ़िए।', Mercury: 'बुधवार को विष्णु जी को तुलसी चढ़ाइए और विष्णु सहस्रनाम पढ़िए।', Jupiter: 'गुरुवार को दक्षिणामूर्ति या विष्णु जी को पीले फूल चढ़ाइए और गुरु स्तोत्र पढ़िए।', Venus: 'शुक्रवार को घर साफ कीजिए, लक्ष्मी माँ के लिए घी का दीया जलाइए और श्री सूक्त या कनकधारा स्तोत्र पढ़िए।', Saturn: 'शनिवार को बालाजी के दर्शन कीजिए, तिल के तेल का दीया जलाइए और ॐ नमो वेंकटेशाय 108 बार बोलिए।', Rahu: 'मंगलवार और शुक्रवार को दुर्गा माँ के लिए दीया जलाइए और दुर्गा सप्तशती या ललिता सहस्रनाम पढ़िए।', Ketu: 'रोज़ गणेश जी को दूर्वा चढ़ाइए और ॐ गं गणपतये नमः 108 बार बोलिए; संकष्टी चतुर्थी खास है।' } },
+  };
+  const BENEFIC_ORDER = ['Jupiter', 'Venus', 'Moon', 'Mercury', 'Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'];
+  // Jaimini: the Atmakaraka is the planet (Sun to Saturn) with the highest degree in its sign; the deity comes from
+  // the planet in the 12th sign from its Navamsa sign, or else that sign's lord.
+  function ishtaDevata(details) {
+    const planets = details && details.planets, navamsa = details && details.navamsa && details.navamsa.positions;
+    if (!planets || !navamsa) return null;
+    const seven = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].filter(name => planets[name]);
+    if (!seven.length) return null;
+    const ak = seven.reduce((best, name) => (Number(planets[name].degree_in_sign) > Number(planets[best].degree_in_sign) ? name : best), seven[0]);
+    const karakamsha = Number(navamsa[ak] || planets[ak].navamsa_rashi_index);
+    const twelfth = (karakamsha + 10) % 12 + 1;
+    const occupant = BENEFIC_ORDER.find(name => Number(navamsa[name]) === twelfth);
+    return { atmakaraka: ak, karakamsha, twelfth, planet: occupant || SIGN_LORD[twelfth - 1], byOccupant: !!occupant };
+  }
+  tool({ key: 'ishta', group: 'chart', icon: '🙏', title: { en: 'Ishta Devata', te: 'ఇష్టదైవం', hi: 'इष्ट देवता' }, sub: { en: ISHTA.en.sub, te: ISHTA.te.sub, hi: ISHTA.hi.sub },
+    render(host, ctx) {
+      const copy = pick(ISHTA, ctx.lang), el = ctx.el;
+      host.appendChild(el('p', 'muted-note', copy.sub));
+      const found = ishtaDevata(ctx.details);
+      if (!found) { needKundli(host, ctx); return; }
+      const card = el('section', 'tool-callout');
+      card.append(el('h3', 'tool-answer', `🙏 ${fill(copy.yours, { deity: copy.deity[found.planet] })}`),
+        list(ctx, [fill(copy.ak, { planet: ctx.bodyName(found.atmakaraka) }), fill(copy.kk, { sign: ctx.signName(found.karakamsha) }), fill(copy.twelfth, { sign: ctx.signName(found.twelfth) }), fill(copy.by, { planet: ctx.bodyName(found.planet) })]));
+      host.append(card, el('h4', null, copy.how), el('p', null, copy.steps[found.planet]));
+    } });
+
+  /* ---------------- Sri Ram Shalaka Prashnavali ---------------- */
+  // Nine chaupais of the Ramcharitmanas laid into a 15 x 15 square: every ninth square spells one of them.
+  const CHAUPAIS = ['सुनु सिय सत्य असीस हमारी। पूजिहि मन कामना तुम्हारी॥', 'प्रबिसि नगर कीजे सब काजा। हृदयँ राखि कोसलपुर राजा॥', 'उघरहिं अंत न होइ निबाहू। कालनेमि जिमि रावन राहू॥',
+    'बिधि बस सुजन कुसंगत परहीं। फनि मनि सम निज गुन अनुसरहीं॥', 'होइहि सोइ जो राम रचि राखा। को करि तरक बढ़ावै साखा॥', 'मुद मंगलमय संत समाजू। जो जग जंगम तीरथराजू॥',
+    'गरल सुधा रिपु करहिं मिताई। गोपद सिंधु अनल सितलाई॥', 'बरुन कुबेर सुरेस समीरा। रन सनमुख धरि काह न धीरा॥', 'सुफल मनोरथ होहुँ तुम्हारे। रामु लखनु सुनि भए सुखारे॥'];
+  const AKSHARA = /(?:[क-हक़-य़]़?्)*[क-हक़-य़]़?[ा-ौॢॣ]?[ँं]?|[अ-औ][ँं]?/g;
+  // Exactly 25 squares per chaupai: split a vowel sign off its letter when short, join two bare letters when long.
+  function chaupaiCells(text) {
+    const cells = text.match(AKSHARA) || [];
+    for (let i = cells.length - 1; cells.length < 25 && i >= 0; i -= 1) {
+      const cell = cells[i], last = cell.slice(-1);
+      if (cell.length > 1 && /[ा-ौँं]/.test(last)) cells.splice(i, 1, cell.slice(0, -1), last);
+    }
+    for (let i = 0; cells.length > 25 && i < cells.length - 1; i += 1) {
+      if (cells[i].length === 1 && cells[i + 1].length === 1) cells.splice(i, 2, cells[i] + cells[i + 1]);
+    }
+    while (cells.length < 25) cells.push('॰');
+    return cells.slice(0, 25);
+  }
+  const SHALAKA_GRID = (() => { const rows = CHAUPAIS.map(chaupaiCells), grid = []; for (let i = 0; i < 225; i += 1) grid.push(rows[i % 9][Math.floor(i / 9)]); return grid; })();
+  const SHALAKA = {
+    en: { sub: 'Ask Sri Rama a question and touch a square', how: 'Bathe, sit quietly, think of Sri Rama and your question with a clear mind, then touch any one square. The answer comes from the chaupai that every ninth square spells.', again: 'Ask another question',
+      answer: ['Sita Mata’s blessing: what you wish will be fulfilled. Go ahead.', 'Begin the work with Sri Rama in your heart; it will be done.', 'Not good for now. What is built on falsehood does not last; wait and stay honest.', 'Watch your company. Good people stay good like a gem on a serpent; be careful, the result is mixed.', 'What Rama has decided will happen. Do your duty and leave the result to him; the answer is not clear yet.', 'Very good. Joy and auspiciousness, like the company of saints. Go ahead.', 'Success. Even enemies turn friendly and big difficulties become small.', 'Doubtful. You will need courage and patience to win this.', 'Your wish will be fulfilled. Good news is coming.'] },
+    te: { sub: 'శ్రీరాముడిని మనసులో ప్రశ్న అడిగి, ఒక గడిని తాకండి', how: 'స్నానం చేసి, ప్రశాంతంగా కూర్చుని, శ్రీరాముడిని, మీ ప్రశ్నను మనసులో తలుచుకుని, ఏదో ఒక గడిని తాకండి. ప్రతి తొమ్మిదో గడి కలిపి వచ్చే చౌపాయీయే సమాధానం.', again: 'ఇంకో ప్రశ్న అడగండి',
+      answer: ['సీతమ్మ ఆశీర్వాదం: మీ కోరిక నెరవేరుతుంది. ముందుకు వెళ్లండి.', 'శ్రీరాముడిని గుండెలో పెట్టుకుని పని మొదలుపెట్టండి; పని అవుతుంది.', 'ఇప్పుడు అనుకూలం కాదు. అబద్ధం మీద నిలిచింది నిలవదు; ఆగండి, నిజాయితీగా ఉండండి.', 'మీ చుట్టూ ఉన్నవాళ్లను చూసుకోండి. మంచివాళ్లు పాము తలపై మణిలా మంచిగానే ఉంటారు; జాగ్రత్త, ఫలితం మిశ్రమం.', 'రాముడు ఏం నిర్ణయించాడో అదే జరుగుతుంది. మీ పని మీరు చేసి ఫలితం ఆయనకు వదలండి; సమాధానం ఇంకా స్పష్టం కాదు.', 'చాలా మంచిది. సత్సంగం లాగా ఆనందం, శుభం. ముందుకు వెళ్లండి.', 'విజయం. శత్రువులు కూడా మిత్రులవుతారు, పెద్ద కష్టాలు చిన్నవవుతాయి.', 'సందేహమే. గెలవాలంటే ధైర్యం, ఓపిక కావాలి.', 'మీ కోరిక నెరవేరుతుంది. శుభవార్త వస్తుంది.'] },
+    hi: { sub: 'श्री राम से मन में प्रश्न पूछकर कोई एक खाना छुइए', how: 'नहाकर, शांत बैठकर, श्री राम और अपने प्रश्न का ध्यान कीजिए, फिर कोई एक खाना छुइए। हर नौवें खाने से बनने वाली चौपाई ही उत्तर है।', again: 'दूसरा प्रश्न पूछें',
+      answer: ['सीता माता का आशीर्वाद: आपकी कामना पूरी होगी। आगे बढ़िए।', 'श्री राम को हृदय में रखकर काम शुरू कीजिए; काम बनेगा।', 'अभी अनुकूल नहीं। झूठ पर टिका काम नहीं निभता; रुकिए और ईमानदार रहिए।', 'संगति का ध्यान रखिए। अच्छे लोग साँप के सिर की मणि की तरह अच्छे ही रहते हैं; सावधान, फल मिला-जुला है।', 'जो राम ने रच रखा है वही होगा। अपना कर्म कीजिए, फल उन पर छोड़िए; उत्तर अभी स्पष्ट नहीं।', 'बहुत शुभ। संत समाज जैसा आनंद और मंगल। आगे बढ़िए।', 'सफलता। शत्रु भी मित्र बनेंगे और बड़ी मुश्किलें छोटी हो जाएँगी।', 'संदेह है। जीतने के लिए साहस और धैर्य चाहिए।', 'आपका मनोरथ सफल होगा। शुभ समाचार आएगा।'] },
+  };
+  tool({ key: 'shalaka', group: 'puja', icon: '🏹', title: { en: 'Ram Shalaka Prashnavali', te: 'రామ శలాక ప్రశ్నావళి', hi: 'राम शलाका प्रश्नावली' }, sub: { en: SHALAKA.en.sub, te: SHALAKA.te.sub, hi: SHALAKA.hi.sub },
+    render(host, ctx) {
+      const copy = pick(SHALAKA, ctx.lang), el = ctx.el;
+      const grid = el('div', 'shalaka-grid'), out = el('div', 'tool-out');
+      SHALAKA_GRID.forEach((cell, index) => {
+        const square = el('button', 'shalaka-cell', cell); square.type = 'button';
+        square.setAttribute('aria-label', `${index + 1}`);
+        square.addEventListener('click', () => {
+          const which = index % 9;
+          out.replaceChildren(el('blockquote', 'shalaka-chaupai', CHAUPAIS[which]), el('p', 'tool-answer', copy.answer[which]));
+          const again = el('button', 'cute-btn soft', copy.again); again.type = 'button';
+          again.addEventListener('click', () => ctx.rerender());
+          out.appendChild(again);
+          if (out.scrollIntoView) out.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        grid.appendChild(square);
+      });
+      host.append(el('p', 'muted-note', copy.how), grid, out);
+    } });
+
+  const api = { TIMING_COPY, daySections, DOSHA_COPY, doshaCards, fill, pick, HUB_COPY, TOOL_LIST, renderHub, openTool, hubState,
+    sankalpText, weakPlanets, ishtaDevata, chaupaiCells, SHALAKA_GRID, CHAUPAIS, BEEJ };
   root.JyotishaTools = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
