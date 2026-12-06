@@ -3295,6 +3295,31 @@ test('Daily Mantra shows only the local weekday, keeps its 108-tap count, resets
   assert.equal(counter().children[1].textContent, '1', 'changing language keeps today’s count');
 });
 
+test('Today special shows the calculated Karthika Monday + Masik Shivaratri guide, actions and Shiva counter', async () => {
+  const time = new Date(2026, 11, 7, 9).getTime();
+  class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }
+  const special = { key: 'karthika_last_monday_masik_shivaratri', is_special: true, deity: 'shiva', mantra_index: 1, chant_count: 108,
+    timing_key: 'nishita_muhurta', timing: ['2026-12-07T23:46', '2026-12-08T00:36'],
+    action_keys: ['water_abhishekam', 'light_lamp', 'chant_108', 'sattvic_or_fast', 'night_meditation'], source: 'calculated_panchang' };
+  const app = boot({ Date: Clock, storage: memoryStorage({ lang: 'te', city: 'Bengaluru, IN', useLocation: false }),
+    dayExtra: { today_local_date: '2026-12-07', daily_special: special } });
+  await settle(); await settle();
+  const shortcut = app.element('home-special');
+  assert.equal(shortcut.hidden, false);
+  assert.deepEqual(shortcut.children[1].children.map(item => item.textContent), ['ఈరోజు ప్రత్యేకత', 'కార్తీక చివరి సోమవారం + మాస శివరాత్రి 🔱']);
+  shortcut.onclick();
+  const card = app.element('daily-mantra').children.find(item => item.className === 'mantra-card');
+  const guide = card.children.find(item => item.className === 'daily-special major');
+  assert.match(guide.children[1].textContent, /కార్తీక చివరి సోమవారం/);
+  assert.equal(guide.children.find(item => item.className === 'special-actions').children.length, 5);
+  assert.match(guide.children.find(item => item.className === 'special-timing').textContent, /నిశీథ కాలం/);
+  assert.equal(card.children.find(item => item.className === 'mantra-verse').children[0].textContent, 'ఓం నమః శివాయ');
+  const counter = card.children.find(item => item.className === 'mantra-counter');
+  counter.children[0].listeners.click();
+  assert.equal(counter.children[1].textContent, '1');
+  assert.equal(JSON.parse(app.setup.storage.getItem('jyotisha.daily-mantra.v2')).counts['special:1'], 1);
+});
+
 test('a started mantra gets two-hour reminders until evening, completion and reset cancel them, and tapping opens mantra', async () => {
   let time = new Date(2026, 11, 1, 10).getTime();
   class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }

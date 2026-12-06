@@ -241,7 +241,59 @@
       chantHow: 'अपनी गति से जपें। हर जप पर एक बार टैप करें; 108 जप एक चक्र हैं।',
       weekdays: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'], forDay: '{day} · {deity} / {planet}', tap: 'जप गिनें', reset: 'गिनती रीसेट करें', progress: '108 में {n}', rounds: '108 जप के {n} चक्र पूरे हुए', done: '108 जप का एक चक्र पूरा हुआ ✨', resetAria: 'आज की मंत्र गिनती रीसेट करें', tapAria: 'एक मंत्र जप गिनें' },
   };
+  const SPECIAL_COPY = {
+    en: {
+      homeTitle: 'Today’s spiritual significance', read: 'See what to do ›', what: 'What you can do today', timing: 'Suggested traditional time', optional: 'These are optional traditional practices, not guaranteed outcomes.', specialChoice: 'Today’s special day',
+      titles: {
+        karthika_last_monday_masik_shivaratri: 'Karthika’s last Monday + Masik Shivaratri 🔱', masik_shivaratri: 'Masik Shivaratri 🔱', pradosham: 'Pradosham 🪔', ekadashi: 'Ekadashi 🙏', purnima: 'Purnima 🌕', amavasya: 'Amavasya 🌑',
+        monday_shiva: 'Monday · Shiva', tuesday_hanuman: 'Tuesday · Hanuman', wednesday_ganesha: 'Wednesday · Ganesha', thursday_vishnu: 'Thursday · Vishnu', friday_lakshmi: 'Friday · Lakshmi', saturday_shani: 'Saturday · Shani', sunday_surya: 'Sunday · Surya',
+      },
+      importance: {
+        karthika_last_monday_masik_shivaratri: 'The final Monday of Karthika and the monthly Shiva night occur together. Tradition considers this combination especially suitable for Shiva worship, a calm fast and night meditation.',
+        masik_shivaratri: 'Krishna Paksha Chaturdashi is traditionally observed as the monthly night of Shiva, with prayer and meditation around Nishita time.',
+        pradosham: 'Trayodashi around sunset is traditionally associated with Shiva worship and quiet reflection.', ekadashi: 'Ekadashi is traditionally dedicated to Vishnu, restraint and a sattvic routine.',
+        purnima: 'The full-moon day is traditionally used for prayer, gratitude and charity.', amavasya: 'The new-moon day is traditionally used for remembrance, prayer and a quiet lamp at home.',
+        monday_shiva: 'Monday is traditionally associated with Shiva and the Moon.', tuesday_hanuman: 'Tuesday is traditionally associated with Hanuman and Mars.', wednesday_ganesha: 'Wednesday is traditionally associated with Ganesha and Mercury.', thursday_vishnu: 'Thursday is traditionally associated with Vishnu and Jupiter.', friday_lakshmi: 'Friday is traditionally associated with Lakshmi and Venus.', saturday_shani: 'Saturday is traditionally associated with Shani and service.', sunday_surya: 'Sunday is traditionally associated with Surya.',
+      },
+      actions: { water_abhishekam: 'Offer a simple water abhishekam to Shiva.', light_lamp: 'Light one lamp safely at home or in a temple.', chant_108: 'Chant the shown mantra up to 108 times at your own pace.', sattvic_or_fast: 'If suitable for your health, choose sattvic food or an optional fast.', night_meditation: 'Spend a few quiet minutes in Shiva meditation at night.', quiet_prayer: 'Keep a few minutes for quiet prayer.', charity: 'Offer food or a small act of charity.', kind_action: 'Do one kind or helpful action today.' },
+      timingNames: { nishita_muhurta: 'Nishita', sayahna_sandhya: 'Evening Sandhya', brahma_muhurta: 'Brahma Muhurta', sunrise: 'Around sunrise' },
+    },
+    te: {
+      homeTitle: 'ఈరోజు ప్రత్యేకత', read: 'ఏం చేయాలో చూడండి ›', what: 'ఈరోజు ఏం చేయవచ్చు?', timing: 'సంప్రదాయంగా సూచించే సమయం', optional: 'ఇవి ఐచ్ఛిక సంప్రదాయ ఆచారాలు మాత్రమే; ఫలితాలకు హామీ కాదు.', specialChoice: 'ఈరోజు ప్రత్యేకత ప్రకారం',
+      titles: {
+        karthika_last_monday_masik_shivaratri: 'కార్తీక చివరి సోమవారం + మాస శివరాత్రి 🔱', masik_shivaratri: 'మాస శివరాత్రి 🔱', pradosham: 'ప్రదోషం 🪔', ekadashi: 'ఏకాదశి 🙏', purnima: 'పౌర్ణమి 🌕', amavasya: 'అమావాస్య 🌑',
+        monday_shiva: 'సోమవారం · శివారాధన', tuesday_hanuman: 'మంగళవారం · హనుమంతుడు', wednesday_ganesha: 'బుధవారం · గణేశుడు', thursday_vishnu: 'గురువారం · విష్ణువు', friday_lakshmi: 'శుక్రవారం · లక్ష్మీదేవి', saturday_shani: 'శనివారం · శని దేవుడు', sunday_surya: 'ఆదివారం · సూర్యుడు',
+      },
+      importance: {
+        karthika_last_monday_masik_shivaratri: 'కార్తీక మాసపు చివరి సోమవారం, మాస శివరాత్రి ఒకే రోజు వచ్చాయి. శివారాధన, నియమం, రాత్రి ధ్యానానికి ఈ కలయికను సంప్రదాయంగా విశేషంగా భావిస్తారు.',
+        masik_shivaratri: 'కృష్ణ పక్ష చతుర్దశిని మాస శివరాత్రిగా ఆచరిస్తారు. నిశీథ సమయంలో శివారాధన, ధ్యానం చేయడం సంప్రదాయం.',
+        pradosham: 'సాయంత్రం త్రయోదశి సమయంలో శివారాధన, ప్రశాంత ధ్యానం చేయడం సంప్రదాయం.', ekadashi: 'ఏకాదశి విష్ణు ఆరాధన, నియమం, సాత్విక జీవనానికి సంబంధించిన పవిత్ర తిథి.',
+        purnima: 'పౌర్ణమి రోజున ప్రార్థన, కృతజ్ఞత, దానం చేయడం సంప్రదాయం.', amavasya: 'అమావాస్య రోజున స్మరణ, ప్రార్థన, ఇంట్లో దీపారాధన చేయడం సంప్రదాయం.',
+        monday_shiva: 'సోమవారం శివుడు, చంద్రుడికి సంబంధించిన రోజుగా భావిస్తారు.', tuesday_hanuman: 'మంగళవారం హనుమంతుడు, కుజుడికి సంబంధించిన రోజు.', wednesday_ganesha: 'బుధవారం గణేశుడు, బుధుడికి సంబంధించిన రోజు.', thursday_vishnu: 'గురువారం విష్ణువు, గురుడికి సంబంధించిన రోజు.', friday_lakshmi: 'శుక్రవారం లక్ష్మీదేవి, శుక్రుడికి సంబంధించిన రోజు.', saturday_shani: 'శనివారం శని దేవుని ఆరాధన, సేవకు సంబంధించిన రోజు.', sunday_surya: 'ఆదివారం సూర్యారాధనకు సంబంధించిన రోజు.',
+      },
+      actions: { water_abhishekam: 'శివునికి సాధారణంగా నీటితో అభిషేకం చేయండి.', light_lamp: 'ఇంట్లో లేదా ఆలయంలో సురక్షితంగా ఒక దీపం వెలిగించండి.', chant_108: 'చూపించిన మంత్రాన్ని మీకు వీలైనంత వరకు 108 సార్లు జపించండి.', sattvic_or_fast: 'మీ ఆరోగ్యానికి అనుకూలమైతే సాత్విక ఆహారం లేదా ఐచ్ఛిక ఉపవాసం పాటించండి.', night_meditation: 'రాత్రి కొన్ని నిమిషాలు ప్రశాంతంగా శివధ్యానం చేయండి.', quiet_prayer: 'కొన్ని నిమిషాలు ప్రశాంతంగా ప్రార్థించండి.', charity: 'అన్నదానం లేదా మీకు సాధ్యమైన చిన్న దానం చేయండి.', kind_action: 'ఈరోజు ఒక మంచి పని లేదా సహాయం చేయండి.' },
+      timingNames: { nishita_muhurta: 'నిశీథ కాలం', sayahna_sandhya: 'సాయంసంధ్య', brahma_muhurta: 'బ్రహ్మ ముహూర్తం', sunrise: 'సూర్యోదయ సమయం' },
+    },
+    hi: {
+      homeTitle: 'आज का आध्यात्मिक महत्व', read: 'क्या करें देखें ›', what: 'आज क्या कर सकते हैं?', timing: 'पारंपरिक रूप से सुझाया समय', optional: 'ये वैकल्पिक पारंपरिक अभ्यास हैं; परिणाम की गारंटी नहीं है।', specialChoice: 'आज के विशेष दिन से',
+      titles: { karthika_last_monday_masik_shivaratri: 'कार्तिक का अंतिम सोमवार + मासिक शिवरात्रि 🔱', masik_shivaratri: 'मासिक शिवरात्रि 🔱', pradosham: 'प्रदोष 🪔', ekadashi: 'एकादशी 🙏', purnima: 'पूर्णिमा 🌕', amavasya: 'अमावस्या 🌑', monday_shiva: 'सोमवार · शिव', tuesday_hanuman: 'मंगलवार · हनुमान', wednesday_ganesha: 'बुधवार · गणेश', thursday_vishnu: 'गुरुवार · विष्णु', friday_lakshmi: 'शुक्रवार · लक्ष्मी', saturday_shani: 'शनिवार · शनि', sunday_surya: 'रविवार · सूर्य' },
+      importance: { karthika_last_monday_masik_shivaratri: 'कार्तिक का अंतिम सोमवार और मासिक शिवरात्रि एक साथ हैं। परंपरा में यह शिव पूजा, संयम और रात्रि ध्यान के लिए विशेष माना जाता है।', masik_shivaratri: 'कृष्ण पक्ष चतुर्दशी को मासिक शिवरात्रि माना जाता है; निशिता समय शिव पूजा और ध्यान की परंपरा है।', pradosham: 'संध्या की त्रयोदशी शिव पूजा और शांत चिंतन से जुड़ी है।', ekadashi: 'एकादशी विष्णु पूजा, संयम और सात्त्विक दिनचर्या से जुड़ी है।', purnima: 'पूर्णिमा प्रार्थना, कृतज्ञता और दान से जुड़ी है।', amavasya: 'अमावस्या स्मरण, प्रार्थना और दीप से जुड़ी है।', monday_shiva: 'सोमवार का संबंध शिव और चंद्र से माना जाता है।', tuesday_hanuman: 'मंगलवार का संबंध हनुमान और मंगल से माना जाता है।', wednesday_ganesha: 'बुधवार का संबंध गणेश और बुध से माना जाता है।', thursday_vishnu: 'गुरुवार का संबंध विष्णु और गुरु से माना जाता है।', friday_lakshmi: 'शुक्रवार का संबंध लक्ष्मी और शुक्र से माना जाता है।', saturday_shani: 'शनिवार का संबंध शनि और सेवा से माना जाता है।', sunday_surya: 'रविवार का संबंध सूर्य से माना जाता है।' },
+      actions: { water_abhishekam: 'शिव को साधारण जल अभिषेक अर्पित करें।', light_lamp: 'घर या मंदिर में सुरक्षित रूप से एक दीप जलाएँ।', chant_108: 'दिखाए गए मंत्र का अपनी गति से 108 बार तक जप करें।', sattvic_or_fast: 'स्वास्थ्य अनुकूल हो तो सात्त्विक भोजन या वैकल्पिक उपवास रखें।', night_meditation: 'रात में कुछ मिनट शांत शिव ध्यान करें।', quiet_prayer: 'कुछ मिनट शांत प्रार्थना करें।', charity: 'भोजन या छोटा दान दें।', kind_action: 'आज एक दयालु या सहायक काम करें।' },
+      timingNames: { nishita_muhurta: 'निशिता काल', sayahna_sandhya: 'सायं संध्या', brahma_muhurta: 'ब्रह्म मुहूर्त', sunrise: 'सूर्योदय के आसपास' },
+    },
+  };
   const mantraText = () => MANTRA_COPY[state.lang] || MANTRA_COPY.en;
+  const specialText = () => SPECIAL_COPY[state.lang] || SPECIAL_COPY.en;
+  function translatedSpecial(raw) {
+    if (!raw || !SPECIAL_COPY.en.titles[raw.key]) return null;
+    const copy = specialText();
+    return { ...raw, title: (copy.titles && copy.titles[raw.key]) || SPECIAL_COPY.en.titles[raw.key],
+      importance: (copy.importance && copy.importance[raw.key]) || SPECIAL_COPY.en.importance[raw.key] };
+  }
+  function todaysSpecial() {
+    const raw = state.day && state.day.date === localIso(new Date()) && state.day.daily_special;
+    return translatedSpecial(raw);
+  }
   function todayMantra(now = new Date()) {
     const weekday = now.getDay(), copy = mantraText(), language = state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0;
     const own = ownMoon(), sign = own && Number(own.sign);
@@ -293,6 +345,7 @@
     catch (_error) { /* the on-screen count still works for this session */ }
   }
   function openDailyMantra() { state.mantraView = 'personal'; state.mantraTarget = null; showPage('mantra'); }
+  function openDailySpecial() { state.mantraView = 'special'; state.mantraTarget = null; showPage('mantra'); }
   function openRashiMantra(name, sign) {
     const index = MANTRA_PLANETS[name];
     if (index === undefined) return;
@@ -302,11 +355,12 @@
   function renderDailyMantra() {
     const box = $('daily-mantra'), now = new Date(), copy = mantraText(), personal = todayMantra(now);
     if (!state.chart && !state.moonApprox) void loadApproxMoon();
-    const hasPersonal = personal.source !== 'weekday';
+    const hasPersonal = personal.source !== 'weekday', special = todaysSpecial(), specialCopy = specialText();
     const target = state.mantraTarget && state.mantraTarget.date === localIso(now) ? state.mantraTarget : null;
-    const view = target && state.mantraView === 'rashi' ? 'rashi' : hasPersonal && state.mantraView === 'personal' ? 'personal' : 'weekday';
+    const view = special && state.mantraView === 'special' ? 'special' : target && state.mantraView === 'rashi' ? 'rashi' : hasPersonal && state.mantraView === 'personal' ? 'personal' : 'weekday';
     const language = state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0;
-    const recommendation = view === 'personal' ? personal : view === 'rashi'
+    const recommendation = view === 'special' ? { item: MANTRAS[special.mantra_index], index: special.mantra_index, why: special.importance }
+      : view === 'personal' ? personal : view === 'rashi'
       ? { item: MANTRAS[target.index], index: target.index, why: fill(copy.transitWhy, { sign: signName(target.sign), planet: MANTRAS[target.index].planet[language] }) }
         : { item: MANTRAS[now.getDay()], why: copy.why[now.getDay()], index: now.getDay() };
     const item = recommendation.item;
@@ -340,9 +394,9 @@
     });
     countBox.append(tap, countLabel, progress, barTrack, rounds, reset);
     const content = el('div', 'mantra-card');
-    if (hasPersonal || target) {
+    if (special || hasPersonal || target) {
       const choices = el('div', 'mantra-choices');
-      const options = [...(hasPersonal ? [['personal', copy.personalChoice]] : []), ['weekday', copy.weekdayChoice], ...(target ? [['rashi', copy.rashiChoice]] : [])];
+      const options = [...(special ? [['special', specialCopy.specialChoice]] : []), ...(hasPersonal ? [['personal', copy.personalChoice]] : []), ['weekday', copy.weekdayChoice], ...(target ? [['rashi', copy.rashiChoice]] : [])];
       for (const [kind, label] of options) {
         const button = el('button', `mantra-choice${view === kind ? ' on' : ''}`, label);
         button.type = 'button'; button.setAttribute('aria-pressed', String(view === kind));
@@ -351,8 +405,20 @@
       }
       content.appendChild(choices);
     }
+    if (special) {
+      const guide = el('section', `daily-special${special.is_special ? ' major' : ''}`);
+      guide.append(el('span', 'eyebrow', specialCopy.homeTitle), el('h2', null, special.title), el('p', 'special-importance', special.importance));
+      const actionTitle = el('h3', 'special-actions-title', specialCopy.what), actions = el('ul', 'special-actions');
+      for (const key of special.action_keys || []) actions.appendChild(el('li', null, (specialCopy.actions && specialCopy.actions[key]) || SPECIAL_COPY.en.actions[key] || key));
+      guide.append(actionTitle, actions);
+      const timeName = (specialCopy.timingNames && specialCopy.timingNames[special.timing_key]) || SPECIAL_COPY.en.timingNames[special.timing_key];
+      const timing = special.timing && special.timing.length === 2 ? `${clock(special.timing[0], date)}–${clock(special.timing[1], date)}` : '';
+      if (timeName) guide.appendChild(el('p', 'special-timing', `⏰ ${specialCopy.timing}: ${timeName}${timing ? ` · ${timing}` : ''}`));
+      guide.appendChild(el('p', 'special-optional', specialCopy.optional));
+      content.appendChild(guide);
+    }
     content.append(el('span', 'eyebrow', copy.title), el('h3', null, title), el('p', 'mantra-day-note', recommendation.why),
-      el('p', 'mantra-intro', view === 'rashi' ? copy.chantHow : copy.intro), verse, countBox);
+      el('p', 'mantra-intro', view === 'rashi' || view === 'special' ? copy.chantHow : copy.intro), verse, countBox);
     box.replaceChildren(content); decorate(box, copy.title);
     update();
     recordDisplayedResult(`mantra:${date}:${view}:${recommendation.index}:${state.lang}`, 'daily_mantra',
@@ -364,11 +430,11 @@
   }
   if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => {
     if (currentPage === 'mantra' && !document.hidden) renderDailyMantra();
-    if (currentPage === 'home' && !document.hidden) renderHomeMantra();
+    if (currentPage === 'home' && !document.hidden) { renderHomeMantra(); renderHomeSpecial(); }
   });
   if (typeof window.addEventListener === 'function') window.addEventListener('focus', () => {
     if (currentPage === 'mantra') renderDailyMantra();
-    if (currentPage === 'home') renderHomeMantra();
+    if (currentPage === 'home') { renderHomeMantra(); renderHomeSpecial(); }
   });
 
   // Labels are author-written UI text; the rules behind them are conventional and not expert-reviewed.
@@ -1691,6 +1757,7 @@
         card('doshas', copy.doshas[0], needs('doshas'), open('kundli', 'doshas'), { premium: premium && !!state.chart }),
         card('dasha', copy.dasha[0], needs('dasha'), open('kundli', 'dasha'), { premium: premium && !!state.chart })]));
     renderHomeRashi();
+    renderHomeSpecial();
     renderHomeMantra();
     panchangScreen(state.panchangScreen || 'main', true);   // relabel the Panchang and Kundli buttons in the new language
     kundliScreen(state.kundliScreen || (state.chart ? 'home' : 'form'), true);
@@ -1726,6 +1793,17 @@
     box.replaceChildren(el('span', 'hr-icon', '🕉️'), text, el('span', 'cute-btn hr-go', copy.homeRead));
     box.hidden = false;
     box.onclick = openDailyMantra;
+  }
+  function renderHomeSpecial() {
+    const box = $('home-special');
+    if (!box) return;
+    const guide = todaysSpecial();
+    if (!guide) { box.hidden = true; box.onclick = null; return; }
+    const copy = specialText(), text = el('span', 'hr-text');
+    text.append(el('small', null, copy.homeTitle), el('b', null, guide.title));
+    box.replaceChildren(el('span', 'hr-icon', guide.is_special ? '🔱' : '🪔'), text, el('span', 'cute-btn hr-go', copy.read));
+    box.hidden = false;
+    box.onclick = openDailySpecial;
   }
   // Home greeting: "Good afternoon" and the user's name (or Namaste when we do not know it).
   function renderGreeting() {
@@ -1925,6 +2003,7 @@
   /* ---- Daily notifications (Android app only): scheduled on the phone, no server or account needed ---- */
   const NOTIFY_KEY = 'jyotisha.notify.v1', NOTIFY_FIRST_ID = 7100, NOTIFY_DAYS = 7, NOTIFY_ACTION = 'JYOTI_OPEN', MANTRA_REMINDER_ID = 7600, MANTRA_REMINDER_MAX = 12;
   const OTHER_CHAT_FIRST_ID = 7700;
+  const SPECIAL_EVE_FIRST_ID = 7740;
   const SPOTLIGHT_FIRST_ID = 7800, SPOTLIGHT_DAYS = 14, SPOTLIGHT_KEY = 'jyotisha.daily-spotlight.v1';
   let spotlightConfig = { on: true, hour: 12, minute: 30 };
   try { spotlightConfig = JSON.parse(window.localStorage.getItem(SPOTLIGHT_KEY)) || spotlightConfig; } catch (_error) { /* defaults */ }
@@ -2073,7 +2152,7 @@
     notifyBusy = true;
     try {
       const pending = await plugin.getPending().catch(() => ({ notifications: [] }));
-      const ours = (pending.notifications || []).filter(item => (item.id >= NOTIFY_FIRST_ID && item.id < NOTIFY_FIRST_ID + 50) || (item.id >= TEASE_FIRST_ID && item.id < TEASE_FIRST_ID + TEASE_MAX) || (item.id >= MORE_FIRST_ID && item.id < MORE_FIRST_ID + MORE_MAX) || (item.id >= OTHER_CHAT_FIRST_ID && item.id < OTHER_CHAT_FIRST_ID + 3) || item.id === WELCOME_OFFER_ID || (item.id >= SPOTLIGHT_FIRST_ID && item.id < SPOTLIGHT_FIRST_ID + SPOTLIGHT_DAYS)).map(item => ({ id: item.id }));
+      const ours = (pending.notifications || []).filter(item => (item.id >= NOTIFY_FIRST_ID && item.id < NOTIFY_FIRST_ID + 50) || (item.id >= TEASE_FIRST_ID && item.id < TEASE_FIRST_ID + TEASE_MAX) || (item.id >= MORE_FIRST_ID && item.id < MORE_FIRST_ID + MORE_MAX) || (item.id >= OTHER_CHAT_FIRST_ID && item.id < OTHER_CHAT_FIRST_ID + 3) || (item.id >= SPECIAL_EVE_FIRST_ID && item.id < SPECIAL_EVE_FIRST_ID + NOTIFY_DAYS) || item.id === WELCOME_OFFER_ID || (item.id >= SPOTLIGHT_FIRST_ID && item.id < SPOTLIGHT_FIRST_ID + SPOTLIGHT_DAYS)).map(item => ({ id: item.id }));
       if (!notify.on) { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = null; return; }
       const permission = await plugin.checkPermissions().catch(() => ({ display: 'granted' }));
       if (permission.display !== 'granted') { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = { blocked: true }; return; }
@@ -2107,14 +2186,23 @@
         const atText = `${iso}T${notify.time}`;
         const pick = items => items.find(item => item.starts_at <= atText && atText < item.ends_at) || items[0];
         const festival = festivals.find(event => event.date === iso);
+        const special = translatedSpecial(day.daily_special);
         const weekday = calendarUI.weekdayName(state.lang, new Date(`${iso}T12:00:00Z`).getUTCDay());
-        const title = festival ? fill(copy.fest, { name: eventName(festival) }) : `🌅 ${weekday} · ${names.tithiName(pick(day.tithi).index, state.lang)}`;
+        const title = special && special.is_special ? special.title : festival ? fill(copy.fest, { name: eventName(festival) }) : `🌅 ${weekday} · ${names.tithiName(pick(day.tithi).index, state.lang)}`;
         const rahu = day.timings && day.timings.rahu_kalam;
-        const lines = [`${names.nakshatraName(pick(day.nakshatra).index, state.lang)}${rahu ? ` · ${copy.rahu} ${clock(rahu[0], iso)}–${clock(rahu[1], iso)}` : ''}`];
+        const specialAction = special && special.is_special && special.action_keys && special.action_keys[0];
+        const specialLine = specialAction && ((specialText().actions && specialText().actions[specialAction]) || SPECIAL_COPY.en.actions[specialAction]);
+        if (special && special.is_special && offset > 0) {
+          const eveAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset - 1, 19, 0, 0);
+          const eveTitle = { te: '🔱 రేపు ప్రత్యేకమైన రోజు', hi: '🔱 कल विशेष दिन है', en: '🔱 Tomorrow is a special day' }[state.lang] || '🔱 Tomorrow is a special day';
+          if (eveAt > now) list.push({ id: SPECIAL_EVE_FIRST_ID + offset, title: eveTitle, body: `${special.title}\n${specialLine || special.importance}`,
+            largeBody: `${special.title}\n${specialLine || special.importance}`, schedule: { at: eveAt, allowWhileIdle: true }, extra: { page: 'mantra', guide: special.key } });
+        }
+        const lines = [specialLine || `${names.nakshatraName(pick(day.nakshatra).index, state.lang)}${rahu ? ` · ${copy.rahu} ${clock(rahu[0], iso)}–${clock(rahu[1], iso)}` : ''}`];
         const personal = dayForYou(day, atText);
         if (personal) lines.push(`✨ ${personal}`);
         const text = lines.join('\n').replace(/[\u2066-\u2069]/g, '');   // no direction marks: some phones draw them as boxes
-        list.push({ id: NOTIFY_FIRST_ID + offset, title, body: text, largeBody: text, schedule: { at, allowWhileIdle: true }, extra: { page: 'home' } });
+        list.push({ id: NOTIFY_FIRST_ID + offset, title, body: text, largeBody: text, schedule: { at, allowWhileIdle: true }, extra: { page: special && special.is_special ? 'mantra' : 'home', guide: special && special.key || '' } });
         } catch (error) { console.warn('morning notification', iso, error); }
       }
       // After the personalized week, keep a daily reminder on the phone until the app is opened again.
@@ -2556,7 +2644,7 @@
   function openFromNotification(extra) {
     const page = extra && typeof extra.page === 'string' && (Object.hasOwn(pages, extra.page) || extra.page === 'panchang') ? extra.page : 'home';
     // Features with their own start screen are opened the way their Home card opens them.
-    const openers = { panchang: openToday, palm: openPalm, tarot: openTarot, moon: openMoonSign, numbers: openNumerology, kundli: openJathakam, relationship: () => openTool('relationship'), report: openMonthGuide, reports: openReportsFromHome, mantra: openDailyMantra, lifeguide: openLifeGuide, signmatch: openSignMatch };
+    const openers = { panchang: openToday, palm: openPalm, tarot: openTarot, moon: openMoonSign, numbers: openNumerology, kundli: openJathakam, relationship: () => openTool('relationship'), report: openMonthGuide, reports: openReportsFromHome, mantra: () => extra && extra.guide ? openDailySpecial() : openDailyMantra(), lifeguide: openLifeGuide, signmatch: openSignMatch };
     if (openers[page]) openers[page](); else showPage(page);
     const question = extra && typeof extra.ask === 'string' ? extra.ask.trim().slice(0, 300) : '';
     if (!question) return;
@@ -5046,7 +5134,7 @@
     const tithiName = index => names.tithiName(index, state.lang);
     const nakshatraName = index => names.nakshatraName(index, state.lang);
 
-    if (day.date === state.todayIso) { state.today = day; renderTodayStrip(); }
+    if (day.date === state.todayIso) { state.today = day; renderTodayStrip(); renderHomeSpecial(); }
     $('dp-moon').textContent = moonEmoji(day.tithi[0].index);
     $('dp-date-title').textContent = calendarUI.formatDate(state.lang, date, 'full');
     $('dp-subtitle').textContent = `${names.pakshaName(day.paksha, state.lang)}, ${tithiName(day.tithi[0].index)}`;

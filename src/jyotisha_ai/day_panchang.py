@@ -24,6 +24,7 @@ import astronomy
 from jyotisha_ai.ayanamsha import TRUE_METHOD_ID, true_lahiri_for_utc
 from jyotisha_ai.birth_resolution import BirthResolutionError, _approved_catalog, _matching_places, _pinned_zone
 from jyotisha_ai.chart_validation import validate_local_chart_runtime
+from jyotisha_ai.daily_special import daily_special
 from jyotisha_ai.sky_spans import QUANTITIES, SpanFinder, _sidereal
 from jyotisha_ai.festivals import lunar_days
 
@@ -181,9 +182,11 @@ def day_panchang(root: Path, iso_date: str, place_query: str) -> dict:
     durmuhurtam_spans = [((part - 1) * fifteenth, part * fifteenth) for part in DURMUHURTA_DAY[weekday]]
     durmuhurtam_spans += [(day_length + (part - 1) * night_fifteenth, day_length + part * night_fifteenth) for part in DURMUHURTA_NIGHT[weekday]]
     try:
-        lunar = lunar_days(observer, zone, selected, selected).get(selected)
+        lunar_range = lunar_days(observer, zone, selected, selected + timedelta(days=7))
+        lunar = lunar_range.get(selected)
+        next_week_lunar = lunar_range.get(selected + timedelta(days=7))
     except (ValueError, ArithmeticError):
-        lunar = None
+        lunar = next_week_lunar = None
     lunar_month = lunar["lunar_month"] if lunar else None
     adhika = bool(lunar and lunar["adhika"])
 
@@ -230,6 +233,13 @@ def day_panchang(root: Path, iso_date: str, place_query: str) -> dict:
         "yamaganda": window((YAMAGANDA_PART[weekday] - 1) * eighth, YAMAGANDA_PART[weekday] * eighth),
         "gulika_kalam": window((GULIKA_PART[weekday] - 1) * eighth, GULIKA_PART[weekday] * eighth),
     }
+    special = daily_special(
+        selected,
+        lunar_month,
+        next_week_lunar["lunar_month"] if next_week_lunar else None,
+        with_times("tithi"),
+        timings,
+    )
     return {
         "status": "experimental_sunrise_day",
         "date": selected.isoformat(),
@@ -265,6 +275,7 @@ def day_panchang(root: Path, iso_date: str, place_query: str) -> dict:
         "samvatsara_index": lunar["samvatsara_index"] if lunar else None,
         "event_muhurtas": event_muhurtas(),
         "timings": timings,
+        "daily_special": special,
         "method": f"astronomy-engine 2.1.19; {TRUE_METHOD_ID} at sunrise; approved GeoNames and pinned IANA tzdata",
         "message": ("Experimental sunrise-to-sunrise Panchang with each element's true start and end time. Rise/set use "
                     "upper-limb standard refraction at sea level; muhurta, Chandrabalam, Tarabalam and Varjyam use "
