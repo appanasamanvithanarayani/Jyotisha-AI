@@ -1038,9 +1038,10 @@ main,.app-page,.card{min-width:0}
 .special-actions li::marker{color:var(--accent-b)}
 .special-timing{margin:15px 0 0;padding:10px 12px;border-radius:12px;background:rgba(var(--mg-rgb),.09);color:var(--heading);font-size:.88rem;font-weight:700}
 .special-optional{margin:10px 0 0;color:var(--muted);font-size:.76rem;line-height:1.45}
-.mantra-choices{display:flex;gap:8px;margin:0 0 18px}
-.mantra-choice{flex:1;min-width:0;padding:10px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--heading);font:inherit;font-size:.86rem;cursor:pointer}
-.mantra-choice.on{background:linear-gradient(135deg,var(--accent-a),var(--accent-b));color:var(--accent-text);border-color:var(--accent-b);font-weight:700}
+.mantra-choices{display:flex;align-items:stretch;gap:6px;width:100%;margin:0 0 18px;padding:4px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--cream) 72%,var(--card));overflow:hidden}
+.mantra-choice{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:42px;margin:0;padding:7px 6px;border-radius:13px;border:1px solid color-mix(in srgb,var(--line) 82%,transparent);background:var(--card);color:var(--heading);font:inherit;font-size:.82rem;font-weight:650;line-height:1.25;text-align:center;overflow-wrap:anywhere;cursor:pointer;box-shadow:none}
+.mantra-choice.on{background:linear-gradient(135deg,var(--accent-a),var(--accent-b));color:var(--accent-text);border-color:transparent;font-weight:800;box-shadow:0 3px 9px color-mix(in srgb,var(--accent-b) 24%,transparent)}
+@media(max-width:370px){.mantra-choices{gap:4px;padding:3px}.mantra-choice{min-height:40px;padding:6px 4px;font-size:.75rem}}
 .mantra-card h3{margin:10px 0 0;color:var(--heading);font-size:1.22rem}
 .mantra-day-note{margin:12px auto 0;max-width:38ch;color:var(--heading);font-size:.9rem}
 .mantra-intro{margin:10px auto 18px;max-width:38ch;color:var(--muted);font-size:.88rem}
