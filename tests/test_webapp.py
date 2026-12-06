@@ -1478,3 +1478,15 @@ def test_varshphal_and_prashna_endpoints_return_annual_and_now_charts():
         varshphal_status({"dob": "1990-06-15", "pob": "Hyderabad, IN", "tob": "10:30", "year": "2026"})
     now = prashna_status({"place": "Hyderabad, IN"})
     assert now["status"] == "ok" and 1 <= now["prashna"]["lagna"]["rashi_index"] <= 12
+
+
+def test_year_transits_list_slow_planet_signs_through_the_year():
+    from jyotisha_ai.yearly import year_transits
+    result = year_transits(2027)["transits"]
+    assert [run["sign"] for run in result["Saturn"]] == [12, 1, 12]      # Saturn enters Aries in June 2027, then retrogrades back
+    assert result["Saturn"][1]["start"].startswith("2027-06")
+    assert result["Rahu"] == [{"sign": 10, "start": "2027-01-01", "end": "2027-12-31"}]
+    for runs in result.values():
+        assert runs[0]["start"] == "2027-01-01" and runs[-1]["end"] == "2027-12-31"
+    with pytest.raises(ValueError):
+        year_transits(1900)
