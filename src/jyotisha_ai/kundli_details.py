@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 import astronomy
 
 from jyotisha_ai.chart import DASHA_ORDER, DASHA_YEARS, NAKSHATRA_WIDTH
-from jyotisha_ai.doshas import chart_doshas
+from jyotisha_ai.doshas import chart_doshas, saturn_returns
 from jyotisha_ai.sky_spans import SpanFinder
 
 NODE_MODEL = "mean_node_meeus"
@@ -174,6 +174,10 @@ def kundli_details(chart: dict, moment: datetime, as_of: date | None = None) -> 
         doshas = chart_doshas(planets, today)
     except (ValueError, KeyError, ArithmeticError):
         doshas = None
+    try:
+        returns = saturn_returns(int(planets["Saturn"]["rashi_index"]), moment.date())
+    except (ValueError, KeyError, ArithmeticError):
+        returns = None
     navamsa_lagna = lagna["navamsa_rashi_index"]
     return {
         "node_model": NODE_MODEL,
@@ -186,5 +190,6 @@ def kundli_details(chart: dict, moment: datetime, as_of: date | None = None) -> 
         "birth_panchang": _birth_spans(moment, ayanamsha, moment),
         "dasha": _dasha(chart, moment, today),
         "doshas": doshas,
+        "saturn_return": returns,
         "conventions": "mean lunar node; Navamsa by element start; traditional dignity table; Vimshottari at 365.25-day years",
     }

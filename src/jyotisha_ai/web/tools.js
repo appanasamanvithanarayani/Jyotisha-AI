@@ -840,7 +840,8 @@
 
   const api = { TIMING_COPY, daySections, DOSHA_COPY, doshaCards, fill, pick, HUB_COPY, TOOL_LIST, renderHub, openTool, hubState,
     sankalpText, weakPlanets, ishtaDevata, chaupaiCells, SHALAKA_GRID, CHAUPAIS, BEEJ,
-    nameNumbers, loShu, kuaNumber, KUA_DIRECTIONS, houseNumber, destinyMatrix, angelNumber, NUM_COPY };
+    nameNumbers, loShu, kuaNumber, KUA_DIRECTIONS, houseNumber, destinyMatrix, angelNumber, NUM_COPY,
+    tool, helpers: { shareRow, field, input, select, list, needKundli } };
   root.JyotishaTools = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

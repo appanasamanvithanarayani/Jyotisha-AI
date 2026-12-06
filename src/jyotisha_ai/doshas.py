@@ -94,6 +94,24 @@ def _status(periods: list[dict], as_of: date, window: tuple[date, date]) -> dict
     return {"active": current is not None, "current": span(current), "next": span(upcoming)}
 
 
+def saturn_returns(saturn_rashi_index: int, birth: date) -> list[dict]:
+    """Saturn back in its birth sign: around ages 29-30, 58-59 and 88 (sign-level, month accuracy)."""
+    if not 1 <= saturn_rashi_index <= 12:
+        raise ValueError("saturn_rashi_index must be 1..12")
+    result = []
+    for number, (low, high) in enumerate(((25, 34), (54, 63), (84, 93)), start=1):
+        start = date(birth.year + low, 1, 1)
+        end = date(min(birth.year + high, 2099), 12, 31)
+        if start > end:
+            break
+        periods = _periods(_saturn_signs(start, end), saturn_rashi_index - 1, {0})
+        if periods:
+            first, last = periods[0]["start"], periods[0]["end"]
+            result.append({"number": number, "start": first.isoformat()[:7], "end": last.isoformat()[:7],
+                           "age_start": round((first - birth).days / 365.25, 1), "age_end": round((last - birth).days / 365.25, 1)})
+    return result
+
+
 def saturn_transits(moon_rashi_index: int, as_of: date) -> dict:
     """Sade Sati, Ashtama and Ardhashtama Shani status for a Moon sign (``moon_rashi_index`` is 1..12)."""
     if not 1 <= moon_rashi_index <= 12:
