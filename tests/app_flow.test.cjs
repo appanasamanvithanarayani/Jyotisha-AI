@@ -3338,6 +3338,47 @@ test('Today special also turns every calculated calendar festival into a localiz
   assert.equal(card.children.find(item => item.className === 'mantra-verse').children[0].textContent, 'ఓం శ్రీం హ్రీం శ్రీం మహాలక్ష్మ్యై నమః');
 });
 
+test('the special-day guide can be read for any other date from Home and from the guide itself', async () => {
+  const time = new Date(2026, 11, 6, 9).getTime();
+  class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }
+  const special = { key: 'masik_shivaratri', is_special: true, deity: 'shiva', mantra_index: 1, chant_count: 108,
+    timing_key: 'nishita_muhurta', timing: ['2026-12-07T23:46', '2026-12-08T00:36'],
+    action_keys: ['water_abhishekam', 'light_lamp', 'chant_108'], source: 'calculated_panchang' };
+  const app = boot({ Date: Clock, storage: memoryStorage({ lang: 'en', city: 'Bengaluru, IN', useLocation: false }),
+    dayExtra: { today_local_date: '2026-12-06', daily_special: special } });
+  await settle(); await settle();
+  // Home: move to tomorrow and the shortcut follows that date.
+  app.element('dp-next').listeners.click();
+  await settle(); await settle();
+  const shortcut = app.element('home-special');
+  assert.equal(shortcut.hidden, false);
+  assert.match(shortcut.children[1].children[0].textContent, /^Spiritual significance · /);
+  assert.match(shortcut.children[1].children[1].textContent, /Masik Shivaratri/);
+  shortcut.onclick();
+  await settle(); await settle();
+  const card = () => app.element('daily-mantra').children.find(item => item.className === 'mantra-card');
+  const nav = () => card().children.find(item => item.className === 'special-date-nav');
+  assert.equal(nav().children[1].value, '2026-12-07');
+  const guide = card().children.find(item => item.className === 'daily-special major');
+  assert.match(guide.children[0].textContent, /^Spiritual significance · /);
+  assert.equal(guide.children.find(item => item.className === 'special-actions-title').textContent, 'What you can do on this day');
+  assert.ok(!card().children.some(item => item.className === 'mantra-counter'), 'the counter stays with today');
+  // Another date from the picker loads its own Panchang.
+  nav().children[1].listeners.change({ target: { value: '2027-01-14' } });
+  await settle(); await settle();
+  assert.equal(nav().children[1].value, '2027-01-14');
+  assert.ok(app.requests.some(r => r.url === '/api/day-panchang' && r.body.date === '2027-01-14'));
+  assert.ok(app.requests.some(r => r.url === '/api/month-calendar' && r.body.year === 2027 && r.body.month === 1));
+  // "Today" returns to today's guide with the counter.
+  nav().children.find(item => item.className === 'special-today').listeners.click();
+  assert.equal(nav().children[1].value, '2026-12-06');
+  assert.ok(card().children.some(item => item.className === 'mantra-counter'));
+  // And › from today's guide opens tomorrow.
+  nav().children[2].listeners.click();
+  await settle();
+  assert.equal(nav().children[1].value, '2026-12-07');
+});
+
 test('a started mantra gets two-hour reminders until evening, completion and reset cancel them, and tapping opens mantra', async () => {
   let time = new Date(2026, 11, 1, 10).getTime();
   class Clock extends Date { constructor(...args) { super(...(args.length ? args : [time])); } static now() { return time; } }

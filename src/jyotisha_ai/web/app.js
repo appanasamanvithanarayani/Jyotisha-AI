@@ -244,6 +244,7 @@
   const SPECIAL_COPY = {
     en: {
       homeTitle: 'Today’s spiritual significance', read: 'See what to do ›', what: 'What you can do today', timing: 'Suggested traditional time', optional: 'These are optional traditional practices, not guaranteed outcomes.', specialChoice: 'Today’s special day',
+      dateTitle: 'Spiritual significance · {date}', whatOn: 'What you can do on this day', today: 'Today', prevDay: 'Previous day', nextDay: 'Next day', pickDate: 'Choose a date', loading: 'Loading this day…', unavailable: 'Could not load this day. Check your connection and try again.', chantOnDay: 'You can chant this mantra on that day. The counter is for today’s chanting.',
       titles: {
         karthika_last_monday_masik_shivaratri: 'Karthika’s last Monday + Masik Shivaratri 🔱', masik_shivaratri: 'Masik Shivaratri 🔱', pradosham: 'Pradosham 🪔', ekadashi: 'Ekadashi 🙏', purnima: 'Purnima 🌕', amavasya: 'Amavasya 🌑',
         monday_shiva: 'Monday · Shiva', tuesday_hanuman: 'Tuesday · Hanuman', wednesday_ganesha: 'Wednesday · Ganesha', thursday_vishnu: 'Thursday · Vishnu', friday_lakshmi: 'Friday · Lakshmi', saturday_shani: 'Saturday · Shani', sunday_surya: 'Sunday · Surya',
@@ -260,6 +261,7 @@
     },
     te: {
       homeTitle: 'ఈరోజు ప్రత్యేకత', read: 'ఏం చేయాలో చూడండి ›', what: 'ఈరోజు ఏం చేయవచ్చు?', timing: 'సంప్రదాయంగా సూచించే సమయం', optional: 'ఇవి ఐచ్ఛిక సంప్రదాయ ఆచారాలు మాత్రమే; ఫలితాలకు హామీ కాదు.', specialChoice: 'ఈరోజు ప్రత్యేకత ప్రకారం',
+      dateTitle: '{date} ప్రత్యేకత', whatOn: 'ఆ రోజు ఏం చేయవచ్చు?', today: 'ఈరోజు', prevDay: 'ముందటి రోజు', nextDay: 'తర్వాతి రోజు', pickDate: 'తేదీ ఎంచుకోండి', loading: 'ఆ రోజు వివరాలు వస్తున్నాయి…', unavailable: 'ఆ రోజు వివరాలు రాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.', chantOnDay: 'ఈ మంత్రాన్ని ఆ రోజు జపించవచ్చు. లెక్కింపు ఈరోజు జపానికి మాత్రమే.',
       titles: {
         karthika_last_monday_masik_shivaratri: 'కార్తీక చివరి సోమవారం + మాస శివరాత్రి 🔱', masik_shivaratri: 'మాస శివరాత్రి 🔱', pradosham: 'ప్రదోషం 🪔', ekadashi: 'ఏకాదశి 🙏', purnima: 'పౌర్ణమి 🌕', amavasya: 'అమావాస్య 🌑',
         monday_shiva: 'సోమవారం · శివారాధన', tuesday_hanuman: 'మంగళవారం · హనుమంతుడు', wednesday_ganesha: 'బుధవారం · గణేశుడు', thursday_vishnu: 'గురువారం · విష్ణువు', friday_lakshmi: 'శుక్రవారం · లక్ష్మీదేవి', saturday_shani: 'శనివారం · శని దేవుడు', sunday_surya: 'ఆదివారం · సూర్యుడు',
@@ -276,6 +278,7 @@
     },
     hi: {
       homeTitle: 'आज का आध्यात्मिक महत्व', read: 'क्या करें देखें ›', what: 'आज क्या कर सकते हैं?', timing: 'पारंपरिक रूप से सुझाया समय', optional: 'ये वैकल्पिक पारंपरिक अभ्यास हैं; परिणाम की गारंटी नहीं है।', specialChoice: 'आज के विशेष दिन से',
+      dateTitle: '{date} का आध्यात्मिक महत्व', whatOn: 'उस दिन क्या कर सकते हैं?', today: 'आज', prevDay: 'पिछला दिन', nextDay: 'अगला दिन', pickDate: 'तारीख चुनें', loading: 'उस दिन का विवरण आ रहा है…', unavailable: 'उस दिन का विवरण नहीं आया। इंटरनेट जाँचकर फिर कोशिश करें।', chantOnDay: 'यह मंत्र उस दिन जप सकते हैं। गिनती केवल आज के जप के लिए है।',
       titles: { karthika_last_monday_masik_shivaratri: 'कार्तिक का अंतिम सोमवार + मासिक शिवरात्रि 🔱', masik_shivaratri: 'मासिक शिवरात्रि 🔱', pradosham: 'प्रदोष 🪔', ekadashi: 'एकादशी 🙏', purnima: 'पूर्णिमा 🌕', amavasya: 'अमावस्या 🌑', monday_shiva: 'सोमवार · शिव', tuesday_hanuman: 'मंगलवार · हनुमान', wednesday_ganesha: 'बुधवार · गणेश', thursday_vishnu: 'गुरुवार · विष्णु', friday_lakshmi: 'शुक्रवार · लक्ष्मी', saturday_shani: 'शनिवार · शनि', sunday_surya: 'रविवार · सूर्य' },
       importance: { karthika_last_monday_masik_shivaratri: 'कार्तिक का अंतिम सोमवार और मासिक शिवरात्रि एक साथ हैं। परंपरा में यह शिव पूजा, संयम और रात्रि ध्यान के लिए विशेष माना जाता है।', masik_shivaratri: 'कृष्ण पक्ष चतुर्दशी को मासिक शिवरात्रि माना जाता है; निशिता समय शिव पूजा और ध्यान की परंपरा है।', pradosham: 'संध्या की त्रयोदशी शिव पूजा और शांत चिंतन से जुड़ी है।', ekadashi: 'एकादशी विष्णु पूजा, संयम और सात्त्विक दिनचर्या से जुड़ी है।', purnima: 'पूर्णिमा प्रार्थना, कृतज्ञता और दान से जुड़ी है।', amavasya: 'अमावस्या स्मरण, प्रार्थना और दीप से जुड़ी है।', monday_shiva: 'सोमवार का संबंध शिव और चंद्र से माना जाता है।', tuesday_hanuman: 'मंगलवार का संबंध हनुमान और मंगल से माना जाता है।', wednesday_ganesha: 'बुधवार का संबंध गणेश और बुध से माना जाता है।', thursday_vishnu: 'गुरुवार का संबंध विष्णु और गुरु से माना जाता है।', friday_lakshmi: 'शुक्रवार का संबंध लक्ष्मी और शुक्र से माना जाता है।', saturday_shani: 'शनिवार का संबंध शनि और सेवा से माना जाता है।', sunday_surya: 'रविवार का संबंध सूर्य से माना जाता है।' },
       actions: { water_abhishekam: 'शिव को साधारण जल अभिषेक अर्पित करें।', light_lamp: 'घर या मंदिर में सुरक्षित रूप से एक दीप जलाएँ।', chant_108: 'दिखाए गए मंत्र का अपनी गति से 108 बार तक जप करें।', sattvic_or_fast: 'स्वास्थ्य अनुकूल हो तो सात्त्विक भोजन या वैकल्पिक उपवास रखें।', night_meditation: 'रात में कुछ मिनट शांत शिव ध्यान करें।', quiet_prayer: 'कुछ मिनट शांत प्रार्थना करें।', charity: 'भोजन या छोटा दान दें।', kind_action: 'आज एक दयालु या सहायक काम करें।' },
@@ -347,15 +350,111 @@
     const importance = (FESTIVAL_IMPORTANCE[state.lang] || FESTIVAL_IMPORTANCE.en)[kind] || FESTIVAL_IMPORTANCE.en[kind];
     const timingKey = FESTIVAL_TIMINGS[event.key] || 'brahma_muhurta';
     return { ...(base || {}), key: `festival:${event.key}`, festival_key: event.key, is_special: true,
-      deity: kind, mantra_index: mantraIndex === null ? (base ? base.mantra_index : new Date().getDay()) : mantraIndex,
+      deity: kind, mantra_index: mantraIndex === null ? (base ? base.mantra_index : day && day.date ? weekdayOf(day.date) : new Date().getDay()) : mantraIndex,
       chant_count: 108, timing_key: timingKey, timing: day && day.timings && day.timings[timingKey] || null,
       action_keys: actions, source: 'calculated_festival_calendar', title: `${name} ✨`, importance: fill(importance, { name }) };
   }
+  const weekdayOf = iso => new Date(`${iso}T12:00:00Z`).getUTCDay();
+  // Festivals already known on this device: the next few months from Home plus the month on screen.
+  const knownEvents = () => [...((state.festivals && state.festivals.events) || []), ...((state.month && state.month.events) || [])];
+  function specialFor(day, events = knownEvents()) {
+    if (!day || !day.date) return null;
+    const festival = (events || []).find(event => event && event.date === day.date && FESTIVAL_SPECIALS[event.key]);
+    return translatedFestivalSpecial(festival, translatedSpecial(day.daily_special), day);
+  }
   function todaysSpecial() {
-    const raw = state.day && state.day.date === localIso(new Date()) && state.day.daily_special;
-    const base = translatedSpecial(raw), events = state.festivals && state.festivals.events;
-    const festival = events && events.find(event => event.date === localIso(new Date()) && FESTIVAL_SPECIALS[event.key]);
-    return translatedFestivalSpecial(festival, base, state.day);
+    const today = localIso(new Date());
+    const day = state.day && state.day.date === today ? state.day : state.today && state.today.date === today ? state.today : null;
+    return specialFor(day);
+  }
+  // Any other date's guide: its own Panchang and that month's calculated festivals, kept per city and date.
+  state.specialDate = null; state.specialDays = {}; state.specialMonths = {};
+  const specialDayKey = iso => `${state.city}|${iso}`;
+  function specialMonthEvents(year, month) {
+    const key = `${state.city}|${year}-${month}`;
+    if (!state.specialMonths[key]) state.specialMonths[key] = post('/api/month-calendar', { year, month, place: state.city })
+      .then(reply => (reply && reply.ok && reply.body && Array.isArray(reply.body.events) ? reply.body.events : []))
+      .catch(() => { delete state.specialMonths[key]; return []; });
+    return state.specialMonths[key];
+  }
+  async function loadSpecialDate(iso) {
+    const key = specialDayKey(iso);
+    if (!state.city || (state.specialDays[key] && !state.specialDays[key].failed)) return;
+    if (state.day && state.day.date === iso) {   // the Panchang on Home is this date already
+      state.specialDays[key] = { day: state.day, events: knownEvents() };
+    } else {
+      state.specialDays[key] = { loading: true };
+      let entry = { failed: true };
+      try {
+        const [reply, events] = await Promise.all([post('/api/day-panchang', { date: iso, place: state.city }),
+          specialMonthEvents(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)))]);
+        if (reply && reply.ok && reply.body && reply.body.day) entry = { day: reply.body.day, events };
+      } catch (_error) { /* shown as unavailable with a retry */ }
+      state.specialDays[key] = entry;
+    }
+    if (currentPage === 'mantra' && state.mantraView === 'special' && state.specialDate === iso) renderDailyMantra();
+  }
+  function openSpecialDate(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return;
+    const year = Number(iso.slice(0, 4));
+    if (year < 1970 || year > 2100) return;
+    state.mantraView = 'special'; state.mantraTarget = null;
+    state.specialDate = iso === localIso(new Date()) ? null : iso;
+    if (currentPage === 'mantra') renderDailyMantra(); else showPage('mantra');
+    if (state.specialDate) void loadSpecialDate(iso);
+  }
+  // ‹ date › and a date picker above a day's guide, so any day's significance is one tap away.
+  function specialDateNav(iso) {
+    const copy = specialText(), today = localIso(new Date()), nav = el('div', 'special-date-nav');
+    const button = (text, cls, label, go) => {
+      const item = el('button', cls, text); item.type = 'button';
+      if (label) item.setAttribute('aria-label', label);
+      item.addEventListener('click', go); return item;
+    };
+    const picker = el('input', 'special-date-pick'); picker.type = 'date'; picker.value = iso; picker.min = '1970-01-01'; picker.max = '2100-12-31';
+    picker.setAttribute('aria-label', copy.pickDate);
+    picker.addEventListener('change', event => openSpecialDate(event.target.value));
+    nav.append(button('‹', 'special-step', copy.prevDay, () => openSpecialDate(shiftIso(iso, -1))), picker,
+      button('›', 'special-step', copy.nextDay, () => openSpecialDate(shiftIso(iso, 1))));
+    if (iso !== today) nav.appendChild(button(copy.today, 'special-today', null, () => openSpecialDate(today)));
+    return nav;
+  }
+  function specialGuide(special, iso, otherDay) {
+    const specialCopy = specialText();
+    const guide = el('section', `daily-special${special.is_special ? ' major' : ''}`);
+    const heading = otherDay ? fill(specialCopy.dateTitle, { date: calendarUI.formatDate(state.lang, iso, 'long') }) : specialCopy.homeTitle;
+    guide.append(el('span', 'eyebrow', heading), el('h2', null, special.title), el('p', 'special-importance', special.importance));
+    const actionTitle = el('h3', 'special-actions-title', otherDay ? specialCopy.whatOn : specialCopy.what), actions = el('ul', 'special-actions');
+    for (const key of special.action_keys || []) actions.appendChild(el('li', null, (specialCopy.actions && specialCopy.actions[key]) || SPECIAL_COPY.en.actions[key] || key));
+    guide.append(actionTitle, actions);
+    const timeName = (specialCopy.timingNames && specialCopy.timingNames[special.timing_key]) || SPECIAL_COPY.en.timingNames[special.timing_key];
+    const timing = special.timing && special.timing.length === 2 ? `${clock(special.timing[0], iso)}–${clock(special.timing[1], iso)}` : '';
+    if (timeName) guide.appendChild(el('p', 'special-timing', `⏰ ${specialCopy.timing}: ${timeName}${timing ? ` · ${timing}` : ''}`));
+    guide.appendChild(el('p', 'special-optional', specialCopy.optional));
+    return guide;
+  }
+  function renderSpecialDate() {
+    const box = $('daily-mantra'), iso = state.specialDate, copy = mantraText(), specialCopy = specialText();
+    const language = state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0;
+    const content = el('div', 'mantra-card');
+    content.appendChild(specialDateNav(iso));
+    const entry = state.specialDays[specialDayKey(iso)];
+    const special = entry && entry.day && specialFor(entry.day, [...(entry.events || []), ...knownEvents()]);
+    if (!entry || entry.loading) content.appendChild(el('p', 'muted-note', specialCopy.loading));
+    else if (!special) {
+      content.appendChild(el('p', 'muted-note', specialCopy.unavailable));
+      const retry = el('button', 'cute-btn', '↻'); retry.type = 'button';
+      retry.addEventListener('click', () => { void loadSpecialDate(iso); renderDailyMantra(); });
+      content.appendChild(retry);
+    } else {
+      const item = MANTRAS[special.mantra_index] || MANTRAS[weekdayOf(iso)];
+      const verse = el('div', 'mantra-verse');
+      verse.append(el('span', 'mantra-script', state.lang === 'te' ? item.telugu : item.sanskrit), el('span', 'mantra-roman', item.roman));
+      content.append(specialGuide(special, iso, true), el('span', 'eyebrow', copy.title),
+        el('h3', null, fill(copy.forDay, { day: copy.weekdays[weekdayOf(iso)], deity: item.deity[language], planet: item.planet[language] })),
+        verse, el('p', 'special-optional', specialCopy.chantOnDay));
+    }
+    box.replaceChildren(content); decorate(box, copy.title);
   }
   function todayMantra(now = new Date()) {
     const weekday = now.getDay(), copy = mantraText(), language = state.lang === 'te' ? 1 : state.lang === 'hi' ? 2 : 0;
@@ -407,15 +506,19 @@
     }
     catch (_error) { /* the on-screen count still works for this session */ }
   }
-  function openDailyMantra() { state.mantraView = 'personal'; state.mantraTarget = null; showPage('mantra'); }
-  function openDailySpecial() { state.mantraView = 'special'; state.mantraTarget = null; showPage('mantra'); }
+  function openDailyMantra() { state.mantraView = 'personal'; state.mantraTarget = null; state.specialDate = null; showPage('mantra'); }
+  function openDailySpecial() { state.mantraView = 'special'; state.mantraTarget = null; state.specialDate = null; showPage('mantra'); }
   function openRashiMantra(name, sign) {
     const index = MANTRA_PLANETS[name];
     if (index === undefined) return;
     state.mantraTarget = { index, sign, date: localIso(new Date()) };
-    state.mantraView = 'rashi'; showPage('mantra');
+    state.mantraView = 'rashi'; state.specialDate = null; showPage('mantra');
   }
   function renderDailyMantra() {
+    if (state.specialDate && state.mantraView === 'special') {
+      if (state.specialDate !== localIso(new Date())) { renderSpecialDate(); return; }
+      state.specialDate = null;
+    }
     const box = $('daily-mantra'), now = new Date(), copy = mantraText(), personal = todayMantra(now);
     if (!state.chart && !state.moonApprox) void loadApproxMoon();
     const hasPersonal = personal.source !== 'weekday', special = todaysSpecial(), specialCopy = specialText();
@@ -469,16 +572,8 @@
       content.appendChild(choices);
     }
     if (special) {
-      const guide = el('section', `daily-special${special.is_special ? ' major' : ''}`);
-      guide.append(el('span', 'eyebrow', specialCopy.homeTitle), el('h2', null, special.title), el('p', 'special-importance', special.importance));
-      const actionTitle = el('h3', 'special-actions-title', specialCopy.what), actions = el('ul', 'special-actions');
-      for (const key of special.action_keys || []) actions.appendChild(el('li', null, (specialCopy.actions && specialCopy.actions[key]) || SPECIAL_COPY.en.actions[key] || key));
-      guide.append(actionTitle, actions);
-      const timeName = (specialCopy.timingNames && specialCopy.timingNames[special.timing_key]) || SPECIAL_COPY.en.timingNames[special.timing_key];
-      const timing = special.timing && special.timing.length === 2 ? `${clock(special.timing[0], date)}–${clock(special.timing[1], date)}` : '';
-      if (timeName) guide.appendChild(el('p', 'special-timing', `⏰ ${specialCopy.timing}: ${timeName}${timing ? ` · ${timing}` : ''}`));
-      guide.appendChild(el('p', 'special-optional', specialCopy.optional));
-      content.appendChild(guide);
+      if (view === 'special') content.appendChild(specialDateNav(date));
+      content.appendChild(specialGuide(special, date, false));
     }
     content.append(el('span', 'eyebrow', copy.title), el('h3', null, title), el('p', 'mantra-day-note', recommendation.why),
       el('p', 'mantra-intro', view === 'rashi' || view === 'special' ? copy.chantHow : copy.intro), verse, countBox);
@@ -1860,13 +1955,15 @@
   function renderHomeSpecial() {
     const box = $('home-special');
     if (!box) return;
-    const guide = todaysSpecial();
+    // Follows the date chosen on Home, so a future festival's guide can be read in advance.
+    const today = localIso(new Date()), other = state.day && state.day.date && state.day.date !== today ? state.day.date : null;
+    const guide = other ? specialFor(state.day) : todaysSpecial();
     if (!guide) { box.hidden = true; box.onclick = null; return; }
     const copy = specialText(), text = el('span', 'hr-text');
-    text.append(el('small', null, copy.homeTitle), el('b', null, guide.title));
+    text.append(el('small', null, other ? fill(copy.dateTitle, { date: calendarUI.formatDate(state.lang, other, 'dayMonth') }) : copy.homeTitle), el('b', null, guide.title));
     box.replaceChildren(el('span', 'hr-icon', guide.is_special ? '🔱' : '🪔'), text, el('span', 'cute-btn hr-go', copy.read));
     box.hidden = false;
-    box.onclick = openDailySpecial;
+    box.onclick = other ? () => openSpecialDate(other) : openDailySpecial;
   }
   // Home greeting: "Good afternoon" and the user's name (or Namaste when we do not know it).
   function renderGreeting() {
@@ -2259,7 +2356,7 @@
           const eveAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset - 1, 19, 0, 0);
           const eveTitle = { te: '🔱 రేపు ప్రత్యేకమైన రోజు', hi: '🔱 कल विशेष दिन है', en: '🔱 Tomorrow is a special day' }[state.lang] || '🔱 Tomorrow is a special day';
           if (eveAt > now) list.push({ id: SPECIAL_EVE_FIRST_ID + offset, title: eveTitle, body: `${special.title}\n${specialLine || special.importance}`,
-            largeBody: `${special.title}\n${specialLine || special.importance}`, schedule: { at: eveAt, allowWhileIdle: true }, extra: { page: 'mantra', guide: special.key } });
+            largeBody: `${special.title}\n${specialLine || special.importance}`, schedule: { at: eveAt, allowWhileIdle: true }, extra: { page: 'mantra', guide: special.key, date: iso } });
         }
         const lines = [specialLine || `${names.nakshatraName(pick(day.nakshatra).index, state.lang)}${rahu ? ` · ${copy.rahu} ${clock(rahu[0], iso)}–${clock(rahu[1], iso)}` : ''}`];
         const personal = dayForYou(day, atText);
@@ -2707,7 +2804,7 @@
   function openFromNotification(extra) {
     const page = extra && typeof extra.page === 'string' && (Object.hasOwn(pages, extra.page) || extra.page === 'panchang') ? extra.page : 'home';
     // Features with their own start screen are opened the way their Home card opens them.
-    const openers = { panchang: openToday, palm: openPalm, tarot: openTarot, moon: openMoonSign, numbers: openNumerology, kundli: openJathakam, relationship: () => openTool('relationship'), report: openMonthGuide, reports: openReportsFromHome, mantra: () => extra && extra.guide ? openDailySpecial() : openDailyMantra(), lifeguide: openLifeGuide, signmatch: openSignMatch };
+    const openers = { panchang: openToday, palm: openPalm, tarot: openTarot, moon: openMoonSign, numbers: openNumerology, kundli: openJathakam, relationship: () => openTool('relationship'), report: openMonthGuide, reports: openReportsFromHome, mantra: () => extra && extra.guide ? (extra.date && /^\d{4}-\d{2}-\d{2}$/.test(extra.date) && extra.date > localIso(new Date()) ? openSpecialDate(extra.date) : openDailySpecial()) : openDailyMantra(), lifeguide: openLifeGuide, signmatch: openSignMatch };
     if (openers[page]) openers[page](); else showPage(page);
     const question = extra && typeof extra.ask === 'string' ? extra.ask.trim().slice(0, 300) : '';
     if (!question) return;
@@ -5197,7 +5294,8 @@
     const tithiName = index => names.tithiName(index, state.lang);
     const nakshatraName = index => names.nakshatraName(index, state.lang);
 
-    if (day.date === state.todayIso) { state.today = day; renderTodayStrip(); renderHomeSpecial(); }
+    if (day.date === state.todayIso) { state.today = day; renderTodayStrip(); }
+    renderHomeSpecial();
     $('dp-moon').textContent = moonEmoji(day.tithi[0].index);
     $('dp-date-title').textContent = calendarUI.formatDate(state.lang, date, 'full');
     $('dp-subtitle').textContent = `${names.pakshaName(day.paksha, state.lang)}, ${tithiName(day.tithi[0].index)}`;
