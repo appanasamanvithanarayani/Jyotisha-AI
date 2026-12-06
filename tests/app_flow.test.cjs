@@ -1028,7 +1028,10 @@ test('Home offers tool cards and the Kundli shows one view at a time, including 
   storage.setItem('jyotisha.profile.v1', JSON.stringify({ dob: '1995-08-15', pob: 'Hyderabad, IN', tob: '06:30' }));
   const doshas = { kuja: { present: true, from_lagna: true, from_moon: false, house_from_lagna: 7, house_from_moon: 3, reduced: false },
     saturn: { sade_sati: { active: true, phase: 2, current: { start: '2025-04', end: '2032-05' }, next: null },
-      ashtama_shani: { active: false, current: null, next: null }, ardhashtama_shani: { active: false, current: null, next: null } } };
+      ashtama_shani: { active: false, current: null, next: null }, ardhashtama_shani: { active: false, current: null, next: null } },
+    kaal_sarp: { present: true, partial: false, type: 'takshak', rahu_house: 7, direction: 'rahu_to_ketu' },
+    pitra: { present: true, reasons: ['rahu_in_9th'] }, shrapit: { present: false, house: 3 },
+    grahan: { present: false, reasons: [] }, guru_chandal: { present: true, with: ['rahu'], house: 9 } };
   const birth = { ...syntheticBirth, details: { ...(syntheticBirth.details || {}), doshas } };
   const app = boot({ storage, birth });
   await settle();
@@ -1060,6 +1063,12 @@ test('Home offers tool cards and the Kundli shows one view at a time, including 
   assert.match(cards[0].children[1].textContent, /house 7 from the Lagna/);
   assert.match(cards[1].children[0].children[1].textContent, /phase 2 of 3/);
   assert.match(cards[1].children[1].textContent, /2025.*2032/);
+  const contents = node => [node.textContent || '', ...(node.children || []).map(contents)].join(' ');
+  const text = cards.map(card => contents(card)).join(' | ');
+  assert.match(text, /Kaal Sarp dosha.*Present.*Takshak Kaal Sarp \(Rahu in house 7\).*Naga Panchami/);
+  assert.match(text, /Pitra dosha.*Rahu is in the 9th house.*Amavasya/);
+  assert.match(text, /Shrapit dosha.*Not present/);
+  assert.match(text, /Guru Chandal dosha.*sits with Rahu/);
 });
 
 test('Rashiphal life areas: a plain word always goes with the colour, and an older reader gets a flowing paragraph instead of a bullet list', async () => {
