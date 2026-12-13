@@ -2284,10 +2284,12 @@
     try {
       const pending = await plugin.getPending().catch(() => ({ notifications: [] }));
       const ours = (pending.notifications || []).filter(item => (item.id >= NOTIFY_FIRST_ID && item.id < NOTIFY_FIRST_ID + 50) || (item.id >= TEASE_FIRST_ID && item.id < TEASE_FIRST_ID + TEASE_MAX) || (item.id >= MORE_FIRST_ID && item.id < MORE_FIRST_ID + MORE_MAX) || (item.id >= OTHER_CHAT_FIRST_ID && item.id < OTHER_CHAT_FIRST_ID + 3) || (item.id >= SPECIAL_EVE_FIRST_ID && item.id < SPECIAL_EVE_FIRST_ID + NOTIFY_DAYS) || item.id === WELCOME_OFFER_ID || (item.id >= SPOTLIGHT_FIRST_ID && item.id < SPOTLIGHT_FIRST_ID + SPOTLIGHT_DAYS)).map(item => ({ id: item.id }));
-      if (!notify.on) { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = null; return; }
+      if (!notify.on) { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = null; await syncMorningTopic().catch(() => false); return; }
       const permission = await plugin.checkPermissions().catch(() => ({ display: 'granted' }));
       if (permission.display !== 'granted') { if (ours.length) await plugin.cancel({ notifications: ours }); notifyInfo = { blocked: true }; return; }
       const copy = toolText().notify, [hour, minute] = notify.time.split(':').map(Number), now = new Date();
+      // When the server sends the morning Panchang (Firebase), the phone does not schedule its own copy as well.
+      const serverMorning = await syncMorningTopic().catch(() => false);
       const festivals = (state.festivals && state.festivals.events) || [];
       const list = [], days = {}, moreSeen = { keys: new Set(), ids: 0 };
       aiBatches = {};
@@ -2304,7 +2306,7 @@
         try { const { ok, body } = await post('/api/day-panchang', { date: iso, place: state.city }); if (ok && body && body.day) day = body.day; } catch (_error) { /* skip the day */ }
         if (!day) {
           // A place or network failure must not leave this morning without a notification.
-          if (at > now) list.push({ id: NOTIFY_FIRST_ID + offset, title: copy.reopenTitle, body: copy.reopenBody,
+          if (at > now && !serverMorning) list.push({ id: NOTIFY_FIRST_ID + offset, title: copy.reopenTitle, body: copy.reopenBody,
             schedule: { at, allowWhileIdle: true }, extra: { page: 'home' } });
           continue;
         }
@@ -2333,13 +2335,13 @@
         const personal = dayForYou(day, atText);
         if (personal) lines.push(`✨ ${personal}`);
         const text = lines.join('\n').replace(/[\u2066-\u2069]/g, '');   // no direction marks: some phones draw them as boxes
-        list.push({ id: NOTIFY_FIRST_ID + offset, title, body: text, largeBody: text, schedule: { at, allowWhileIdle: true }, extra: { page: special && special.is_special ? 'mantra' : 'home', guide: special && special.key || '' } });
+        if (!serverMorning) list.push({ id: NOTIFY_FIRST_ID + offset, title, body: text, largeBody: text, schedule: { at, allowWhileIdle: true }, extra: { page: special && special.is_special ? 'mantra' : 'home', guide: special && special.key || '' } });
         } catch (error) { console.warn('morning notification', iso, error); }
       }
       // After the personalized week, keep a daily reminder on the phone until the app is opened again.
       // A repeating local alarm does not depend on a server job or on the app staying open.
       const last = new Date(now.getFullYear(), now.getMonth(), now.getDate() + NOTIFY_DAYS, hour, minute, 0);
-      list.push({ id: NOTIFY_FIRST_ID + NOTIFY_DAYS, title: copy.reopenTitle, body: copy.reopenBody, schedule: { at: last, repeats: true, allowWhileIdle: true }, extra: { page: 'home' } });
+      if (!serverMorning) list.push({ id: NOTIFY_FIRST_ID + NOTIFY_DAYS, title: copy.reopenTitle, body: copy.reopenBody, schedule: { at: last, repeats: true, allowWhileIdle: true }, extra: { page: 'home' } });
       list.push(...otherChatNotifications(now));
       const welcomeOffer = welcomeOfferNotification(now);
       if (welcomeOffer) list.push(welcomeOffer);
@@ -2803,6 +2805,27 @@
       await plugin.subscribeToTopic({ topic: wanted });
       try { window.localStorage.setItem(PUSH_KEY, wanted); } catch (_error) { /* subscribe again next time */ }
     } catch (_error) { /* no network or no Firebase config: try again next start */ }
+  }
+  // The morning Panchang from the server: one Firebase topic for this phone's language and chosen time (half hour).
+  const MORNING_TOPIC_KEY = 'jyotisha.push.morning.v1';
+  async function syncMorningTopic() {
+    const plugin = messenger();
+    if (!plugin) return false;
+    let saved = '';
+    try { saved = window.localStorage.getItem(MORNING_TOPIC_KEY) || ''; } catch (_error) { /* storage unavailable */ }
+    const [hour, minute] = String(notify.time || '').split(':').map(Number);
+    const wanted = state.serverMorningPush && notify.on && Number.isInteger(hour) && Number.isInteger(minute)
+      ? `morning-${state.lang}-${String(hour).padStart(2, '0')}${minute < 30 ? '00' : '30'}` : '';
+    if (saved === wanted) return Boolean(wanted);
+    try {
+      if (saved) await plugin.unsubscribeFromTopic({ topic: saved }).catch(() => {});
+      if (wanted) await plugin.subscribeToTopic({ topic: wanted });
+      try { window.localStorage.setItem(MORNING_TOPIC_KEY, wanted); } catch (_error) { /* subscribe again next time */ }
+      return Boolean(wanted);
+    } catch (_error) {
+      try { window.localStorage.setItem(MORNING_TOPIC_KEY, ''); } catch (_storeError) { /* ignore */ }
+      return false;   // no network or no Firebase: the phone schedules its own morning notifications
+    }
   }
   try {
     const plugin = messenger();
@@ -7305,6 +7328,7 @@
     setSpotlightConfig(readiness.daily_spotlight);
     // The server announces tomorrow's special day to every app; phones with Firebase skip their own copy.
     if (typeof readiness.special_eve_push === 'boolean' && readiness.special_eve_push !== state.serverEvePush) { state.serverEvePush = readiness.special_eve_push; void scheduleNotifications(); }
+    if (typeof readiness.morning_push === 'boolean' && readiness.morning_push !== state.serverMorningPush) { state.serverMorningPush = readiness.morning_push; void scheduleNotifications(); }
     rememberLaunchAd(readiness.app_ads && readiness.app_ads.enabled === true ? readiness.app_ads : null);
     if (readiness.app_ads && readiness.app_ads.enabled === true) void startAppAds(readiness.app_ads);
     // Ads are off unless the server was configured with an AdSense publisher id.

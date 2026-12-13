@@ -225,3 +225,41 @@ def test_complete_retries_once_after_a_brief_provider_error(monkeypatch):
     calls.clear()
     monkeypatch.setattr(assistant.urllib.request, "urlopen", always_down)
     assert assistant.complete("sys", "hi") is None and len(calls) == 2 and assistant.failure_code() == "provider_server_error"
+
+
+def test_complete_gives_cut_off_replies_more_room_and_falls_back_to_the_chat_model(monkeypatch):
+    import io
+    import urllib.error
+    from jyotisha_ai import assistant
+    monkeypatch.setenv("JYOTISHA_ASSISTANT_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(assistant, "RETRY_PAUSE_SECONDS", 0)
+    seen = []
+
+    class Reply(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def cut_then_whole(request, timeout=0):
+        body = json.loads(request.data)
+        seen.append(body["generationConfig"]["maxOutputTokens"])
+        finish = "MAX_TOKENS" if len(seen) == 1 else "STOP"
+        return Reply(json.dumps({"candidates": [{"finishReason": finish, "content": {"parts": [{"text": "{\"a\": 1}"}]}}]}).encode())
+
+    monkeypatch.setattr(assistant.urllib.request, "urlopen", cut_then_whole)
+    assert assistant.complete("sys", "hi", max_tokens=2048) == "{\"a\": 1}" and seen == [2048, 4096]
+
+    models = []
+
+    def cheap_model_down(request, timeout=0):
+        models.append(request.full_url.rsplit("/", 1)[-1].split(":")[0])
+        if "cheap-lite" in request.full_url:
+            raise urllib.error.HTTPError(request.full_url, 503, "overloaded", {}, io.BytesIO(b"{}"))
+        return Reply(json.dumps({"candidates": [{"content": {"parts": [{"text": "reading"}]}}]}).encode())
+
+    monkeypatch.setattr(assistant.urllib.request, "urlopen", cheap_model_down)
+    assert assistant.complete("sys", "hi", model="gemini-cheap-lite") == "reading"
+    assert models == ["gemini-cheap-lite", "gemini-cheap-lite", assistant.DEFAULT_GEMINI_MODEL]

@@ -120,13 +120,13 @@ def reading(payload: object) -> dict:
                       for position, (index, rev) in zip(POSITIONS, draw))
     model = store.value("JYOTISHA_NUDGE_MODEL").strip() or None
     text = assistant.complete(SYSTEM.format(language=name), PROMPT.format(topic=TOPICS[topic], cards=cards, language=name),
-                              json_output=True, max_tokens=2048, model=model)
+                              json_output=True, max_tokens=6144, model=model)
     found = validate(_parse(text)) if text else None
     if found is None and text:
         text = assistant.complete(SYSTEM.format(language=name),
                                   PROMPT.format(topic=TOPICS[topic], cards=cards, language=name)
                                   + "\nReturn only valid JSON matching every requested field in the chosen language.",
-                                  json_output=True, max_tokens=2048, model=model)
+                                  json_output=True, max_tokens=6144, model=model)
         found = validate(_parse(text)) if text else None
     if found is None:
         if text:
