@@ -53,18 +53,39 @@ def _saturn_sign(day: date) -> int:
     return int(((tropical - mean_lahiri_degrees(moment.tt + 2451545.0)) % 360.0) // 30.0)
 
 
-@lru_cache(maxsize=16)
+COARSE_DAYS = 8   # Saturn never enters and leaves a sign within 8 days, so a change is always seen between two samples
+
+
+@lru_cache(maxsize=64)
 def _saturn_signs(start: date, end: date) -> tuple[tuple[date, date, int], ...]:
-    """Consecutive (first_day, last_day, sign) runs of Saturn's sign, sampled every STEP_DAYS."""
+    """Consecutive (first_day, last_day, sign) runs of Saturn's sign, to the day.
+
+    Sampled every COARSE_DAYS; where two samples differ, the day of the change is found by halving the gap, so a
+    Kundli needs a few hundred positions instead of thousands.
+    """
     runs: list[list] = []
-    day = start
-    while day <= end:
-        sign = _saturn_sign(day)
-        if runs and runs[-1][2] == sign:
-            runs[-1][1] = day
+    day, sign = start, _saturn_sign(start)
+    runs.append([day, day, sign])
+    while day < end:
+        following = min(day + timedelta(days=COARSE_DAYS), end)
+        next_sign = _saturn_sign(following)
+        if next_sign == sign:
+            runs[-1][1] = following
         else:
-            runs.append([day, day, sign])
-        day += timedelta(days=STEP_DAYS)
+            low, high = day, following   # sign(low) == sign, sign(high) != sign
+            while (high - low).days > 1:
+                middle = low + timedelta(days=(high - low).days // 2)
+                if _saturn_sign(middle) == sign:
+                    low = middle
+                else:
+                    high = middle
+            runs[-1][1] = low
+            changed = _saturn_sign(high)
+            runs.append([high, following, changed] if changed == next_sign else [high, high, changed])
+            if changed != next_sign:   # two changes inside one gap (never for Saturn): start the next run at the sample
+                runs.append([following, following, next_sign])
+            sign = next_sign
+        day = following
     return tuple((first, last, sign) for first, last, sign in runs)
 
 
