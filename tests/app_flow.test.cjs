@@ -4500,6 +4500,9 @@ test('home-screen widget gets the city and Panchang names in the user’s langua
   assert.match(config.nakshatras[0], /[ఀ-౿]/, 'names are in Telugu');
   assert.match(config.labels.rahu, /[ఀ-౿]/);
   assert.ok(config.labels.until && config.offline);
+  assert.ok(Object.keys(config.specials.titles).length >= 5, 'special-day titles for the widget');
+  assert.match(config.specials.titles.ekadashi, /[\u0C00-\u0C7F]/);
+  assert.ok(Object.values(config.specials.ekadashi).every(title => /[\u0C00-\u0C7F]/.test(title)));
 });
 
 test('server morning notification: the phone joins its language/time topic and does not schedule its own morning copy', async () => {

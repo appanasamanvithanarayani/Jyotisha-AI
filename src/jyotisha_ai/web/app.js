@@ -3053,7 +3053,21 @@
       tithis: range(30).map(index => names.tithiName(index, lang) || ''),
       nakshatras: range(27).map(index => names.nakshatraName(index, lang) || ''),
       labels: { rahu, until: copy.until, tomorrow: copy.tomorrow },
+      // Special-day titles (Ekadashi, Pradosham, Shivaratri...), so the widget can name today's special day.
+      specials: widgetSpecials(lang),
     };
+  }
+  function widgetSpecials(lang) {
+    const out = { titles: {}, ekadashi: {} };
+    try {
+      const english = specialLib.SPECIAL_COPY.en;
+      for (const key of Object.keys(english.titles)) { const found = specialLib.translatedSpecial({ key }, lang); if (found) out.titles[key] = found.title; }
+      for (const name of Object.keys(english.ekadashiNames || {})) {
+        const found = specialLib.translatedSpecial({ key: 'ekadashi', name_key: name }, lang);
+        if (found) out.ekadashi[name] = found.title;
+      }
+    } catch (_error) { /* the widget then shows no special-day line */ }
+    return out;
   }
   async function syncWidget() {
     const cap = window.Capacitor, plugin = cap && cap.Plugins && cap.Plugins.PanchangWidget;
