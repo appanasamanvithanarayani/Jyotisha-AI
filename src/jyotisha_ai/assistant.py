@@ -369,6 +369,24 @@ def _fail(reason: str) -> None:
 
 def complete(system: str, prompt: str, max_tokens: int = 4096, json_output: bool = False, timeout: float = 60.0,
              model: str | None = None, image: tuple[str, str] | None = None) -> str | None:
+    """One-shot generation, with one second chance: a reply cut off at the output limit is asked again with twice the
+    room (Telugu and Hindi take many more tokens than English), and when a separately chosen cheaper model is down
+    the chat model answers instead."""
+    text = _complete_once(system, prompt, max_tokens, json_output, timeout, model, image)
+    if text is not None:
+        return text
+    code = failure_code()
+    if code == "provider_output_truncated" and max_tokens < 16384:
+        return _complete_once(system, prompt, min(max_tokens * 2, 16384), json_output, timeout, model, image)
+    if model and code in ("provider_server_error", "provider_rate_limited", "provider_request_failed", "empty_provider_response"):
+        chat_model = (_setting("JYOTISHA_GEMINI_MODEL") or DEFAULT_GEMINI_MODEL) if provider() == "gemini" else (_setting("JYOTISHA_ASSISTANT_MODEL") or MODEL)
+        if chat_model != model:
+            return _complete_once(system, prompt, max_tokens, json_output, timeout, None, image)
+    return None
+
+
+def _complete_once(system: str, prompt: str, max_tokens: int, json_output: bool, timeout: float,
+                   model: str | None, image: tuple[str, str] | None) -> str | None:
     """One-shot text generation with the configured provider (used for daily notification copy); None if unavailable.
 
     ``model`` overrides the chat model for this call (for example a cheaper model for notifications).

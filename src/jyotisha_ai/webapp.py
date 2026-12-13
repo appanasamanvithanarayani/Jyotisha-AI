@@ -27,7 +27,7 @@ from urllib.parse import parse_qs, urlsplit
 import urllib.error
 import urllib.request
 
-from jyotisha_ai import activity_ledger, admin, special_push, assistant, chakra_forecast, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot, place_normalizer
+from jyotisha_ai import activity_ledger, admin, morning_push, special_push, assistant, chakra_forecast, chat_quota, daily_nudges, daily_rashiphal, life_guide, life_guide_text, moon_sign, paid_reports, palm, partner_portrait, payments, play_billing, popup_teasers, push, settings_store as store, tarot, place_normalizer
 from jyotisha_ai.ayanamsha import AyanamshaUnavailableError, TRUE_METHOD_ID, true_lahiri_for_utc
 from jyotisha_ai import varshphal as varshphal_lib, yearly
 from jyotisha_ai.birth_resolution import BirthResolutionError, _approved_catalog, _matching_places, _pinned_zone, nearby_place, resolve_birth, suggest_places
@@ -1358,6 +1358,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             readiness["welcome_month_offer"] = _welcome_month_offer()
             readiness["daily_spotlight"] = _daily_spotlight()
             readiness["special_eve_push"] = special_push.settings()["on"]
+            readiness["morning_push"] = morning_push.settings()["on"] and push.status()["ready"]
             contact = store.value("JYOTISHA_CONTACT")
             readiness["contact_email"] = contact if re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[^@\s<>\"]+", contact) else None
             self._json(200 if readiness["can_calculate"] else 503, readiness)
@@ -1611,6 +1612,7 @@ def serve_public(port: int | None = None) -> None:
         if assistant.available():
             print(f"Chat assistant ON ({assistant.provider()}): daily cap {ask_limit} questions; per visitor {PUBLIC_ASK_PER_DAY}/day.", flush=True)
         special_push.start(server.project_root)   # tomorrow's special day, every evening
+        morning_push.start(server.project_root)   # today's Panchang, every morning at each user's chosen time
         try:
             server.serve_forever()
         except KeyboardInterrupt:

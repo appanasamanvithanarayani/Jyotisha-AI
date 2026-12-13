@@ -159,7 +159,7 @@ def reading(payload: object) -> dict:
     for attempt in range(2):
         prompt = PROMPT.format(language=name) + (REMINDER.format(language=name) if attempt else "")
         text = assistant.complete(SYSTEM.format(hand=hand, language=name), prompt, json_output=True,
-                                  max_tokens=3000, image=(mime, data))
+                                  max_tokens=6144, image=(mime, data))
         found = validate(_parse(text)) if text else None
         if found is None and text and not attempt:
             continue  # One schema retry for malformed or rejected AI output.
