@@ -122,3 +122,14 @@ def test_full_snapshot_and_consistent_sqlite_backup(monkeypatch, tmp_path):
             assert db.execute("SELECT result FROM events ORDER BY id DESC LIMIT 1 OFFSET 1").fetchone()[0].find("Reading 124") >= 0
     csv_rows = list(csv.DictReader(io.StringIO(ledger.export_csv_bytes().decode("utf-8-sig"))))
     assert len(csv_rows) == 126 and 'Reading 124' in csv_rows[124]["result_json"]
+
+
+def test_ad_failure_keeps_admob_reason(monkeypatch, tmp_path):
+    monkeypatch.setenv("JYOTISHA_DATA_DIR", str(tmp_path))
+    device = ledger.device_key("phone-id-1234567890")
+    ledger.api_result(device, "/api/ad-event", {"format": "rewarded", "event": "failed", "code": 3, "message": "No fill."}, {"ok": True}, 200, 5)
+    ledger.api_result(device, "/api/ad-event", {"format": "banner", "event": "shown", "code": 3, "message": "ignored"}, {"ok": True}, 200, 5)
+    ledger.api_result(device, "/api/ad-event", {"format": "banner", "event": "failed", "code": "3", "message": ""}, {"ok": True}, 200, 5)
+    rows = {row["detail"]["format"]: row["detail"] for row in ledger.snapshot(device, category="ads")["events"] if row["detail"]["event"] != "shown"}
+    assert rows["rewarded"]["code"] == 3 and rows["rewarded"]["reason"] == "No fill."
+    assert "code" not in rows["banner"] and "reason" not in rows["banner"]

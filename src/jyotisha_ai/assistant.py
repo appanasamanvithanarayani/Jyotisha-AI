@@ -277,8 +277,7 @@ def ask_status(payload: object, _strict: bool = False) -> dict:
             headers={"content-type": "application/json", "x-api-key": _api_key(), "anthropic-version": "2023-06-01"},
         )
     try:
-        with urllib.request.urlopen(request, timeout=40) as response:
-            reply = json.loads(response.read())
+        reply = _open_json(request, 40)
     except urllib.error.HTTPError as exc:
         _diagnostic.code = ("provider_rate_limited" if exc.code == 429 else
                             "provider_auth_failed" if exc.code in (401, 403) else
@@ -309,6 +308,33 @@ def ask_status(payload: object, _strict: bool = False) -> dict:
         _diagnostic.code = "empty_provider_response"
     return {"answer": text} if text else {"status": "unavailable"}
 
+
+
+TRANSIENT_HTTP = (429, 500, 502, 503, 504)
+
+
+def _open_json(request: urllib.request.Request, timeout: float) -> object:
+    """POST and parse the JSON reply, trying once more after a short pause when the provider has a brief hiccup
+    (overloaded / 5xx / rate limited, or the connection dropped). A timeout is not retried: the user already waited."""
+    for attempt in (1, 2):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return json.loads(response.read())
+        except urllib.error.HTTPError as exc:
+            if attempt == 2 or exc.code not in TRANSIENT_HTTP:
+                raise
+            try:
+                exc.close()
+            except Exception:  # noqa: BLE001 - only freeing the error body
+                pass
+        except urllib.error.URLError as exc:
+            if attempt == 2 or isinstance(exc.reason, TimeoutError):
+                raise
+        time.sleep(RETRY_PAUSE_SECONDS)
+    raise AssertionError("unreachable")
+
+
+RETRY_PAUSE_SECONDS = 1.5
 
 LAST_ERROR = {"text": ""}   # why the last complete() call returned nothing (shown in the admin panel)
 _diagnostic = threading.local()
@@ -380,8 +406,7 @@ def complete(system: str, prompt: str, max_tokens: int = 4096, json_output: bool
         request = urllib.request.Request(API_URL, data=json.dumps(body).encode("utf-8"), method="POST",
                                          headers={"content-type": "application/json", "x-api-key": _api_key(), "anthropic-version": "2023-06-01"})
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            reply = json.loads(response.read())
+        reply = _open_json(request, timeout)
     except urllib.error.HTTPError as exc:
         detail = ""
         try:
