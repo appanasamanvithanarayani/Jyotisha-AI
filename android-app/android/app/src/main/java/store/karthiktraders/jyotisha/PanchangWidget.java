@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import org.json.JSONArray;
@@ -128,6 +129,9 @@ public class PanchangWidget extends AppWidgetProvider {
         JSONObject timings = day.optJSONObject("timings");
         JSONArray rahu = timings == null ? null : timings.optJSONArray("rahu_kalam");
         String rahuLine = rahu == null || rahu.length() < 2 ? "" : labels.optString("rahu", "Rahu Kalam") + " " + clock(rahu.optString(0)) + "–" + clock(rahu.optString(1));
+        String special = specialTitle(config.optJSONObject("specials"), day.optJSONObject("daily_special"));
+        views.setTextViewText(R.id.widget_special, special.isEmpty() ? "" : "🔱 " + special);
+        views.setViewVisibility(R.id.widget_special, special.isEmpty() ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.widget_title, head);
         views.setTextViewText(R.id.widget_line1, "🌙 " + tithiLine);
         views.setTextViewText(R.id.widget_line2, "✨ " + starLine);
@@ -136,8 +140,20 @@ public class PanchangWidget extends AppWidgetProvider {
         return views;
     }
 
+    /** Today's special day (Ekadashi, Pradosham, Shivaratri...) in the user's language, or "" on an ordinary day. */
+    private static String specialTitle(JSONObject specials, JSONObject raw) {
+        if (specials == null || raw == null || !raw.optBoolean("is_special")) return "";
+        String key = raw.optString("key", "");
+        JSONObject ekadashi = specials.optJSONObject("ekadashi");
+        String nameKey = raw.optString("name_key", "");
+        if ("ekadashi".equals(key) && ekadashi != null && !nameKey.isEmpty() && ekadashi.has(nameKey)) return ekadashi.optString(nameKey, "");
+        JSONObject titles = specials.optJSONObject("titles");
+        return titles == null ? "" : titles.optString(key, "");
+    }
+
     private static RemoteViews message(Context context, String title, String text) {
         RemoteViews views = base(context);
+        views.setViewVisibility(R.id.widget_special, View.GONE);
         views.setTextViewText(R.id.widget_title, title);
         views.setTextViewText(R.id.widget_line1, text);
         views.setTextViewText(R.id.widget_line2, "");
