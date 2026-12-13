@@ -1490,3 +1490,26 @@ def test_year_transits_list_slow_planet_signs_through_the_year():
         assert runs[0]["start"] == "2027-01-01" and runs[-1]["end"] == "2027-12-31"
     with pytest.raises(ValueError):
         year_transits(1900)
+
+
+def test_identical_month_requests_in_flight_share_one_calculation(monkeypatch):
+    import threading
+    import time
+    from jyotisha_ai import webapp
+    calls = []
+
+    def slow_month(base, year, month, place):
+        calls.append((year, month))
+        time.sleep(0.2)
+        return {"status": "experimental_sunrise_month", "days": [], "year": year, "month": month}
+
+    monkeypatch.setattr(webapp, "month_calendar", slow_month)
+    payload = {"year": 2031, "month": 7, "place": "Single Flight Town, IN"}
+    results = []
+    threads = [threading.Thread(target=lambda: results.append(webapp.month_calendar_status(dict(payload)))) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert calls == [(2031, 7)] and len(results) == 4 and all(result["month"] == 7 for result in results)
+    assert webapp._IN_FLIGHT == {}

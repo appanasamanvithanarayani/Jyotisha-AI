@@ -4360,15 +4360,23 @@
     tarot.spread = deck.slice(0, 12).map(id => ({ id, reversed: randomInt(4) === 0 }));                                   // about 1 in 4 reversed
     renderTarot();
   }
-  async function loadTarotReading() {
+  let tarotLoad = null;   // { key, promise }: a second tap while the same reading is loading waits for it, no second request
+  function loadTarotReading() {
     const cards = tarot.chosen.map(n => tarot.spread[n]);
+    const key = `${tarot.topic}|${state.lang}|${cards.map(card => `${card.id}${card.reversed ? 'r' : 'u'}`).join('-')}`;
+    if (tarotLoad && tarotLoad.key === key) return tarotLoad.promise;
     tarot.reading = null;   // loading
-    try {
-      const { ok, body } = await post('/api/tarot', { topic: tarot.topic, language: state.lang, cards });
-      tarot.reading = ok && body && body.reading ? body.reading : false;
-    } catch (_error) { tarot.reading = false; }
-    if (tarot.step === 'result') renderTarot();
-    ratingCompleted('tarot');
+    const promise = (async () => {
+      try {
+        const { ok, body } = await post('/api/tarot', { topic: tarot.topic, language: state.lang, cards });
+        tarot.reading = ok && body && body.reading ? body.reading : false;
+      } catch (_error) { tarot.reading = false; }
+      if (tarotLoad && tarotLoad.key === key) tarotLoad = null;
+      if (tarot.step === 'result') renderTarot();
+      ratingCompleted('tarot');
+    })();
+    tarotLoad = { key, promise };
+    return promise;
   }
   function renderTarot() { renderTarotBody(); decorate($('tarot'), tarotCopy().title); }
   function renderTarotBody() {
@@ -4418,7 +4426,11 @@
       });
       const see = el('button', 'palm-scan reward-btn', copy.see); see.type = 'button';
       see.addEventListener('click', async () => {
-        if (!(await watchForResult())) return;   // closed the ad early: the cards stay face down
+        if (see.disabled) return;
+        see.disabled = true;   // a second tap while the ad is opening must not ask twice
+        let watched = false;
+        try { watched = await watchForResult(); } finally { see.disabled = false; }
+        if (!watched) return;   // closed the ad early: the cards stay face down
         tarot.step = 'result'; void loadTarotReading(); renderTarot();
       });
       box.append(row, see);

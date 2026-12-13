@@ -15,6 +15,7 @@ import json
 import sqlite3
 import math
 import re
+import threading
 import time as clock_time
 from collections import deque
 from threading import Lock
@@ -90,6 +91,27 @@ class TTLCache:
 
 
 _RESULT_CACHE = TTLCache()
+_IN_FLIGHT: dict = {}
+_IN_FLIGHT_LOCK = threading.Lock()
+
+
+def _single_flight(key, compute):
+    """Run ``compute`` once per key at a time: an identical request that arrives while it runs (the app asks for the
+    same month from two screens at start-up) waits for that result instead of doing the same CPU-heavy work again."""
+    if key is None:
+        return compute()
+    with _IN_FLIGHT_LOCK:
+        lock = _IN_FLIGHT.setdefault(key, threading.Lock())
+    with lock:
+        cached = _RESULT_CACHE.get(key)
+        if cached is not None:
+            return cached
+        try:
+            return compute()
+        finally:
+            with _IN_FLIGHT_LOCK:
+                if _IN_FLIGHT.get(key) is lock:
+                    del _IN_FLIGHT[key]
 
 
 class RateLimiter:
@@ -680,14 +702,15 @@ def day_panchang_status(payload: object, root: Path | None = None) -> dict:
     key = ("day", str(base), payload["date"].strip(), payload["place"].strip().lower())
     if key is not None and (cached := _RESULT_CACHE.get(key)) is not None:
         return cached
-    try:
-        day = day_panchang(base, payload["date"], payload["place"])
-    except (DayPanchangError, ChartValidationError, AyanamshaUnavailableError) as exc:
-        return {"status": "calculation_unavailable", "day": None, "message": f"No day Panchang was calculated: {exc}."}
-    result = {"status": day["status"], "day": day, "message": day["message"]}
-    if key is not None:
+    def compute():
+        try:
+            day = day_panchang(base, payload["date"], payload["place"])
+        except (DayPanchangError, ChartValidationError, AyanamshaUnavailableError) as exc:
+            return {"status": "calculation_unavailable", "day": None, "message": f"No day Panchang was calculated: {exc}."}
+        result = {"status": day["status"], "day": day, "message": day["message"]}
         _RESULT_CACHE.put(key, result)
-    return result
+        return result
+    return _single_flight(key, compute)
 
 
 def month_calendar_status(payload: object, root: Path | None = None) -> dict:
@@ -698,13 +721,15 @@ def month_calendar_status(payload: object, root: Path | None = None) -> dict:
     key = ("month", str(base), payload["year"], payload["month"], payload["place"].strip().lower()) if isinstance(payload["place"], str) and type(payload["year"]) is int and type(payload["month"]) is int else None
     if key is not None and (cached := _RESULT_CACHE.get(key)) is not None:
         return cached
-    try:
-        result = month_calendar(base, payload["year"], payload["month"], payload["place"])
-    except (DayPanchangError, ChartValidationError, AyanamshaUnavailableError) as exc:
-        return {"status": "calculation_unavailable", "days": None, "message": f"No calendar was calculated: {exc}."}
-    if key is not None:
-        _RESULT_CACHE.put(key, result)
-    return result
+    def compute():
+        try:
+            result = month_calendar(base, payload["year"], payload["month"], payload["place"])
+        except (DayPanchangError, ChartValidationError, AyanamshaUnavailableError) as exc:
+            return {"status": "calculation_unavailable", "days": None, "message": f"No calendar was calculated: {exc}."}
+        if key is not None:
+            _RESULT_CACHE.put(key, result)
+        return result
+    return _single_flight(key, compute)
 
 
 def place_suggestions_status(payload: object, root: Path | None = None) -> dict:

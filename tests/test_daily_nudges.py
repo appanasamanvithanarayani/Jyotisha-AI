@@ -186,3 +186,42 @@ def test_reading_reminder_teasers_are_checked_per_feature():
     assert [item["t"] for item in teasers["rashi"]] == ["🔮 {sign}, today is ready for you"]
     assert len(teasers["numbers"]) == 1 and teasers["tarot"] == [] and teasers["match"] == []
     assert daily_nudges.validate(good_batch())["teasers"] == {feature: [] for feature in daily_nudges.TEASER_FEATURES}   # optional
+
+
+def test_complete_retries_once_after_a_brief_provider_error(monkeypatch):
+    import io
+    import urllib.error
+    from jyotisha_ai import assistant
+    monkeypatch.setenv("JYOTISHA_ASSISTANT_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(assistant, "RETRY_PAUSE_SECONDS", 0)
+    calls = []
+
+    class Reply(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def flaky(code):
+        def urlopen(request, timeout=0):
+            calls.append(code)
+            if len(calls) == 1:
+                raise urllib.error.HTTPError(request.full_url, code, "busy", {}, io.BytesIO(b'{"error": {"message": "overloaded"}}'))
+            return Reply(json.dumps({"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}).encode())
+        return urlopen
+
+    monkeypatch.setattr(assistant.urllib.request, "urlopen", flaky(503))
+    assert assistant.complete("sys", "hi") == "ok" and len(calls) == 2          # 503 overloaded: second try works
+    calls.clear()
+    monkeypatch.setattr(assistant.urllib.request, "urlopen", flaky(400))
+    assert assistant.complete("sys", "hi") is None and len(calls) == 1          # a real request error is not retried
+    assert "HTTP 400" in assistant.LAST_ERROR["text"]
+
+    def always_down(request, timeout=0):
+        calls.append(1)
+        raise urllib.error.HTTPError(request.full_url, 500, "down", {}, io.BytesIO(b"{}"))
+    calls.clear()
+    monkeypatch.setattr(assistant.urllib.request, "urlopen", always_down)
+    assert assistant.complete("sys", "hi") is None and len(calls) == 2 and assistant.failure_code() == "provider_server_error"

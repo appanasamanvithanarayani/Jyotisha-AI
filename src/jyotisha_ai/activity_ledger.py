@@ -143,6 +143,11 @@ def api_result(device: str, path: str, payload: object, response: object, http_s
             detail[key] = request[key]
     if path == "/api/ad-event":
         detail.update(format=request.get("format"), event=request.get("event"))
+        if request.get("event") == "failed":   # AdMob's reason, so the timeline shows why the ad did not load
+            if type(request.get("code")) is int and -1 <= request["code"] < 1000:
+                detail["code"] = request["code"]
+            if isinstance(request.get("message"), str) and request["message"].strip():
+                detail["reason"] = request["message"].strip()[:160]
     if path == "/api/ask":
         question = request.get("question")
         detail["question_length"] = len(question) if isinstance(question, str) else 0
