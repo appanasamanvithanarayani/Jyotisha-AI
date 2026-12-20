@@ -1712,7 +1712,11 @@ body.page-chat.typing #chat .prompts{display:none}
 .puja-guide{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .puja-guide-h{margin:12px 0 4px;font-size:.9rem;color:var(--saffron)}.puja-guide-h:first-child{margin-top:0}
 .puja-list{margin:0;padding-left:20px;line-height:1.55}.puja-list li{margin:3px 0}
-.puja-katha{margin:0;line-height:1.6}
+.puja-katha{margin:0 0 8px;line-height:1.6}
+.puja-why{margin:0 0 8px;line-height:1.65}
+.puja-health{margin:0;padding:8px 10px;border-radius:10px;background:rgba(232,130,43,.12);line-height:1.5}
+.special-parana{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(243,201,105,.14);white-space:pre-line;font-weight:600;line-height:1.5}
+.special-share{margin-top:10px;width:100%}
 .puja-donts li::marker{color:#c0392b}
 .puja-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .puja-chip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--surface);color:var(--ink);font-size:.82rem;cursor:pointer}

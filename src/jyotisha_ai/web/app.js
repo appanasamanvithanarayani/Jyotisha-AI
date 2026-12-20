@@ -270,11 +270,11 @@
     const festival = (events || []).find(event => event && event.date === day.date && FESTIVAL_SPECIALS[event.key]);
     return translatedFestivalSpecial(festival, translatedSpecial(day.daily_special), day);
   }
-  function todaysSpecial() {
+  function todaysDay() {
     const today = localIso(new Date());
-    const day = state.day && state.day.date === today ? state.day : state.today && state.today.date === today ? state.today : null;
-    return specialFor(day);
+    return state.day && state.day.date === today ? state.day : state.today && state.today.date === today ? state.today : null;
   }
+  function todaysSpecial() { return specialFor(todaysDay()); }
   // Any other date's guide: its own Panchang and that month's calculated festivals, kept per city and date.
   state.specialDate = null; state.specialDays = {}; state.specialMonths = {};
   const specialDayKey = iso => `${state.city}|${iso}`;
@@ -327,7 +327,34 @@
     if (iso !== today) nav.appendChild(button(copy.today, 'special-today', null, () => openSpecialDate(today)));
     return nav;
   }
-  function specialGuide(special, iso, otherDay) {
+  // When to break an Ekadashi fast (Parana): after sunrise on Dwadashi, after the first quarter of Dwadashi (Hari
+  // Vasara), and before Dwadashi ends. Times are the city's local clock, as in the rest of the day.
+  const PARANA_COPY = {
+    en: { parana: '🍽️ Break the fast (Parana): {date}, between {from} and {to}', after: '🍽️ Break the fast (Parana): {date}, after {from}', ends: 'Ekadashi tithi ends {time}', share: '📤 Share today’s special with family' },
+    te: { parana: '🍽️ ఉపవాస విరమణ (పారణ): {date}, {from} నుంచి {to} లోపు', after: '🍽️ ఉపవాస విరమణ (పారణ): {date}, {from} తర్వాత', ends: 'ఏకాదశి తిథి {time} వరకు', share: '📤 ఈ రోజు విశేషం కుటుంబానికి పంపండి' },
+    hi: { parana: '🍽️ व्रत पारण: {date}, {from} से {to} के बीच', after: '🍽️ व्रत पारण: {date}, {from} के बाद', ends: 'एकादशी तिथि {time} तक', share: '📤 आज का विशेष परिवार को भेजिए' },
+  };
+  function paranaText(day, special) {
+    if (!special || !/ekadashi/.test(String(special.key || '')) || !Array.isArray(day.tithi) || !day.next_sunrise) return '';
+    const copy = PARANA_COPY[state.lang] || PARANA_COPY.en;
+    const ekadashi = day.tithi.find(item => item.index === 11 || item.index === 26);
+    const dwadashi = day.tithi.find(item => item.index === 12 || item.index === 27);
+    const minutes = iso => Date.parse(`${iso}:00Z`) / 60000;
+    const stamp = value => new Date(value * 60000).toISOString().slice(0, 16);
+    const lines = [];
+    if (ekadashi && ekadashi.ends_at) lines.push(fill(copy.ends, { time: clock(ekadashi.ends_at, day.date) }));
+    const date = calendarUI.formatDate(state.lang, day.next_sunrise.slice(0, 10), 'long');
+    if (dwadashi && dwadashi.starts_at && dwadashi.ends_at) {
+      const start = minutes(dwadashi.starts_at), end = minutes(dwadashi.ends_at);
+      const from = Math.max(minutes(day.next_sunrise), start + (end - start) / 4);
+      lines.push(end > from + 30 ? fill(copy.parana, { date, from: clock(stamp(from), day.next_sunrise.slice(0, 10)), to: clock(dwadashi.ends_at, day.next_sunrise.slice(0, 10)) })
+        : fill(copy.after, { date, from: clock(day.next_sunrise, day.next_sunrise.slice(0, 10)) }));
+    } else {
+      lines.push(fill(copy.after, { date, from: clock(day.next_sunrise, day.next_sunrise.slice(0, 10)) }));
+    }
+    return lines.join('\n');
+  }
+  function specialGuide(special, iso, otherDay, day = null) {
     const specialCopy = specialText();
     const guide = el('section', `daily-special${special.is_special ? ' major' : ''}`);
     const heading = otherDay ? fill(specialCopy.dateTitle, { date: calendarUI.formatDate(state.lang, iso, 'long') }) : specialCopy.homeTitle;
@@ -349,17 +376,31 @@
     const timeName = (specialCopy.timingNames && specialCopy.timingNames[special.timing_key]) || SPECIAL_COPY.en.timingNames[special.timing_key];
     const timing = special.timing && special.timing.length === 2 ? `${clock(special.timing[0], iso)}–${clock(special.timing[1], iso)}` : '';
     if (timeName) guide.appendChild(el('p', 'special-timing', `⏰ ${specialCopy.timing}: ${timeName}${timing ? ` · ${timing}` : ''}`));
+    const parana = day ? paranaText(day, special) : '';
+    if (parana) guide.appendChild(el('p', 'special-parana', parana));
     const guides = window.JyotishaPujaGuides;
-    if (special.festival_key && guides && guides.hasGuide(special.festival_key)) {
+    const guideKey = guides && [special.festival_key, special.key].find(key => key && guides.hasGuide(key));
+    if (guideKey) {
       const words = guides.ui(state.lang), holder = el('div', 'puja-guide-holder');
-      const toggle = el('button', 'cute-btn soft puja-guide-toggle', words.open); toggle.type = 'button';
+      const rich = Boolean((guides.guideFor(guideKey, state.lang) || {}).why);
+      const render = () => guides.renderGuide(el, guideKey, state.lang, { nameKey: special.name_key });
+      const toggle = el('button', 'cute-btn soft puja-guide-toggle', rich ? words.close : words.open); toggle.type = 'button';
+      if (rich) holder.appendChild(render());   // a big day's full guide is open from the start
       toggle.addEventListener('click', () => {
         const open = !holder.children.length;
-        holder.replaceChildren(...(open ? [guides.renderGuide(el, special.festival_key, state.lang)] : []));
+        holder.replaceChildren(...(open ? [render()] : []));
         toggle.textContent = open ? words.close : words.open;
-        if (open) activity('puja_guide_open', { festival: special.festival_key });
+        if (open) activity('puja_guide_open', { festival: guideKey });
       });
       guide.append(toggle, holder);
+      if (rich) {
+        const share = el('button', 'cute-btn special-share', (PARANA_COPY[state.lang] || PARANA_COPY.en).share); share.type = 'button';
+        share.addEventListener('click', () => {
+          activity('special_share', { festival: guideKey });
+          void shareText(special.title, [special.importance, guides.summary(guideKey, state.lang, special.name_key), parana].filter(Boolean).join('\n\n'));
+        });
+        guide.appendChild(share);
+      }
     }
     guide.appendChild(el('p', 'special-optional', specialCopy.optional));
     return guide;
@@ -381,7 +422,7 @@
       const item = MANTRAS[special.mantra_index] || MANTRAS[weekdayOf(iso)];
       const verse = el('div', 'mantra-verse');
       verse.append(el('span', 'mantra-script', state.lang === 'te' ? item.telugu : item.sanskrit), el('span', 'mantra-roman', item.roman));
-      content.append(specialGuide(special, iso, true), el('span', 'eyebrow', copy.title),
+      content.append(specialGuide(special, iso, true, entry.day), el('span', 'eyebrow', copy.title),
         el('h3', null, fill(copy.forDay, { day: copy.weekdays[weekdayOf(iso)], deity: item.deity[language], planet: item.planet[language] })),
         verse, el('p', 'special-optional', specialCopy.chantOnDay));
     }
@@ -504,7 +545,7 @@
     }
     if (special) {
       if (view === 'special') content.appendChild(specialDateNav(date));
-      content.appendChild(specialGuide(special, date, false));
+      content.appendChild(specialGuide(special, date, false, todaysDay()));
     }
     content.append(el('span', 'eyebrow', copy.title), el('h3', null, title), el('p', 'mantra-day-note', recommendation.why),
       el('p', 'mantra-intro', view === 'rashi' || view === 'special' ? copy.chantHow : copy.intro), verse, countBox);
