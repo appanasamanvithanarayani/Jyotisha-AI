@@ -4,6 +4,77 @@
 (function (root) {
   'use strict';
   const GUIDES = {
+    vaikunta_ekadashi: {
+      en: {
+        why: ['Vaikuntha is the eternal home of Sri Maha Vishnu. On the Shukla Ekadashi of Dhanurmasa, the month when the Sun is in Dhanus, tradition says the doors of Vaikuntha open. So Vishnu temples open their northern gate, the Vaikuntha Dwaram (Uttara Dwaram), and devotees walk through it for darshan as if stepping into Vaikuntha itself.',
+          'It is also called Mukkoti Ekadashi. Mukkoti means three crore: it is believed that the three crore devatas come to Vaikuntha today for the Lord’s darshan, so one darshan today is like seeing Him together with all the gods.',
+          'Every Ekadashi is dear to Vishnu, but the elders say that fasting on this one Ekadashi gives the merit of all twenty-four Ekadashis of the year.'],
+        katha: ['The demon Mura: Long ago the demon Mura drove the devas out of heaven. Lord Vishnu fought him for a long time and then rested in a cave at Badarikashrama. When Mura came to attack the sleeping Lord, a radiant goddess came out of Vishnu’s body and destroyed him. Pleased, the Lord named her Ekadashi and blessed that whoever fasts on her day will be freed from sins and reach Vaikuntha.',
+          'The open gate: Madhu and Kaitabha, two asuras defeated by Vishnu, finally surrendered to Him and asked for Vaikuntha. He granted it, and they asked one more boon: that anyone who sees the Lord come out through the northern gate on this day, and hears this story, should also reach Vaikuntha. That is why temples open the Uttara Dwaram today.'],
+        byName: { mokshada: {
+          why: 'This year it is also Margashirsha Shukla Ekadashi, which the Puranas call Mokshada Ekadashi, the Ekadashi that grants moksha. And it is Gita Jayanti, the day Sri Krishna taught the Bhagavad Gita to Arjuna at Kurukshetra.',
+          katha: 'King Vaikhanasa (Mokshada Ekadashi): King Vaikhanasa of Champakanagara dreamt that his late father was suffering in the lower worlds. On the advice of the sage Parvata, he kept this Ekadashi fast with his family and offered its merit to his father, who was freed and went to the higher worlds. So this Ekadashi is also kept for the peace of our ancestors.' } },
+        day: ['The night before (Dashami): eat a light sattvic dinner without rice, and pluck tulasi leaves for the puja in advance.',
+          'Brahma muhurta: wake early, bathe, remember Sri Hari and take the sankalpa (vow) of the fast.',
+          'Morning: go to a Vishnu, Venkateswara, Rama or Krishna temple for Uttara Dwara darshan. Queues are long, so go early and carry water. If you cannot go, do the puja at home; the Lord sees the devotion.',
+          'Daytime: fast as much as your health allows. Read the Vishnu Sahasranama and one chapter of the Bhagavad Gita, and keep saying Govinda.',
+          'Evening: light a ghee lamp, do the puja with tulasi and offer fruits and milk.',
+          'Night: keep jagarana, staying awake with bhajans, Vishnu’s names or the Gita for as long as you can.',
+          'Tomorrow, Dwadashi: after bath and puja, break the fast in the Parana time shown above, first with a little tulasi water. Feeding someone before you eat is a great blessing.'],
+        samagri: ['A picture or idol of Vishnu, Venkateswara or Krishna', 'Tulasi leaves plucked the day before', 'Yellow flowers, and a tulasi mala if you have one', 'Ghee lamp, incense, camphor', 'Fruits, milk or panchamrutam for naivedyam', 'Turmeric, kumkum, akshatas'],
+        vidhi: ['Clean the puja place, draw a muggu and keep the Lord’s picture facing east.', 'Light the ghee lamp and take the sankalpa: “I keep this Vaikunta Ekadashi vratam for the Lord’s grace.”', 'Chanting Om Namo Narayanaya, offer water, turmeric-kumkum, flowers and tulasi leaves one by one.', 'Read or listen to the Vishnu Sahasranama; if there is no time, chant Om Namo Narayanaya 108 times.', 'Offer fruits, milk or panchamrutam as naivedyam (no rice or grains today).', 'Do the camphor aarti and pray for yourself and your family.'],
+        mantras: ['Om Namo Narayanaya (Ashtakshari): 108 times', 'Om Namo Bhagavate Vasudevaya (Dvadashakshari)', 'Sri Vishnu Sahasranama Stotram', 'Govinda Govinda: the simplest of all, any time of the day'],
+        temples: ['Tirumala Sri Venkateswara: Vaikuntha Dwara darshan for ten days from today.', 'Srirangam Sri Ranganatha: the opening of the Paramapada Vasal is the biggest festival of the year.', 'Bhadrachalam Sri Sita Ramachandra: Uttara Dwara darshan.', 'Vishnu, Venkateswara, Rama, Krishna and Narasimha temples near you: most open their Uttara Dwaram today.'],
+        dos: ['Keep remembering Govinda, even while you work.', 'Give food, a blanket or warm clothes to someone in need; it is winter.', 'Read at least one chapter of the Bhagavad Gita.', 'Help elders and children in the temple queues.'],
+        donts: ['Do not eat rice or other grains today, even if you are not fasting.', 'Do not pluck tulasi leaves on Ekadashi; use the ones plucked yesterday.', 'Keep away from onion, garlic, non-veg food and alcohol.', 'Do not sleep in the daytime, quarrel or speak harshly.'],
+        health: 'Children, elders, pregnant women, diabetics, anyone unwell and anyone on daily medicines should not keep a strict fast. Take fruits and milk and your medicines on time; devotion is the real fast.' },
+      te: {
+        why: ['వైకుంఠం శ్రీమహావిష్ణువు నివాసం. సూర్యుడు ధనూరాశిలో ఉండే ధనుర్మాసంలో వచ్చే శుద్ధ ఏకాదశి నాడు వైకుంఠ ద్వారాలు తెరుచుకుంటాయని మన పెద్దలు చెబుతారు. అందుకే ఈ రోజు విష్ణు ఆలయాల్లో ఉత్తర ద్వారం (వైకుంఠ ద్వారం) తెరుస్తారు. ఆ ద్వారం గుండా వెళ్లి స్వామిని దర్శించుకుంటే సాక్షాత్తూ వైకుంఠంలోకి అడుగుపెట్టినట్టే అని భక్తుల నమ్మకం.',
+          'దీనిని ముక్కోటి ఏకాదశి అని కూడా అంటారు. ఈ రోజు ముక్కోటి దేవతలు వైకుంఠానికి వచ్చి స్వామిని దర్శించుకుంటారని ప్రతీతి. అందుకే ఈ రోజు చేసే ఒక్క దర్శనం ముక్కోటి దేవతలతో కలిసి స్వామిని చూసినంత పుణ్యం.',
+          'ప్రతి ఏకాదశీ విష్ణువుకు ప్రీతికరమే. కానీ ఈ ఒక్క ఏకాదశి ఉపవాసం సంవత్సరంలోని ఇరవై నాలుగు ఏకాదశుల ఫలం ఇస్తుందని పెద్దలు చెబుతారు.'],
+        katha: ['ముర రాక్షసుడు: పూర్వం ముర అనే రాక్షసుడు దేవతలను స్వర్గం నుంచి తరిమేశాడు. విష్ణుమూర్తి వాడితో చాలా కాలం యుద్ధం చేసి, బదరికాశ్రమంలోని ఒక గుహలో విశ్రాంతి తీసుకున్నాడు. నిద్రిస్తున్న స్వామిపై ముర దాడి చేయబోతే, స్వామి శరీరం నుంచి తేజస్సుతో ఒక దేవి పుట్టి వాడిని సంహరించింది. స్వామి సంతోషించి ఆమెకు ఏకాదశి అని పేరు పెట్టి, ఆమె రోజున ఉపవాసం ఉండేవారి పాపాలు పోయి వైకుంఠం చేరుతారని వరమిచ్చాడు.',
+          'తెరుచుకున్న ద్వారం: విష్ణువు చేతిలో ఓడిన మధుకైటభులనే అసురులు చివరికి స్వామిని శరణు వేడి వైకుంఠం కోరారు. స్వామి అనుగ్రహించాడు. అప్పుడు వాళ్లు ఇంకో వరం అడిగారు: ఈ రోజున ఉత్తర ద్వారం గుండా బయటకు వచ్చే స్వామిని చూసినవారు, ఈ కథ విన్నవారు కూడా వైకుంఠం చేరాలని. అందుకే ఈ రోజు ఆలయాల్లో ఉత్తర ద్వారం తెరుస్తారు.'],
+        byName: { mokshada: {
+          why: 'ఈ సంవత్సరం ఇది మార్గశిర శుద్ధ ఏకాదశి కూడా. పురాణాలు దీనిని మోక్షద ఏకాదశి అంటాయి, అంటే మోక్షం ఇచ్చే ఏకాదశి. శ్రీకృష్ణుడు కురుక్షేత్రంలో అర్జునుడికి భగవద్గీత ఉపదేశించిన గీతా జయంతి కూడా ఈ రోజే.',
+          katha: 'వైఖానస మహారాజు (మోక్షద ఏకాదశి): చంపకనగరాన్ని పాలించే వైఖానస మహారాజుకు, చనిపోయిన తన తండ్రి నరకంలో బాధపడుతున్నట్టు కల వచ్చింది. పర్వత మహర్షి సలహాతో రాజు కుటుంబంతో కలిసి ఈ ఏకాదశి వ్రతం చేసి, ఆ పుణ్యాన్ని తండ్రికి ధారపోశాడు. తండ్రికి విముక్తి కలిగి ఉత్తమ లోకాలకు వెళ్లాడు. అందుకే పితృదేవతల శాంతి కోసం కూడా ఈ ఏకాదశి చేస్తారు.' } },
+        day: ['ముందు రోజు రాత్రి (దశమి): అన్నం లేకుండా తేలికైన సాత్విక భోజనం చేయండి. పూజకు తులసి దళాలు ముందే కోసి పెట్టుకోండి.',
+          'బ్రహ్మ ముహూర్తం: పొద్దున్నే లేచి స్నానం చేసి, శ్రీహరిని తలచుకుని ఉపవాస సంకల్పం చేసుకోండి.',
+          'ఉదయం: దగ్గర్లోని విష్ణు, వేంకటేశ్వర, రామ, కృష్ణ ఆలయానికి వెళ్లి ఉత్తర ద్వార దర్శనం చేసుకోండి. క్యూలు పెద్దగా ఉంటాయి, అందుకే త్వరగా వెళ్లండి, మంచినీళ్లు వెంట తీసుకెళ్లండి. వెళ్లలేకపోతే ఇంట్లోనే పూజ చేయండి; స్వామి చూసేది భక్తినే.',
+          'పగలు: ఆరోగ్యం సహకరించినంత ఉపవాసం ఉండండి. విష్ణు సహస్రనామం, భగవద్గీతలో ఒక అధ్యాయం చదవండి, గోవింద నామం జపిస్తూ ఉండండి.',
+          'సాయంత్రం: నెయ్యి దీపం వెలిగించి, తులసితో పూజ చేసి, పండ్లు, పాలు నైవేద్యం పెట్టండి.',
+          'రాత్రి: జాగరణ చేయండి. భజనలు, విష్ణు నామాలు, గీతా పారాయణంతో వీలైనంత సేపు మేలుకుని ఉండండి.',
+          'రేపు ద్వాదశి: స్నానం, పూజ తర్వాత పైన చూపిన పారణ సమయంలో ముందుగా కొంచెం తులసి తీర్థం తీసుకుని ఉపవాసం విరమించండి. మీరు తినే ముందు ఎవరికైనా అన్నం పెడితే మహా పుణ్యం.'],
+        samagri: ['విష్ణువు, వేంకటేశ్వరుడు గానీ కృష్ణుడి పటం గానీ విగ్రహం గానీ', 'ముందు రోజు కోసిన తులసి దళాలు', 'పసుపు పూలు, ఉంటే తులసి మాల', 'నెయ్యి దీపం, అగరబత్తి, కర్పూరం', 'నైవేద్యానికి పండ్లు, పాలు లేదా పంచామృతం', 'పసుపు, కుంకుమ, అక్షింతలు'],
+        vidhi: ['పూజ స్థలం శుభ్రం చేసి ముగ్గు పెట్టి, స్వామి పటాన్ని తూర్పు ముఖంగా పెట్టండి.', 'నెయ్యి దీపం వెలిగించి సంకల్పం చెప్పుకోండి: “స్వామి అనుగ్రహం కోసం ఈ వైకుంఠ ఏకాదశి వ్రతం చేస్తున్నాను.”', 'ఓం నమో నారాయణాయ అంటూ నీళ్లు, పసుపు కుంకుమ, పూలు, తులసి దళాలు ఒక్కొక్కటిగా సమర్పించండి.', 'విష్ణు సహస్రనామం చదవండి లేదా వినండి; అంత సమయం లేకపోతే ఓం నమో నారాయణాయ 108 సార్లు జపించండి.', 'పండ్లు, పాలు లేదా పంచామృతం నైవేద్యం పెట్టండి (ఈ రోజు అన్నం, ధాన్యాలు వద్దు).', 'కర్పూర హారతి ఇచ్చి మీ కోసం, మీ కుటుంబం కోసం ప్రార్థించండి.'],
+        mantras: ['ఓం నమో నారాయణాయ (అష్టాక్షరి): 108 సార్లు', 'ఓం నమో భగవతే వాసుదేవాయ (ద్వాదశాక్షరి)', 'శ్రీ విష్ణు సహస్రనామ స్తోత్రం', 'గోవిందా గోవిందా: అన్నిటికంటే సులువైనది, రోజంతా ఎప్పుడైనా'],
+        temples: ['తిరుమల శ్రీ వేంకటేశ్వర స్వామి: ఈ రోజు నుంచి పది రోజుల పాటు వైకుంఠ ద్వార దర్శనం.', 'శ్రీరంగం శ్రీ రంగనాథ స్వామి: పరమపద వాసల్ తెరవడం ఏడాదిలో అతి పెద్ద ఉత్సవం.', 'భద్రాచలం శ్రీ సీతారామచంద్ర స్వామి: ఉత్తర ద్వార దర్శనం.', 'మీ దగ్గర్లోని విష్ణు, వేంకటేశ్వర, రామ, కృష్ణ, నరసింహ ఆలయాలు: చాలా ఆలయాల్లో ఈ రోజు ఉత్తర ద్వారం తెరుస్తారు.'],
+        dos: ['పని చేస్తున్నప్పుడు కూడా గోవింద నామం తలుచుకుంటూ ఉండండి.', 'అన్నదానం చేయండి, అవసరమైనవాళ్లకు దుప్పటి గానీ వెచ్చని బట్టలు గానీ ఇవ్వండి; ఇది చలికాలం.', 'భగవద్గీతలో కనీసం ఒక అధ్యాయం చదవండి.', 'ఆలయ క్యూలలో పెద్దవాళ్లకు, పిల్లలకు సహాయం చేయండి.'],
+        donts: ['ఉపవాసం లేకపోయినా ఈ రోజు అన్నం, ధాన్యాలు తినకండి.', 'ఏకాదశి నాడు తులసి దళాలు కోయకండి; నిన్న కోసినవే వాడండి.', 'ఉల్లి, వెల్లుల్లి, మాంసాహారం, మద్యం వద్దు.', 'పగలు నిద్రపోవడం, గొడవ పడటం, కటువుగా మాట్లాడటం చేయకండి.'],
+        health: 'పిల్లలు, వృద్ధులు, గర్భిణీలు, షుగర్ ఉన్నవాళ్లు, ఆరోగ్యం బాగోలేనివాళ్లు, రోజూ మందులు వాడేవాళ్లు కఠిన ఉపవాసం చేయకూడదు. పండ్లు, పాలు తీసుకోండి, మందులు సమయానికి వేసుకోండి; భక్తే అసలైన ఉపవాసం.' },
+      hi: {
+        why: ['वैकुंठ भगवान श्री महाविष्णु का धाम है। सूर्य जब धनु राशि में होते हैं, उस धनुर्मास की शुक्ल एकादशी को परंपरा कहती है कि वैकुंठ के द्वार खुलते हैं। इसीलिए आज विष्णु मंदिरों में उत्तर द्वार (वैकुंठ द्वार) खोला जाता है और भक्त उससे होकर दर्शन करते हैं, मानो स्वयं वैकुंठ में प्रवेश कर रहे हों।',
+          'दक्षिण भारत में इसे मुक्कोटि एकादशी भी कहते हैं। मुक्कोटि यानी तीन करोड़: मान्यता है कि आज तीन करोड़ देवता वैकुंठ में भगवान के दर्शन को आते हैं, इसलिए आज का एक दर्शन सब देवताओं के साथ भगवान को देखने के बराबर माना जाता है।',
+          'हर एकादशी विष्णु जी को प्रिय है, पर बड़े कहते हैं कि इस एक एकादशी का व्रत साल की सभी चौबीस एकादशियों का फल देता है।'],
+        katha: ['मुर राक्षस: बहुत पहले मुर नाम के राक्षस ने देवताओं को स्वर्ग से निकाल दिया। भगवान विष्णु ने उससे लंबा युद्ध किया और फिर बदरिकाश्रम की एक गुफा में विश्राम करने लगे। सोते हुए भगवान पर जब मुर ने हमला करना चाहा, तो भगवान के शरीर से एक तेजस्वी देवी प्रकट हुईं और उन्होंने मुर का वध कर दिया। प्रसन्न होकर भगवान ने उनका नाम एकादशी रखा और वर दिया कि जो उनके दिन व्रत रखेगा, उसके पाप मिटेंगे और वह वैकुंठ पाएगा।',
+          'खुला द्वार: भगवान से हारे मधु और कैटभ नाम के असुरों ने अंत में उनकी शरण लेकर वैकुंठ माँगा। भगवान ने कृपा की। तब उन्होंने एक और वर माँगा: इस दिन उत्तर द्वार से निकलते भगवान के जो दर्शन करे और यह कथा सुने, वह भी वैकुंठ पाए। इसीलिए आज मंदिरों में उत्तर द्वार खोला जाता है।'],
+        byName: { mokshada: {
+          why: 'इस वर्ष यह मार्गशीर्ष शुक्ल एकादशी भी है, जिसे पुराण मोक्षदा एकादशी कहते हैं, यानी मोक्ष देने वाली एकादशी। आज ही गीता जयंती है, जिस दिन श्रीकृष्ण ने कुरुक्षेत्र में अर्जुन को भगवद्गीता का उपदेश दिया था।',
+          katha: 'राजा वैखानस (मोक्षदा एकादशी): चंपकनगर के राजा वैखानस ने सपने में देखा कि उनके दिवंगत पिता नरक में कष्ट पा रहे हैं। पर्वत मुनि की सलाह पर राजा ने परिवार के साथ यह एकादशी व्रत किया और उसका पुण्य पिता को अर्पित किया। पिता मुक्त होकर उत्तम लोक को गए। इसलिए पितरों की शांति के लिए भी यह एकादशी रखी जाती है।' } },
+        day: ['पिछली रात (दशमी): चावल के बिना हल्का सात्विक भोजन कीजिए; पूजा के लिए तुलसी दल पहले ही तोड़कर रख लीजिए।',
+          'ब्रह्म मुहूर्त: जल्दी उठकर स्नान कीजिए, श्री हरि का स्मरण करके व्रत का संकल्प लीजिए।',
+          'सुबह: पास के विष्णु, वेंकटेश्वर, राम या कृष्ण मंदिर जाकर उत्तर द्वार दर्शन कीजिए। कतारें लंबी होती हैं, इसलिए जल्दी जाइए और पानी साथ रखिए। न जा सकें तो घर पर पूजा कीजिए; भगवान भाव देखते हैं।',
+          'दिन में: सेहत जितना साथ दे उतना व्रत रखिए। विष्णु सहस्रनाम और भगवद्गीता का एक अध्याय पढ़िए, गोविंद नाम जपते रहिए।',
+          'शाम: घी का दीया जलाकर तुलसी से पूजा कीजिए और फल-दूध का भोग लगाइए।',
+          'रात: जागरण कीजिए; भजन, विष्णु नाम या गीता पाठ के साथ जितनी देर हो सके जागिए।',
+          'कल द्वादशी: स्नान और पूजा के बाद ऊपर दिखाए पारण समय में पहले थोड़ा तुलसी जल लेकर व्रत खोलिए। खुद खाने से पहले किसी को भोजन कराना बड़ा पुण्य है।'],
+        samagri: ['विष्णु, वेंकटेश्वर या कृष्ण का चित्र या मूर्ति', 'एक दिन पहले तोड़े तुलसी दल', 'पीले फूल, हो तो तुलसी माला', 'घी का दीया, अगरबत्ती, कपूर', 'भोग के लिए फल, दूध या पंचामृत', 'हल्दी, कुमकुम, अक्षत'],
+        vidhi: ['पूजा स्थान साफ करके रंगोली बनाइए और भगवान का चित्र पूर्व की ओर रखिए।', 'घी का दीया जलाकर संकल्प लीजिए: “भगवान की कृपा के लिए मैं यह वैकुंठ एकादशी व्रत रख रहा/रही हूँ।”', 'ॐ नमो नारायणाय बोलते हुए जल, हल्दी-कुमकुम, फूल और तुलसी दल एक-एक करके अर्पित कीजिए।', 'विष्णु सहस्रनाम पढ़िए या सुनिए; समय न हो तो ॐ नमो नारायणाय 108 बार जपिए।', 'फल, दूध या पंचामृत का भोग लगाइए (आज चावल या अनाज नहीं)।', 'कपूर से आरती करके अपने और परिवार के लिए प्रार्थना कीजिए।'],
+        mantras: ['ॐ नमो नारायणाय (अष्टाक्षर): 108 बार', 'ॐ नमो भगवते वासुदेवाय (द्वादशाक्षर)', 'श्री विष्णु सहस्रनाम स्तोत्र', 'गोविंद गोविंद: सबसे सरल, दिन में कभी भी'],
+        temples: ['तिरुमला श्री वेंकटेश्वर: आज से दस दिन वैकुंठ द्वार दर्शन।', 'श्रीरंगम श्री रंगनाथ: परमपद वासल का खुलना साल का सबसे बड़ा उत्सव।', 'भद्राचलम श्री सीता रामचंद्र: उत्तर द्वार दर्शन।', 'आपके पास के विष्णु, वेंकटेश्वर, राम, कृष्ण और नरसिंह मंदिर: ज़्यादातर में आज उत्तर द्वार खुलता है।'],
+        dos: ['काम करते हुए भी गोविंद नाम लेते रहिए।', 'अन्न, कंबल या गर्म कपड़े ज़रूरतमंदों को दीजिए; सर्दी का मौसम है।', 'भगवद्गीता का कम से कम एक अध्याय पढ़िए।', 'मंदिर की कतारों में बुज़ुर्गों और बच्चों की मदद कीजिए।'],
+        donts: ['व्रत न भी हो तो आज चावल और अनाज मत खाइए।', 'एकादशी को तुलसी दल मत तोड़िए; कल तोड़े हुए ही इस्तेमाल कीजिए।', 'प्याज़, लहसुन, मांसाहार और शराब से दूर रहिए।', 'दिन में सोना, झगड़ा और कड़वी बात मत कीजिए।'],
+        health: 'बच्चे, बुज़ुर्ग, गर्भवती महिलाएँ, शुगर के मरीज़, बीमार और रोज़ दवा लेने वाले कठोर व्रत न रखें। फल और दूध लीजिए, दवा समय पर लीजिए; भक्ति ही असली व्रत है।' },
+    },
     ugadi: {
       en: { samagri: ['Neem flowers, raw mango, jaggery, tamarind, salt and green chilli for Ugadi pachadi', 'Mango leaves for the toran', 'Turmeric, kumkum, flowers, akshatas', 'Oil for the oil bath', 'New clothes', 'A new Panchangam'],
         vidhi: ['Wake before sunrise, apply oil and take a head bath.', 'Tie a toran of mango leaves on the main door and draw a muggu.', 'Wear new clothes, light the lamp and do a short puja to your family god.', 'Make Ugadi pachadi with the six tastes and offer it first to God.', 'Everyone eats a little pachadi before food: life has all tastes, take them together.', 'In the evening listen to the Panchanga Shravanam at the temple or at home.'],
@@ -388,13 +459,13 @@
   // Usual Gregorian month (1-12) of each festival; lunar dates move by a few weeks, so this only orders the list.
   const MONTH = { makar_sankranti: 1, vasant_panchami: 1.5, ratha_saptami: 2, maha_shivaratri: 2.5, holika_dahan: 3, ugadi: 3.5, ram_navami: 4, hanuman_jayanti: 4.2,
     akshaya_tritiya: 4.5, rath_yatra: 7, guru_purnima: 7.2, nag_panchami: 8, raksha_bandhan: 8.2, janmashtami: 8.5, onam: 8.7, ganesh_chaturthi: 9, anant_chaturdashi: 9.2,
-    navaratri: 10, vijayadashami: 10.2, sharad_purnima: 10.4, dhanteras: 10.6, naraka_chaturdashi: 10.7, diwali: 10.8, govardhan_puja: 10.85, bhai_dooj: 10.9, chhath: 11, karthika_purnima: 11.2 };
+    navaratri: 10, vijayadashami: 10.2, sharad_purnima: 10.4, dhanteras: 10.6, naraka_chaturdashi: 10.7, diwali: 10.8, govardhan_puja: 10.85, bhai_dooj: 10.9, chhath: 11, karthika_purnima: 11.2, vaikunta_ekadashi: 12.5 };
   const UI = {
-    en: { open: '📖 Full puja guide', close: 'Hide puja guide', samagri: '🧺 Keep ready (samagri)', vidhi: '🪔 How to do the puja', katha: '📜 The story (katha)', dos: '✅ Do', donts: '🚫 Don’t',
+    en: { open: '📖 Full puja guide', close: 'Hide puja guide', samagri: '🧺 Keep ready (samagri)', vidhi: '🪔 How to do the puja', katha: '📜 The story (katha)', dos: '✅ Do', donts: '🚫 Don’t', why: '🌟 Why is today special?', day: '🗓️ How to spend today', mantras: '📿 Mantras to chant', temples: '🛕 Famous darshans today', health: '💊 Health first',
       toolTitle: 'Festival puja guides', toolSub: 'Samagri, step-by-step vidhi, katha, do’s and don’ts for each festival', pickFestival: 'Pick a festival', note: 'Every family has its own customs. If your elders do it differently, follow them.' },
-    te: { open: '📖 పూర్తి పూజా విధానం', close: 'పూజా విధానం దాచు', samagri: '🧺 సిద్ధం చేసుకోవాల్సినవి (సామగ్రి)', vidhi: '🪔 పూజ ఎలా చేయాలి', katha: '📜 కథ', dos: '✅ చేయాల్సినవి', donts: '🚫 చేయకూడనివి',
+    te: { open: '📖 పూర్తి పూజా విధానం', close: 'పూజా విధానం దాచు', samagri: '🧺 సిద్ధం చేసుకోవాల్సినవి (సామగ్రి)', vidhi: '🪔 పూజ ఎలా చేయాలి', katha: '📜 కథ', dos: '✅ చేయాల్సినవి', donts: '🚫 చేయకూడనివి', why: '🌟 ఈ రోజు ప్రత్యేకత ఏమిటి?', day: '🗓️ ఈ రోజు ఎలా గడపాలి', mantras: '📿 జపించాల్సిన మంత్రాలు', temples: '🛕 ఈ రోజు ప్రసిద్ధ దర్శనాలు', health: '💊 ఆరోగ్యం ముఖ్యం',
       toolTitle: 'పండుగ పూజా విధానాలు', toolSub: 'ప్రతి పండుగకు సామగ్రి, పూజా విధానం, కథ, చేయాల్సినవి, చేయకూడనివి', pickFestival: 'పండుగ ఎంచుకోండి', note: 'ప్రతి ఇంటికీ సొంత ఆచారాలు ఉంటాయి. మీ పెద్దలు వేరేలా చేస్తే వారినే అనుసరించండి.' },
-    hi: { open: '📖 पूरी पूजा विधि', close: 'पूजा विधि छिपाएँ', samagri: '🧺 क्या तैयार रखें (सामग्री)', vidhi: '🪔 पूजा कैसे करें', katha: '📜 कथा', dos: '✅ क्या करें', donts: '🚫 क्या न करें',
+    hi: { open: '📖 पूरी पूजा विधि', close: 'पूजा विधि छिपाएँ', samagri: '🧺 क्या तैयार रखें (सामग्री)', vidhi: '🪔 पूजा कैसे करें', katha: '📜 कथा', dos: '✅ क्या करें', donts: '🚫 क्या न करें', why: '🌟 आज का दिन खास क्यों है?', day: '🗓️ आज का दिन कैसे बिताएँ', mantras: '📿 जपने के मंत्र', temples: '🛕 आज के प्रसिद्ध दर्शन', health: '💊 सेहत पहले',
       toolTitle: 'त्योहार पूजा विधि', toolSub: 'हर त्योहार की सामग्री, पूजा विधि, कथा, क्या करें और क्या न करें', pickFestival: 'त्योहार चुनिए', note: 'हर घर की अपनी परंपरा होती है। आपके बड़े अलग तरह से करते हों तो उन्हीं का पालन कीजिए।' },
   };
   const ui = lang => UI[lang] || UI.en;
@@ -405,24 +476,45 @@
   }
   function hasGuide(key) { return Boolean(GUIDES[guideKey(key)]); }
   // Builds the guide body with the app's el(tag, cls, text) helper.
-  function renderGuide(el, key, lang) {
+  // options.nameKey (for example 'mokshada') adds that year's extra meaning and story when the guide has one.
+  function renderGuide(el, key, lang, options = {}) {
     const guide = guideFor(key, lang), copy = ui(lang);
     const box = el('div', 'puja-guide');
     if (!guide) return box;
+    const extra = (guide.byName && options.nameKey && guide.byName[options.nameKey]) || {};
     const list = (title, items, cls) => {
-      const ul = el(cls === 'puja-vidhi' ? 'ol' : 'ul', `puja-list ${cls}`);
+      if (!items || !items.length) return;
+      const ul = el(cls === 'puja-vidhi' || cls === 'puja-day' ? 'ol' : 'ul', `puja-list ${cls}`);
       for (const item of items) ul.appendChild(el('li', null, item));
       box.append(el('h4', 'puja-guide-h', title), ul);
     };
+    const paragraphs = (title, items, cls) => {
+      const texts = items.filter(Boolean);
+      if (!texts.length) return;
+      box.appendChild(el('h4', 'puja-guide-h', title));
+      for (const text of texts) box.appendChild(el('p', cls, text));
+    };
+    if (guide.why) paragraphs(copy.why || UI.en.why, [...guide.why, extra.why], 'puja-why');
+    paragraphs(copy.katha, [...(Array.isArray(guide.katha) ? guide.katha : [guide.katha]), extra.katha], 'puja-katha');
+    list(copy.day || UI.en.day, guide.day, 'puja-day');
     list(copy.samagri, guide.samagri, 'puja-samagri');
     list(copy.vidhi, guide.vidhi, 'puja-vidhi');
-    box.append(el('h4', 'puja-guide-h', copy.katha), el('p', 'puja-katha', guide.katha));
+    list(copy.mantras || UI.en.mantras, guide.mantras, 'puja-mantras');
+    list(copy.temples || UI.en.temples, guide.temples, 'puja-temples');
     list(copy.dos, guide.dos, 'puja-dos');
     list(copy.donts, guide.donts, 'puja-donts');
+    if (guide.health) box.append(el('h4', 'puja-guide-h', copy.health || UI.en.health), el('p', 'puja-health', guide.health));
     box.appendChild(el('p', 'special-optional', copy.note));
     return box;
   }
-  const api = { GUIDES, ALIASES, MONTH, UI, ui, guideKey, guideFor, hasGuide, renderGuide, keys: () => Object.keys(GUIDES) };
+  // The first meaning paragraph of a rich guide, for sharing.
+  function summary(key, lang, nameKey) {
+    const guide = guideFor(key, lang);
+    if (!guide || !guide.why) return '';
+    const extra = (guide.byName && nameKey && guide.byName[nameKey]) || {};
+    return [guide.why[0], guide.why[1], extra.why].filter(Boolean).join('\n\n');
+  }
+  const api = { GUIDES, ALIASES, MONTH, UI, ui, guideKey, guideFor, hasGuide, renderGuide, summary, keys: () => Object.keys(GUIDES) };
   root.JyotishaPujaGuides = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
