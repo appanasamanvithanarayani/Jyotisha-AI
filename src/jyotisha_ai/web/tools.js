@@ -499,7 +499,7 @@
       const month = Number(today.slice(5, 7)) || 1, ahead = key => ((guides.MONTH && guides.MONTH[key]) || 13) - month + (((guides.MONTH && guides.MONTH[key]) || 13) < month ? 12 : 0);
       const keys = guides.keys().map((key, index) => ({ key, index, date: next[key] || null }))
         .sort((a, b) => (a.date && b.date ? a.date.localeCompare(b.date) : a.date ? -1 : b.date ? 1 : ahead(a.key) - ahead(b.key) || a.index - b.index));
-      const name = key => (ctx.festivalName && ctx.festivalName(key)) || key.replace(/_/g, ' ');
+      const name = key => (ctx.festivalName && ctx.festivalName(key)) || (ctx.specialTitle && ctx.specialTitle(key)) || key.replace(/_/g, ' ');
       let chosen = ctx.load && ctx.load('festival');
       if (!guides.hasGuide(chosen)) chosen = keys[0].key;
       const chips = el('div', 'puja-chips');

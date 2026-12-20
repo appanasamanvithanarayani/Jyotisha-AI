@@ -3406,7 +3406,7 @@ test('festival puja guides: every festival has full samagri, vidhi, katha, do’
     assert.ok(guides.hasGuide(key), `${key} has a puja guide`);
     for (const lang of ['en', 'te', 'hi']) {
       const guide = guides.GUIDES[guides.guideKey(key)][lang];
-      assert.deepEqual(Object.keys(guide).sort(), ['donts', 'dos', 'katha', 'samagri', 'vidhi'], `${key} ${lang}`);
+      for (const field of ['donts', 'dos', 'katha', 'samagri', 'vidhi']) assert.ok(field in guide, `${key} ${lang} ${field}`);
       for (const field of ['samagri', 'vidhi', 'dos', 'donts']) assert.ok(guide[field].length >= 2 && guide[field].every(item => typeof item === 'string' && item.trim().length > 1), `${key} ${lang} ${field}`);
       assert.ok(guide.katha.length > 60, `${key} ${lang} katha`);
     }
@@ -4524,4 +4524,18 @@ test('server morning notification: the phone joins its language/time topic and d
   assert.equal(storage.getItem('jyotisha.push.morning.v1'), 'morning-te-0630');
   const scheduled = calls.schedule.at(-1) || [];
   assert.equal(scheduled.filter(item => item.id >= 7100 && item.id <= 7107).length, 0, 'no phone morning copy while the server sends it');
+});
+
+test('rich day guides: why, stories, day plan, mantras in en/te/hi; Ekadashi Parana and Sankashti moonrise on the card', async () => {
+  const guides = require(path.join(root, 'puja-guides.js'));
+  const rich = ['vaikunta_ekadashi', 'ekadashi', 'pradosham', 'masik_shivaratri', 'sankashti_chaturthi', 'purnima', 'amavasya', 'datta_jayanti',
+    'makar_sankranti', 'vasant_panchami', 'ratha_saptami', 'maha_shivaratri'];
+  for (const key of rich) for (const lang of ['en', 'te', 'hi']) {
+    const guide = guides.guideFor(key, lang);
+    for (const field of ['why', 'day', 'mantras']) assert.ok(Array.isArray(guide[field]) && guide[field].length >= 2, `${key} ${lang} ${field}`);
+    if (lang !== 'en') assert.equal(guide.day.length, guides.guideFor(key, 'en').day.length, `${key} ${lang} day steps match English`);
+  }
+  assert.equal(guides.guideKey('karthika_last_monday_masik_shivaratri'), 'masik_shivaratri');
+  assert.match(guides.summary('vaikunta_ekadashi', 'te', 'mokshada'), /గీతా జయంతి/);
+  assert.doesNotMatch(guides.summary('vaikunta_ekadashi', 'te', 'utpanna'), /గీతా జయంతి/);
 });

@@ -330,13 +330,14 @@
   // When to break an Ekadashi fast (Parana): after sunrise on Dwadashi, after the first quarter of Dwadashi (Hari
   // Vasara), and before Dwadashi ends. Times are the city's local clock, as in the rest of the day.
   const PARANA_COPY = {
-    en: { parana: '🍽️ Break the fast (Parana): {date}, between {from} and {to}', after: '🍽️ Break the fast (Parana): {date}, after {from}', ends: 'Ekadashi tithi ends {time}', share: '📤 Share today’s special with family' },
-    te: { parana: '🍽️ ఉపవాస విరమణ (పారణ): {date}, {from} నుంచి {to} లోపు', after: '🍽️ ఉపవాస విరమణ (పారణ): {date}, {from} తర్వాత', ends: 'ఏకాదశి తిథి {time} వరకు', share: '📤 ఈ రోజు విశేషం కుటుంబానికి పంపండి' },
-    hi: { parana: '🍽️ व्रत पारण: {date}, {from} से {to} के बीच', after: '🍽️ व्रत पारण: {date}, {from} के बाद', ends: 'एकादशी तिथि {time} तक', share: '📤 आज का विशेष परिवार को भेजिए' },
+    en: { parana: '🍽️ Break the fast (Parana): {date}, between {from} and {to}', after: '🍽️ Break the fast (Parana): {date}, after {from}', ends: 'Ekadashi tithi ends {time}', moon: '🌙 Moonrise today: {time}. See the Moon, offer arghya, then break the fast.', share: '📤 Share today’s special with family' },
+    te: { parana: '🍽️ ఉపవాస విరమణ (పారణ): {date}, {from} నుంచి {to} లోపు', after: '🍽️ ఉపవాస విరమణ (పారణ): {date}, {from} తర్వాత', ends: 'ఏకాదశి తిథి {time} వరకు', moon: '🌙 ఈ రోజు చంద్రోదయం: {time}. చంద్రుడిని చూసి అర్ఘ్యం ఇచ్చి, తర్వాత ఉపవాసం విరమించండి.', share: '📤 ఈ రోజు విశేషం కుటుంబానికి పంపండి' },
+    hi: { parana: '🍽️ व्रत पारण: {date}, {from} से {to} के बीच', after: '🍽️ व्रत पारण: {date}, {from} के बाद', ends: 'एकादशी तिथि {time} तक', moon: '🌙 आज चंद्रोदय: {time}। चंद्र दर्शन करके अर्घ्य दीजिए, फिर व्रत खोलिए।', share: '📤 आज का विशेष परिवार को भेजिए' },
   };
   function paranaText(day, special) {
-    if (!special || !/ekadashi/.test(String(special.key || '')) || !Array.isArray(day.tithi) || !day.next_sunrise) return '';
     const copy = PARANA_COPY[state.lang] || PARANA_COPY.en;
+    if (special && special.key === 'sankashti_chaturthi' && day.moonrise) return fill(copy.moon, { time: clock(day.moonrise, day.date) });
+    if (!special || !/ekadashi/.test(String(special.key || '')) || !Array.isArray(day.tithi) || !day.next_sunrise) return '';
     const ekadashi = day.tithi.find(item => item.index === 11 || item.index === 26);
     const dwadashi = day.tithi.find(item => item.index === 12 || item.index === 27);
     const minutes = iso => Date.parse(`${iso}:00Z`) / 60000;
@@ -1698,6 +1699,7 @@
       openNumerology: () => openNumerology(), openDoshas: () => openTool('kundli', 'doshas'),
       post: (url, body) => post(url, body), profile: loadProfile(), window, monthName: month => calendarUI.monthName(state.lang, month - 1, 'short'), matchUI: window.matchUI || null, openMatch: () => showPage('relationship'),
       pujaGuides: window.JyotishaPujaGuides || null, events: knownEvents(), festivalName: key => calendarUI.festivalName(state.lang, key),
+      specialTitle: key => { const found = translatedSpecial({ key }); return found ? found.title.replace(/\s*[\u{1F300}-\u{1FAFF}\u2728]+\s*$/u, '') : ''; },
       onOpen: key => activity('tool_open', { tool: key }),
     };
   }
